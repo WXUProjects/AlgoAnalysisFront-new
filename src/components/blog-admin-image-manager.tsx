@@ -22,13 +22,11 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import {
   Empty,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -152,14 +150,12 @@ export function BlogAdminImageManager() {
 
   return (
     <Card>
-      <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+      <CardHeader className="gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
           <CardTitle className="text-base">图片管理</CardTitle>
-          <CardDescription>
-            {isCleanup
-              ? `可清理 ${data?.total || 0} 张未被引用且最近上传已满 12 小时的图片。`
-              : `共 ${data?.total || 0} 张图片。`}
-          </CardDescription>
+          <Badge variant="secondary" className="tabular-nums">
+            {data?.total ?? 0} 张
+          </Badge>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -202,11 +198,6 @@ export function BlogAdminImageManager() {
               <EmptyTitle>
                 {isCleanup ? '没有可清理的图片' : '还没有图片'}
               </EmptyTitle>
-              {isCleanup ? (
-                <EmptyDescription>
-                  已引用或上传不满 12 小时的图片不会出现在这里。
-                </EmptyDescription>
-              ) : null}
             </EmptyHeader>
           </Empty>
         ) : (
@@ -220,7 +211,9 @@ export function BlogAdminImageManager() {
                     <TableHead>用途</TableHead>
                     <TableHead>上传时间</TableHead>
                     <TableHead>状态</TableHead>
-                    <TableHead className="text-right">操作</TableHead>
+                    {isCleanup ? (
+                      <TableHead className="text-right">操作</TableHead>
+                    ) : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -232,7 +225,7 @@ export function BlogAdminImageManager() {
                             src={image.url}
                             alt=""
                             loading="lazy"
-                            className="size-12 rounded-md border object-cover"
+                            className="size-12 cursor-zoom-in rounded-md border object-cover"
                           />
                           <span className="max-w-72 truncate text-xs text-muted-foreground">
                             {image.objectKey}
@@ -243,7 +236,7 @@ export function BlogAdminImageManager() {
                         <div className="font-medium">
                           {image.name || image.username || `用户 ${image.userId}`}
                         </div>
-                        {image.username ? (
+                        {image.username && image.username !== image.name ? (
                           <div className="text-xs text-muted-foreground">
                             @{image.username}
                           </div>
@@ -262,8 +255,8 @@ export function BlogAdminImageManager() {
                           {image.referenced ? '已引用' : '未引用'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        {isCleanup ? (
+                      {isCleanup ? (
+                        <TableCell className="text-right">
                           <Button
                             type="button"
                             size="sm"
@@ -278,10 +271,8 @@ export function BlogAdminImageManager() {
                             )}
                             删除
                           </Button>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
-                        )}
-                      </TableCell>
+                        </TableCell>
+                      ) : null}
                     </TableRow>
                   ))}
                 </TableBody>
@@ -307,8 +298,7 @@ export function BlogAdminImageManager() {
           <AlertDialogHeader>
             <AlertDialogTitle>删除全部可清理图片？</AlertDialogTitle>
             <AlertDialogDescription>
-              将永久删除当前筛选出的 {candidateCount}
-              张图片。删除前会再次检查引用状态，图片状态变化时会取消本次操作。
+              将永久删除 {candidateCount} 张未引用图片，删除后无法恢复。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

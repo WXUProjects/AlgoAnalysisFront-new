@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { formatContestTimeRange } from '@/lib/format'
 import {
   contestSeedFromItem,
@@ -312,53 +313,64 @@ export function ContestRecords() {
     keywordParam || platformParam || timePreset || fromYmd || toYmd,
   )
 
+  const scopeValue = !userMode
+    ? 'all'
+    : targetUserId === user?.userId
+      ? 'mine'
+      : ''
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-base font-semibold">
-            {userMode ? `${titleName || '用户'} 的比赛` : '全部比赛'}
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            {userMode
-              ? '按平台、名称或时间找参赛记录，可打开站内榜或原站'
-              : '组织内出现过的比赛；你打过的会显示自己的排名和过题数'}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            type="button"
+      {(userMode || isLogin) && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {userMode ? (
+            <h3 className="text-base font-semibold">
+              {`${titleName || '用户'} 的比赛`}
+            </h3>
+          ) : null}
+          <ToggleGroup
+            type="single"
+            variant="outline"
             size="sm"
-            variant={!userMode ? 'default' : 'outline'}
-            onClick={showAll}
+            aria-label="比赛范围"
+            value={scopeValue}
+            onValueChange={(v) => {
+              if (v === 'all') showAll()
+              else if (v === 'mine') showMine()
+            }}
           >
-            全部比赛
-          </Button>
-          {isLogin && (
-            <Button
-              type="button"
-              size="sm"
-              variant={
-                userMode && targetUserId === user?.userId ? 'default' : 'outline'
-              }
-              onClick={showMine}
-            >
-              我参加的
-            </Button>
-          )}
+            <ToggleGroupItem value="all" className="px-3 text-xs">
+              全部比赛
+            </ToggleGroupItem>
+            {isLogin && (
+              <ToggleGroupItem value="mine" className="px-3 text-xs">
+                我参加的
+              </ToggleGroupItem>
+            )}
+          </ToggleGroup>
         </div>
-      </div>
+      )}
 
-      <Card className="gap-3 py-4">
-        <CardHeader className="px-4 py-0">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="text-sm font-medium">筛选</CardTitle>
+      <Card className="py-4">
+        <CardContent className="flex flex-col gap-3 px-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-0 flex-1">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="pl-8"
+                value={keywordInput}
+                onChange={(e) => setKeywordInput(e.target.value)}
+                placeholder="搜索比赛名称或场次编号"
+                aria-label="搜索比赛名称或场次编号"
+                autoComplete="off"
+              />
+            </div>
             {hasFilters && (
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 px-2 text-muted-foreground"
+                className="shrink-0 text-muted-foreground"
                 onClick={clearFilters}
               >
                 <XIcon data-icon="inline-start" />
@@ -366,45 +378,39 @@ export function ContestRecords() {
               </Button>
             )}
           </div>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 px-4">
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="pl-8"
-              value={keywordInput}
-              onChange={(e) => setKeywordInput(e.target.value)}
-              placeholder="搜索比赛名称或场次编号"
-              autoComplete="off"
-            />
+
+          <div
+            role="group"
+            aria-label="平台"
+            className="flex flex-wrap gap-1.5"
+          >
+            {PLATFORM_FILTERS.map((f) => (
+              <Button
+                key={f.value || 'all'}
+                type="button"
+                size="sm"
+                variant={platformParam === f.value ? 'default' : 'outline'}
+                aria-pressed={platformParam === f.value}
+                onClick={() => setPlatform(f.value)}
+              >
+                {f.label}
+              </Button>
+            ))}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs text-muted-foreground">平台</span>
-            <div className="flex flex-wrap gap-1.5">
-              {PLATFORM_FILTERS.map((f) => (
-                <Button
-                  key={f.value || 'all'}
-                  type="button"
-                  size="sm"
-                  variant={platformParam === f.value ? 'default' : 'outline'}
-                  onClick={() => setPlatform(f.value)}
-                >
-                  {f.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs text-muted-foreground">比赛时间</span>
-            <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-col gap-2">
+            <div
+              role="group"
+              aria-label="比赛时间"
+              className="flex flex-wrap gap-1.5"
+            >
               {TIME_PRESETS.map((f) => (
                 <Button
                   key={f.value || 'all-time'}
                   type="button"
                   size="sm"
                   variant={timePreset === f.value ? 'default' : 'outline'}
+                  aria-pressed={timePreset === f.value}
                   onClick={() => setTimePreset(f.value)}
                 >
                   {f.label}
@@ -412,9 +418,10 @@ export function ContestRecords() {
               ))}
             </div>
             {timePreset === 'custom' && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2">
                 <Input
                   type="date"
+                  aria-label="开始日期"
                   className="w-auto max-w-[11rem]"
                   value={fromYmd}
                   max={toYmd || undefined}
@@ -425,6 +432,7 @@ export function ContestRecords() {
                 <span className="text-sm text-muted-foreground">至</span>
                 <Input
                   type="date"
+                  aria-label="结束日期"
                   className="w-auto max-w-[11rem]"
                   value={toYmd}
                   min={fromYmd || undefined}
@@ -457,7 +465,7 @@ export function ContestRecords() {
             key={item.id}
             className="gap-2 py-3 transition-shadow duration-200 hover:shadow-md"
           >
-            <CardHeader className="flex flex-row items-start justify-between gap-3 px-4 space-y-0">
+            <CardHeader className="flex flex-row items-start justify-between gap-3 px-4">
               <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="secondary">{item.platform || '-'}</Badge>

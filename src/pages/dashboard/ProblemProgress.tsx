@@ -20,7 +20,6 @@ import {
   Pause,
   Play,
   RefreshCw,
-  Settings2,
   SquareStack,
   XCircle,
   Zap,
@@ -294,35 +293,24 @@ export function DashboardProblemProgress() {
   return (
     <PageShell>
       <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                题库处理中心
-              </h1>
-              <Badge variant={attentionCount ? "destructive" : "secondary"}>
-                {attentionCount ? `${attentionCount} 项需关注` : "运行正常"}
-              </Badge>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              实时查看题面获取、AI 分析和失败任务，必要时快速介入。
-            </p>
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              题库处理中心
+            </h1>
+            <Badge variant={attentionCount ? "destructive" : "secondary"}>
+              {attentionCount ? `${attentionCount} 项需关注` : "运行正常"}
+            </Badge>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-xs text-muted-foreground">
-              <span className="mr-1 inline-block size-1.5 rounded-full bg-emerald-500" />
-              每 5 秒自动刷新
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy || loading}
-              onClick={() => void load()}
-            >
-              <RefreshCw data-icon="inline-start" />
-              刷新
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy || loading}
+            onClick={() => void load()}
+          >
+            <RefreshCw data-icon="inline-start" />
+            刷新
+          </Button>
         </header>
 
         {attentionCount > 0 ? (
@@ -361,14 +349,12 @@ export function DashboardProblemProgress() {
           <MetricCard
             label="正在执行"
             value={liveJobs.length}
-            detail="当前 worker 正在处理"
             icon={Activity}
             loading={loading && !data}
           />
           <MetricCard
-            label="需要关注"
+            label="可重试失败"
             value={attentionCount}
-            detail="可重试失败"
             icon={attentionCount ? AlertTriangle : CheckCircle2}
             tone={attentionCount ? "danger" : "success"}
             loading={loading && !data}
@@ -378,16 +364,11 @@ export function DashboardProblemProgress() {
         <section className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,1fr)]">
           <Card>
             <CardHeader>
-              <div className="flex items-start gap-3">
+              <div className="flex items-center gap-3">
                 <div className="rounded-lg bg-primary/10 p-2 text-primary">
                   <Activity className="size-5" />
                 </div>
-                <div>
-                  <CardTitle>运行状态</CardTitle>
-                  <CardDescription>
-                    三类任务的队列压力和处理开关
-                  </CardDescription>
-                </div>
+                <CardTitle>运行状态</CardTitle>
               </div>
               <CardAction>
                 <Badge
@@ -461,7 +442,6 @@ export function DashboardProblemProgress() {
           <Card>
             <CardHeader>
               <CardTitle>快捷操作</CardTitle>
-              <CardDescription>影响范围较大的操作会二次确认</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
               <ActionButton
@@ -514,14 +494,9 @@ export function DashboardProblemProgress() {
 
         <Card className="overflow-hidden">
           <CardHeader className="border-b">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                处理任务 <Badge variant="outline">{workerJobs.length}</Badge>
-              </CardTitle>
-              <CardDescription>
-                当前正在执行或待处理的题面获取、AI 分析任务
-              </CardDescription>
-            </div>
+            <CardTitle className="flex items-center gap-2">
+              处理任务 <Badge variant="outline">{workerJobs.length}</Badge>
+            </CardTitle>
             <CardAction>
               {conversations.some(
                 (job) =>
@@ -531,9 +506,7 @@ export function DashboardProblemProgress() {
                   <span className="mr-1 inline-block size-1.5 animate-pulse rounded-full bg-emerald-500" />
                   有实时任务
                 </Badge>
-              ) : (
-                <Badge variant="outline">当前无实时输出</Badge>
-              )}
+              ) : null}
             </CardAction>
           </CardHeader>
           <CardContent className="p-0">
@@ -554,15 +527,12 @@ export function DashboardProblemProgress() {
         <section>
           <Card className="overflow-hidden">
             <CardHeader className="border-b">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  失败记录{" "}
-                  <Badge variant="outline">
-                    {data?.recentFailedTotal || 0}
-                  </Badge>
-                </CardTitle>
-                <CardDescription>近 6 个月内可自动重试的题目</CardDescription>
-              </div>
+              <CardTitle className="flex items-center gap-2">
+                失败记录{" "}
+                <Badge variant="outline">
+                  {data?.recentFailedTotal || 0}
+                </Badge>
+              </CardTitle>
               <CardAction>
                 <div className="flex gap-2">
                   <ConfirmAction
@@ -606,15 +576,12 @@ export function DashboardProblemProgress() {
 
         <Card className="overflow-hidden">
           <CardHeader className="border-b">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                最近成功{" "}
-                <Badge variant="outline">
-                  {Math.min(100, data?.recentCompleted.length || 0)}
-                </Badge>
-              </CardTitle>
-              <CardDescription>最近完成的题目，最多保留 100 条</CardDescription>
-            </div>
+            <CardTitle className="flex items-center gap-2">
+              最近成功{" "}
+              <Badge variant="outline">
+                {Math.min(100, data?.recentCompleted.length || 0)}
+              </Badge>
+            </CardTitle>
           </CardHeader>
           <CardContent className="max-h-[360px] overflow-auto p-0">
             <JobTable rows={data?.recentCompleted || []} empty="暂无成功记录" />
@@ -623,28 +590,22 @@ export function DashboardProblemProgress() {
 
         <Card className="overflow-hidden">
           <CardHeader className="border-b">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                AI 任务记录{" "}
-                <Badge variant="outline">
-                  {Math.min(100, conversations.length)}
-                </Badge>
-              </CardTitle>
-              <CardDescription>
-                运行中的任务和最近 1 小时内结束的任务
-              </CardDescription>
-            </div>
+            <CardTitle className="flex items-center gap-2">
+              AI 任务记录{" "}
+              <Badge variant="outline">
+                {Math.min(100, conversations.length)}
+              </Badge>
+            </CardTitle>
           </CardHeader>
           <CardContent className="max-h-[360px] overflow-auto p-0">
             <ConversationTable rows={conversations} onSelect={setSelectedJob} />
           </CardContent>
         </Card>
 
-        <section className="grid gap-4 xl:grid-cols-2">
+        <section className="grid items-start gap-4 xl:grid-cols-2">
           <Card>
             <CardHeader>
               <CardTitle>处理概况</CardTitle>
-              <CardDescription>题库状态分布</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {(data?.items || [])
@@ -680,17 +641,11 @@ export function DashboardProblemProgress() {
               </Link>
             </CardContent>
           </Card>
-        </section>
 
-        {canOps ? (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <Settings2 className="size-4" />
-              运行并发
-            </div>
+          {canOps ? (
             <OpsConcurrencyCard canWrite={can(Perm.SiteConfigWrite)} />
-          </div>
-        ) : null}
+          ) : null}
+        </section>
       </div>
 
       <Sheet
@@ -828,9 +783,6 @@ export function DashboardProblemProgress() {
                 </AlertDescription>
               </Alert>
             ) : null}
-            <p className="text-xs text-muted-foreground">
-              任务的原始思考过程、最终输出和完整 Prompt 会在结束后保留 1 小时。
-            </p>
           </div>
         </SheetContent>
       </Sheet>
@@ -889,7 +841,7 @@ function MetricCard({
 }: {
   label: string;
   value: number;
-  detail: string;
+  detail?: string;
   icon: typeof Activity;
   progress?: number;
   tone?: "danger" | "success";
@@ -919,9 +871,11 @@ function MetricCard({
             <div className="text-3xl font-semibold tabular-nums tracking-tight">
               {value.toLocaleString()}
             </div>
-            <p className="mt-1 truncate text-xs text-muted-foreground">
-              {detail}
-            </p>
+            {detail ? (
+              <p className="mt-1 truncate text-xs text-muted-foreground">
+                {detail}
+              </p>
+            ) : null}
             {progress !== undefined ? (
               <Progress value={progress} className="mt-3" />
             ) : null}
@@ -1089,7 +1043,18 @@ function JobTable({
               </TableCell>
               <TableCell>
                 {clickable ? (
-                  <Eye className="size-4 text-muted-foreground" />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="查看详情"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onAnalyzeClick?.(row);
+                    }}
+                  >
+                    <Eye />
+                  </Button>
                 ) : null}
               </TableCell>
             </TableRow>
@@ -1151,7 +1116,18 @@ function ConversationTable({
                 {running ? "—" : formatTime(row.endedAt)}
               </TableCell>
               <TableCell>
-                <Eye className="size-4 text-muted-foreground" />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="查看详情"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onSelect(row);
+                  }}
+                >
+                  <Eye />
+                </Button>
               </TableCell>
             </TableRow>
           );

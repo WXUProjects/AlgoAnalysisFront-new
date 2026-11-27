@@ -25,7 +25,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -58,14 +57,12 @@ function trendOf(curr: number, prev: number): {
 function StatTile({
   label,
   value,
-  hint,
   trend,
   loading,
   accent,
 }: {
   label: string
   value: string
-  hint?: string
   trend?: { text: string; up: boolean | null }
   loading?: boolean
   accent?: boolean
@@ -85,9 +82,6 @@ function StatTile({
           {value}
         </p>
       )}
-      {hint && !loading ? (
-        <p className="text-[11px] text-muted-foreground">{hint}</p>
-      ) : null}
       {trend && !loading ? (
         <p
           className={cn(
@@ -215,7 +209,6 @@ export function DiscoverDataPage({ isLogin, userId }: Props) {
 
   const stats: PeriodItem | null =
     mode === 'ac' ? (period?.ac ?? null) : (period?.submit ?? null)
-  const modeLabel = mode === 'ac' ? 'AC' : '提交'
 
   const careerValue = useMemo(() => {
     if (!period) return '—'
@@ -239,19 +232,6 @@ export function DiscoverDataPage({ isLogin, userId }: Props) {
 
   return (
     <div data-discover-data-page="" className="mx-auto flex w-full max-w-lg flex-col gap-4">
-      {!isLogin ? (
-        <Card className="gap-0 py-0 shadow-none">
-          <CardContent className="flex flex-col gap-3 px-4 py-5">
-            <p className="text-sm text-muted-foreground">
-              登录后可查看你的 AC、提交、热力图与能力画像；未登录时展示全站汇总。
-            </p>
-            <Button asChild size="sm" className="w-fit">
-              <Link to="/login">去登录</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
-
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -259,6 +239,11 @@ export function DiscoverDataPage({ isLogin, userId }: Props) {
             <h3 className="text-sm font-semibold">
               {isLogin ? '我的刷题数据' : '全站数据'}
             </h3>
+            {!isLogin ? (
+              <Button asChild size="sm" variant="outline" className="h-7 px-2.5 text-xs">
+                <Link to="/login">去登录</Link>
+              </Button>
+            ) : null}
           </div>
           <Tabs
             value={mode}
@@ -273,28 +258,24 @@ export function DiscoverDataPage({ isLogin, userId }: Props) {
 
         <div className="grid grid-cols-2 gap-2.5">
           <StatTile
-            label="生涯"
+            label={mode === 'ac' ? '累计 AC' : '累计提交'}
             value={careerValue}
-            hint={mode === 'ac' ? '累计 AC 次数' : '累计提交'}
             loading={loading}
             accent
           />
           <StatTile
-            label="总题数"
+            label="通过题数"
             value={totalProblems}
-            hint="累计通过题"
             loading={loading}
           />
           <StatTile
             label="今日"
             value={loading ? '…' : String(stats?.today ?? '—')}
-            hint={`今日${modeLabel}`}
             loading={loading}
           />
           <StatTile
             label="本周"
             value={loading ? '…' : String(stats?.thisWeek ?? '—')}
-            hint={`本周${modeLabel}`}
             trend={weekTrend}
             loading={loading}
             accent
@@ -302,14 +283,12 @@ export function DiscoverDataPage({ isLogin, userId }: Props) {
           <StatTile
             label="本月"
             value={loading ? '…' : String(stats?.thisMonth ?? '—')}
-            hint={`本月${modeLabel}`}
             trend={monthTrend}
             loading={loading}
           />
           <StatTile
             label="本年"
             value={loading ? '…' : String(stats?.thisYear ?? '—')}
-            hint={`本年${modeLabel}`}
             trend={yearTrend}
             loading={loading}
           />
@@ -323,7 +302,6 @@ export function DiscoverDataPage({ isLogin, userId }: Props) {
               <UsersIcon className="size-3.5 text-muted-foreground" />
               社交
             </CardTitle>
-            <CardDescription className="text-xs">关注与粉丝</CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-2 p-3">
             <Button asChild variant="outline" className="h-auto flex-col gap-0.5 py-3">
@@ -363,9 +341,6 @@ export function DiscoverDataPage({ isLogin, userId }: Props) {
               </TabsList>
             </Tabs>
           </div>
-          <CardDescription className="text-xs">
-            从 2023 年起的每日活跃
-          </CardDescription>
         </CardHeader>
         <CardContent className="px-3 py-3">
           {loading ? (

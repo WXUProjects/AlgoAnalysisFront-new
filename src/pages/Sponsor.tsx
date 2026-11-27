@@ -6,7 +6,6 @@ import {
   GiftIcon,
   HeartHandshakeIcon,
   ReceiptTextIcon,
-  ShieldCheckIcon,
   TrendingDownIcon,
   UsersIcon,
   WalletIcon,
@@ -29,7 +28,7 @@ import { MarkdownBody } from '@/components/markdown-body'
 import { MembershipPlansTable } from '@/components/membership-plans-table'
 import { PageShell } from '@/components/page-shell'
 import { Pagination } from '@/components/pagination'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Alert, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -41,6 +40,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -63,20 +63,18 @@ function StatCard({
   icon: Icon,
   label,
   value,
-  hint,
   danger,
 }: {
   icon: LucideIcon
   label: string
   value: string
-  hint?: string
   danger?: boolean
 }) {
   return (
     <Card className="gap-1 py-4">
       <CardHeader className="px-4">
         <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <Icon className="size-4" />
+          <Icon className="size-4" aria-hidden="true" />
           {label}
         </CardTitle>
       </CardHeader>
@@ -89,7 +87,6 @@ function StatCard({
         >
           {value}
         </p>
-        {hint ? <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p> : null}
       </CardContent>
     </Card>
   )
@@ -242,9 +239,6 @@ export function Sponsor() {
           <CardHeader>
             <CardTitle>赞助功能暂未开放</CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            站点暂时关闭了打赏赞助入口，感谢你的关心。
-          </CardContent>
         </Card>
       </PageShell>
     )
@@ -326,32 +320,26 @@ export function Sponsor() {
       <Card className="gap-3 overflow-hidden py-5">
         <CardHeader className="px-5">
           <CardTitle className="flex items-center gap-2 text-lg">
-            <HeartHandshakeIcon className="size-5 text-primary" />
+            <HeartHandshakeIcon className="size-5 text-primary" aria-hidden="true" />
             赞助支持
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-2 px-5 text-sm leading-relaxed text-muted-foreground">
-          <p>
-            GoAlgo 目前没有其他收入来源，服务器、CDN、域名等开销都靠赞助维持。
-          </p>
-          <MarkdownBody
-            content={introMarkdown}
-            className="text-sm leading-relaxed text-muted-foreground"
-          />
-          <p className="flex items-center gap-1.5 text-foreground">
-            <ShieldCheckIcon className="size-4 shrink-0" />
-            赞助用于服务器、CDN 等必要开支；是否接受回赠会员由你选择。
-          </p>
+          {introMarkdown ? (
+            <MarkdownBody
+              content={introMarkdown}
+              className="text-sm leading-relaxed text-muted-foreground"
+            />
+          ) : (
+            <p>赞助将用于服务器、CDN、域名等必要开支。</p>
+          )}
         </CardContent>
       </Card>
 
       {overview?.loss ? (
         <Alert variant="destructive">
           <TrendingDownIcon />
-          <AlertTitle>当前支出已超过当前可用赞助收入余额</AlertTitle>
-          <AlertDescription>
-            如果长期处于亏本状态，这个站点可能就要和大家说再见了。每一份支持都会让它可以走得更久。
-          </AlertDescription>
+          <AlertTitle>当前支出已超过赞助余额</AlertTitle>
         </Alert>
       ) : null}
 
@@ -365,9 +353,8 @@ export function Sponsor() {
           <>
             <StatCard
               icon={WalletIcon}
-              label="当前可用金额"
+              label="赞助结余"
               value={fmtMoney(overview.balanceCents)}
-              hint="赞助收入减去全部开支"
               danger={overview.balanceCents < 0}
             />
             <StatCard
@@ -415,6 +402,7 @@ export function Sponsor() {
                     value={otherYuan}
                     onChange={(e) => setOtherYuan(e.target.value)}
                     placeholder="输入金额"
+                    aria-label="自定义赞助金额"
                     className="max-w-40"
                   />
                 </div>
@@ -425,34 +413,38 @@ export function Sponsor() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="留言（可选）"
+              aria-label="赞助留言"
               maxLength={60}
               rows={2}
             />
 
-            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-              <div className="min-w-0">
-                <p className="flex items-center gap-2 text-sm font-medium">
-                  <GiftIcon className="size-4 text-muted-foreground" />
+            <Field
+              orientation="horizontal"
+              className="items-center justify-between gap-3 rounded-lg border p-3"
+            >
+              <FieldContent className="gap-0.5">
+                <FieldLabel htmlFor="sponsor-gift" className="items-center gap-2">
+                  <GiftIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                   获赠 1 个月会员
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                </FieldLabel>
+                <FieldDescription className="text-xs">
                   {amountCents < 100
-                    ? '赞助满 ¥1 起，满 ¥10 赠 Pro，否则赠 Plus'
+                    ? '满 ¥10 赠 Pro，否则赠 Plus'
                     : `当前可获赠：${giftTierLabel}（1 个月）`}
-                </p>
-              </div>
+                </FieldDescription>
+              </FieldContent>
               <Switch
+                id="sponsor-gift"
                 checked={giftEnabled}
                 disabled={isLogin ? Boolean(payUrl) : true}
                 onCheckedChange={handleGiftToggle}
-                aria-label="获赠 1 个月会员"
               />
-            </div>
+            </Field>
 
             {payUrl ? (
               <div className="flex flex-col items-center gap-3">
                 <p className="text-center text-sm">
-                  请在新打开的页面完成付款，支付完成后本页会自动刷新。
+                  请在新页面完成付款，支付后自动刷新
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2">
                   <Button
@@ -491,16 +483,13 @@ export function Sponsor() {
                 <Link to="/login?redirect=%2Fsponsor">登录后赞助</Link>
               </Button>
             )}
-            <p className="text-center text-xs text-muted-foreground">
-              赞助将全部用于服务器、CDN 等必要开支。
-            </p>
           </CardContent>
         </Card>
 
         <Card className="gap-3">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <CloudIcon className="size-4 text-muted-foreground" />
+              <CloudIcon className="size-4 text-muted-foreground" aria-hidden="true" />
               开支明细
             </CardTitle>
           </CardHeader>
@@ -509,7 +498,7 @@ export function Sponsor() {
               <Skeleton className="h-40 w-full" />
             ) : expenses.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                还没有开支记录
+                暂无开支记录
               </p>
             ) : (
               <>
@@ -555,11 +544,11 @@ export function Sponsor() {
       <Card className="gap-3">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <HeartHandshakeIcon className="size-4 text-muted-foreground" />
+            <HeartHandshakeIcon className="size-4 text-muted-foreground" aria-hidden="true" />
             赞助名单
-            <Badge variant="outline" className="font-normal">
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">
               {total}
-            </Badge>
+            </span>
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -567,7 +556,7 @@ export function Sponsor() {
             <Skeleton className="h-48 w-full" />
           ) : donations.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              还没有人赞助，期待你的第一份支持
+              暂无赞助记录
             </p>
           ) : (
             <div className="flex flex-col">
@@ -610,8 +599,7 @@ export function Sponsor() {
           <DialogHeader>
             <DialogTitle>赞助回赠会员</DialogTitle>
             <DialogDescription>
-              勾选后，本次赞助将获赠 1 个月会员：赞助满 ¥10 赠 Pro，否则赠 Plus。
-              会员为赞助的赠送，一经赞助恕不退款。
+              满 ¥10 赠 Pro，否则赠 Plus（1 个月）。会员为赞助的赠送，一经赞助恕不退款。
             </DialogDescription>
           </DialogHeader>
           <MembershipPlansTable plans={plans} />

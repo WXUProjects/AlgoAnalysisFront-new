@@ -116,24 +116,6 @@ export function OrgInvite() {
     navigate('/', { replace: true })
   }
 
-  /** 仅切换到该组织（留在本页或进入组织管理时用 toast 反馈） */
-  async function handleSwitchOrg() {
-    if (orgId <= 0) return
-    if (isCurrentOrg) {
-      toast.success(`当前已在「${orgName}」`)
-      return
-    }
-    setActing(true)
-    const res = await switchOrg(orgId)
-    setActing(false)
-    if (!res.success) {
-      toast.error(res.message || '没切过去，过会儿再试')
-      return
-    }
-    clearInviteCode()
-    toast.success(`已切换到「${orgName}」`)
-  }
-
   async function handleJoin() {
     if (!code) return
     const name = displayName.trim()
@@ -202,9 +184,6 @@ export function OrgInvite() {
                 </Avatar>
               </div>
               <CardTitle className="text-xl">你已加入{orgName}</CardTitle>
-              <CardDescription>
-                可切换到该组织，或直接进入。
-              </CardDescription>
             </>
           ) : (
             <>
@@ -222,75 +201,50 @@ export function OrgInvite() {
                   </AvatarFallback>
                 </Avatar>
               </div>
-              <CardTitle className="text-xl">欢迎加入{orgName}</CardTitle>              <CardDescription>
-                {joinMode === 'review'
-                  ? '加入要管理员通过，注册或登录后提交申请就行。'
-                  : '注册或登录后就能成为组织成员。'}
-              </CardDescription>
+              <CardTitle className="text-xl">欢迎加入{orgName}</CardTitle>
+              {joinMode === 'review' ? (
+                <CardDescription>需管理员审核通过</CardDescription>
+              ) : null}
             </>
           )}
         </CardHeader>
 
         {!loading && !error ? (
           alreadyMember ? (
-            <>
-              <CardContent className="px-4">
-                {isCurrentOrg ? null : (
-                  <p className="text-center text-sm text-muted-foreground">
-                    切过去后就按该组织的内容展示了。
-                  </p>
-                )}
-              </CardContent>
-              <CardFooter className="flex flex-col gap-2 px-4">
-                {!isCurrentOrg ? (
-                  <Button
-                    className="w-full"
-                    disabled={acting}
-                    onClick={() => void handleSwitchOrg()}
-                  >
-                    {acting ? <Spinner data-icon="inline-start" /> : null}
-                    切换组织
-                  </Button>
-                ) : null}
-                <Button
-                  className="w-full"
-                  variant={isCurrentOrg ? 'default' : 'outline'}
-                  disabled={acting}
-                  onClick={() => void enterOrg()}
-                >
-                  {acting ? <Spinner data-icon="inline-start" /> : null}
-                  进入组织
-                </Button>
-                <Button variant="ghost" className="w-full" asChild>
-                  <Link to={homeTo}>返回首页</Link>
-                </Button>
-              </CardFooter>
-            </>
+            <CardFooter className="flex flex-col gap-2 px-4">
+              <Button
+                className="w-full"
+                disabled={acting}
+                onClick={() => void enterOrg()}
+              >
+                {acting ? <Spinner data-icon="inline-start" /> : null}
+                进入组织
+              </Button>
+              <Button variant="ghost" className="w-full" asChild>
+                <Link to={homeTo}>返回首页</Link>
+              </Button>
+            </CardFooter>
           ) : (
             <>
-              <CardContent className="px-4">
-                {ready && isLogin ? (
+              {ready && isLogin ? (
+                <CardContent className="px-4">
                   <FieldGroup className="gap-3">
                     <Field className="gap-1.5">
                       <FieldLabel htmlFor="invite-display-name">
-                        你在组织里的名称
+                        队内名
                       </FieldLabel>
                       <Input
                         id="invite-display-name"
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        placeholder="队友会看到的称呼"
+                        placeholder="在组织内展示的名称"
                         maxLength={32}
                         disabled={joining}
                       />
                     </Field>
                   </FieldGroup>
-                ) : (
-                  <p className="text-center text-sm text-muted-foreground">
-                    还没有账号？注册时会带上这个邀请；有账号就登录后再加入。
-                  </p>
-                )}
-              </CardContent>
+                </CardContent>
+              ) : null}
               <CardFooter className="flex flex-col gap-2 px-4">
                 {ready && isLogin ? (
                   <Button

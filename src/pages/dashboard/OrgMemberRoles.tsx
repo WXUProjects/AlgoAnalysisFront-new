@@ -20,12 +20,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -139,11 +141,19 @@ export function DashboardOrgMemberRoles() {
     )
   }, [roleConfirm, orgId])
 
-  const squadsInGroup = useMemo(() => {
-    if (!scopeGroupId) return squads
-    const gid = Number(scopeGroupId)
-    return squads.filter((s) => s.groupId === gid)
-  }, [squads, scopeGroupId])
+  const squadsByGroup = useMemo(() => {
+    const groupMap = new Map(groups.map((g) => [g.id, g.name]))
+    const buckets = new Map<number, { label: string; items: SquadInfo[] }>()
+    for (const s of squads) {
+      const gid = s.groupId || 0
+      const label =
+        (gid ? groupMap.get(gid) || `分组 #${gid}` : '未分组')
+      const entry = buckets.get(gid)
+      if (entry) entry.items.push(s)
+      else buckets.set(gid, { label, items: [s] })
+    }
+    return Array.from(buckets.entries())
+  }, [squads, groups])
 
   const scopeLabel = useMemo(() => {
     if (!roleConfirm) return ''
@@ -172,43 +182,31 @@ export function DashboardOrgMemberRoles() {
 
   return (
     <PageShell className="gap-3">
-      <div>
-        <h3 className="font-semibold">成员与角色</h3>
-        <p className="text-sm text-muted-foreground">
-          权限从高到低：组织管理员 → 教练 → 组长 → 队长 → 成员。一人可兼任多组组长与多队队长。也可在「分组 / 分队」页就地任命。
-        </p>
-      </div>
-
       <Card className="gap-0 py-0 overflow-hidden">
-        <CardHeader className="px-4 py-3 border-b space-y-3">
-          <CardTitle className="text-base">成员列表</CardTitle>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <CardHeader className="flex flex-col gap-3 border-b px-4 py-3">
+          <CardTitle className="text-base">成员与角色</CardTitle>
+          <form
+            className="flex flex-col gap-2 sm:flex-row sm:items-center"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setMemberPage(1)
+              setMemberKeyword(memberKeywordDraft.trim())
+            }}
+          >
             <Input
               className="sm:max-w-xs"
               placeholder="搜索组织内名称或用户名"
               value={memberKeywordDraft}
               onChange={(e) => setMemberKeywordDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  setMemberPage(1)
-                  setMemberKeyword(memberKeywordDraft.trim())
-                }
-              }}
               aria-label="搜索成员"
             />
             <div className="flex gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  setMemberPage(1)
-                  setMemberKeyword(memberKeywordDraft.trim())
-                }}
-              >
+              <Button type="submit" variant="secondary" size="sm">
                 搜索
               </Button>
               {(memberKeyword || memberKeywordDraft) && (
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => {
@@ -221,7 +219,7 @@ export function DashboardOrgMemberRoles() {
                 </Button>
               )}
             </div>
-          </div>
+          </form>
         </CardHeader>
         <CardContent className="p-0">
           {membersLoading ? (
@@ -370,72 +368,73 @@ export function DashboardOrgMemberRoles() {
         title="修改成员角色？"
         description={
           roleConfirm ? (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <p>
-                将「{roleConfirm.name}」从「{orgRoleName(roleConfirm.from)}」改为「
-                {orgRoleName(roleConfirm.to)}」。对方的管理权限会立即变化。
+                将「{roleConfirm.name}」设为「{orgRoleName(roleConfirm.to)}」。
               </p>
               {roleNeedsScope(roleConfirm.to) ? (
                 scopeLoading ? (
                   <Skeleton className="h-9 w-full" />
                 ) : (
-                  <div className="space-y-3 text-foreground">
-                    {(roleConfirm.to === OrgRole.GroupLeader ||
-                      roleConfirm.to === OrgRole.Captain) && (
-                      <div className="space-y-1.5">
-                        <Label>
-                          {roleConfirm.to === OrgRole.GroupLeader
-                            ? '管理哪个分组'
-                            : '所属分组（可选，便于筛选分队）'}
-                        </Label>
+                  <div className="flex flex-col gap-3 text-foreground">
+                    {roleConfirm.to === OrgRole.GroupLeader && (
+                      <Field className="gap-1.5">
+                        <FieldLabel htmlFor="org-role-scope-group">
+                          管理分组
+                        </FieldLabel>
                         <Select
                           value={scopeGroupId}
-                          onValueChange={(v) => {
-                            setScopeGroupId(v || '')
-                            setScopeSquadId('')
-                          }}
+                          onValueChange={(v) => setScopeGroupId(v || '')}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="org-role-scope-group">
                             <SelectValue placeholder="选择分组" />
                           </SelectTrigger>
                           <SelectContent>
-                            {groups.map((g) => (
-                              <SelectItem key={g.id} value={String(g.id)}>
-                                {g.name}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {groups.map((g) => (
+                                <SelectItem key={g.id} value={String(g.id)}>
+                                  {g.name}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
-                      </div>
+                      </Field>
                     )}
                     {roleConfirm.to === OrgRole.Captain && (
-                      <div className="space-y-1.5">
-                        <Label>管理哪支分队</Label>
+                      <Field className="gap-1.5">
+                        <FieldLabel htmlFor="org-role-scope-squad">
+                          管理分队
+                        </FieldLabel>
                         <Select
                           value={scopeSquadId}
                           onValueChange={(v) => setScopeSquadId(v || '')}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="org-role-scope-squad">
                             <SelectValue placeholder="选择分队" />
                           </SelectTrigger>
                           <SelectContent>
-                            {squadsInGroup.length === 0 ? (
-                              <SelectItem value="__empty" disabled>
-                                还没有分队，先在「分组」页创建
-                              </SelectItem>
-                            ) : (
-                              squadsInGroup.map((s) => (
-                                <SelectItem key={s.id} value={String(s.id)}>
-                                  {s.name}
-                                  {s.groupId
-                                    ? `（${groups.find((g) => g.id === s.groupId)?.name || `组#${s.groupId}`}）`
-                                    : ''}
+                            {squadsByGroup.length === 0 ? (
+                              <SelectGroup>
+                                <SelectItem value="__empty" disabled>
+                                  暂无分队
                                 </SelectItem>
+                              </SelectGroup>
+                            ) : (
+                              squadsByGroup.map(([gid, bucket]) => (
+                                <SelectGroup key={gid}>
+                                  <SelectLabel>{bucket.label}</SelectLabel>
+                                  {bucket.items.map((s) => (
+                                    <SelectItem key={s.id} value={String(s.id)}>
+                                      {s.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
                               ))
                             )}
                           </SelectContent>
                         </Select>
-                      </div>
+                      </Field>
                     )}
                   </div>
                 )
@@ -493,9 +492,7 @@ export function DashboardOrgMemberRoles() {
         }}
         title="移出组织？"
         description={
-          removeConfirm
-            ? `确定将「${removeConfirm.name}」移出本组织？对方将无法再访问本组织内容，可随时用邀请链接重新加入。`
-            : ''
+          removeConfirm ? `确定将「${removeConfirm.name}」移出本组织？` : ''
         }
         confirmLabel="确认移除"
         destructive

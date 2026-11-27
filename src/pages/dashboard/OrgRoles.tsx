@@ -8,12 +8,6 @@ export function DashboardOrgRoles() {
   const orgId = currentOrg?.id || user?.orgId || 0
   return (
     <PageShell className="gap-3">
-      <div>
-        <h3 className="font-semibold">角色与权限</h3>
-        <p className="text-sm text-muted-foreground">
-          教练管全组织，组长管指定分组，队长管指定分队；可在下方按本组织需要调整权限。
-        </p>
-      </div>
       {orgId > 0 ? (
         <RoleManager scope="org" orgId={orgId} />
       ) : (

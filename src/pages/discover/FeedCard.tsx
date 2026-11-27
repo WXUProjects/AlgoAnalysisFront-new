@@ -1,8 +1,9 @@
-import type { KeyboardEvent, MouseEvent } from 'react'
+import type { MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { MembershipAvatar } from '@/components/membership-avatar'
 import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { StatusBadge, formatSubmitStatus } from '@/components/status-badge'
 import { MarkdownSummary } from '@/components/markdown-summary'
 import { difficultyBadgeClass } from '@/lib/difficulty'
@@ -90,9 +91,6 @@ export function FeedCard({ item, onPreview }: FeedCardProps) {
   const detailHref = getDetailHref(item)
   const problemHref = getProblemHref(item)
   const problemLabel = getProblemLabel(item)
-  const isSolutionLike =
-    item.kind === 'solution' ||
-    (item.kind === 'share' && Boolean(item.activity?.problemId))
 
   function openItem() {
     if (detailHref) {
@@ -114,26 +112,14 @@ export function FeedCard({ item, onPreview }: FeedCardProps) {
     openItem()
   }
 
-  function handleCardKeyDown(e: KeyboardEvent<HTMLElement>) {
-    if (e.key !== 'Enter' && e.key !== ' ') return
-    const el = e.target as HTMLElement
-    if (el !== e.currentTarget) return
-    e.preventDefault()
-    openItem()
-  }
-
   return (
     <article
       data-discover-card=""
-      role="link"
-      tabIndex={0}
-      aria-label={`打开：${item.title}`}
       onClick={handleCardClick}
-      onKeyDown={handleCardKeyDown}
       className={cn(
         // 虚拟列表每条包在独立 wrapper 里，勿用 last:border-b-0（会误伤每一行）
         'flex cursor-pointer flex-col gap-1 border-b border-border px-4 py-3.5',
-        'transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'transition-colors hover:bg-muted/40',
       )}
     >
       <div className="flex items-center gap-2">
@@ -165,14 +151,31 @@ export function FeedCard({ item, onPreview }: FeedCardProps) {
       </div>
 
       {/* 标题 + 概述紧贴（对齐博客广场卡片） */}
-      <div className="min-w-0 space-y-0.5">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <h3 className="text-sm font-semibold leading-snug tracking-tight">
           {detailHref ? (
-            <Link to={detailHref} className="hover:underline">
-              {item.title}
-            </Link>
+            isBlogPath(detailHref) ? (
+              <a
+                href={detailHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                {item.title}
+              </a>
+            ) : (
+              <Link to={detailHref} className="hover:underline">
+                {item.title}
+              </Link>
+            )
           ) : (
-            item.title
+            <button
+              type="button"
+              onClick={() => onPreview(previewTargetFor(item))}
+              className="text-left hover:underline"
+            >
+              {item.title}
+            </button>
           )}
         </h3>
 
@@ -204,17 +207,10 @@ export function FeedCard({ item, onPreview }: FeedCardProps) {
               <StatusBadge status={submit.status} />
             )}
           </div>
-        ) : (
+        ) : problemLabel ? (
           <div className="flex flex-wrap items-center gap-1">
-            <Badge variant="secondary" className="h-4 text-[10px] font-normal">
-              {item.href && isBlogPath(item.href)
-                ? '博客'
-                : isSolutionLike
-                  ? '博客'
-                  : '讨论'}
-            </Badge>
             {/* 题解/讨论：标注平台 + 题目，点击进题库 */}
-            {problemLabel && problemHref ? (
+            {problemHref ? (
               <Badge
                 variant="outline"
                 className="h-4 max-w-full px-1 text-[10px] font-normal"
@@ -229,7 +225,7 @@ export function FeedCard({ item, onPreview }: FeedCardProps) {
                   <span className="truncate">{problemLabel}</span>
                 </Link>
               </Badge>
-            ) : problemLabel ? (
+            ) : (
               <Badge
                 variant="outline"
                 className="h-4 max-w-full px-1 text-[10px] font-normal"
@@ -237,9 +233,9 @@ export function FeedCard({ item, onPreview }: FeedCardProps) {
               >
                 <span className="truncate">{problemLabel}</span>
               </Badge>
-            ) : null}
+            )}
           </div>
-        )}
+        ) : null}
 
         {summary ? (
           <MarkdownSummary
@@ -259,13 +255,13 @@ export function FeedCardSkeleton() {
       className="flex flex-col gap-1.5 border-b border-border px-4 py-3.5"
     >
       <div className="flex items-center gap-2">
-        <div className="size-6 animate-pulse rounded-full bg-muted" />
-        <div className="h-3 w-36 animate-pulse rounded bg-muted" />
-        <div className="ml-auto h-2.5 w-12 animate-pulse rounded bg-muted" />
+        <Skeleton className="size-6 rounded-full" />
+        <Skeleton className="h-3 w-36" />
+        <Skeleton className="ml-auto h-2.5 w-12" />
       </div>
-      <div className="h-3.5 w-3/4 max-w-md animate-pulse rounded bg-muted" />
-      <div className="h-3 w-full animate-pulse rounded bg-muted" />
-      <div className="h-3 w-5/6 animate-pulse rounded bg-muted" />
+      <Skeleton className="h-3.5 w-3/4 max-w-md" />
+      <Skeleton className="h-3 w-full" />
+      <Skeleton className="h-3 w-5/6" />
     </div>
   )
 }

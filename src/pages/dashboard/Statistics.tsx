@@ -14,6 +14,8 @@ import { CoachWeekPanel } from "@/pages/dashboard/CoachWeekPanel";
 import { OrgTrainingReportCard } from "@/pages/dashboard/OrgTrainingReportCard";
 import { OrgRankSheet } from "@/pages/dashboard/OrgRankSheet";
 import { TrendChart } from "@/components/charts/trend-chart";
+import { AlertCircleIcon } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,10 +38,17 @@ import {
 } from "@/components/ui/card";
 import {
   Empty,
-  EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -423,25 +432,18 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
   const roleForCopy = isSiteAdmin ? OrgRole.OrgAdmin : currentOrg?.myRole;
   const hasOrgManagePerm = Array.from(perms).some((c) => c.startsWith("org."));
   let title: string;
-  let desc: string;
   if (isSite) {
     title = "站点数据统计";
-    desc = "查看全站用户的提交与通过情况。";
   } else if (roleForCopy === OrgRole.OrgAdmin) {
     title = `${orgName} · 组织管理`;
-    desc = "成员活跃、训练参与与待办审批。";
   } else if (roleForCopy === OrgRole.Coach) {
     title = `${orgName} · 教练工作台`;
-    desc = "按时间范围查看训练参与与成员排行。";
   } else if (roleForCopy === OrgRole.Captain) {
     title = `${orgName} · 队长工作台`;
-    desc = "按时间范围查看训练参与与成员排行。";
   } else if (hasOrgManagePerm) {
     title = `${orgName} · 管理中心`;
-    desc = "常用管理入口与组织训练数据。";
   } else {
     title = `${orgName} · 数据统计`;
-    desc = "按当前组织成员汇总提交与通过情况。";
   }
 
   const hasQuickAction =
@@ -493,45 +495,37 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
           label: "本期活跃",
           value: fmtStat(metrics.activeMembers),
           raw: metrics.activeMembers,
-          hint: "有通过记录",
         },
         {
           label: "参与率",
           value: `${metrics.participationRate}%`,
-          hint: "活跃 / 成员",
         },
         {
           label: "本期通过",
           value: fmtStat(metrics.rangeAc),
           raw: metrics.rangeAc,
-          hint: `近 ${days} 天`,
         },
         {
           label: "本期提交",
           value: fmtStat(metrics.rangeSubmit),
           raw: metrics.rangeSubmit,
-          hint: `近 ${days} 天`,
         },
         {
           label: "通过率",
           value: `${metrics.passRate}%`,
-          hint: "通过 / 提交",
         },
         {
           label: "活跃天数",
           value: String(metrics.activeDays),
-          hint: `近 ${days} 天有提交`,
         },
         {
           label: "日均提交",
           value: String(metrics.dailyAvg),
-          hint: "总提交 ÷ 天数",
         },
         {
           label: "累计通过",
           value: fmtStat(metrics.careerAc),
           raw: metrics.careerAc,
-          hint: "生涯 AC",
         },
       ];
 
@@ -541,21 +535,18 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
   return (
     <PageShell>
       {errors.length > 0 && (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          {errors.map((e, i) => (
-            <p key={i}>{e}</p>
-          ))}
-        </div>
+        <Alert variant="destructive">
+          <AlertCircleIcon />
+          <AlertDescription>
+            {errors.map((e, i) => (
+              <p key={i}>{e}</p>
+            ))}
+          </AlertDescription>
+        </Alert>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h3 className="font-semibold tracking-tight">{title}</h3>
-          <p className="text-sm text-muted-foreground">{desc}</p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="font-semibold tracking-tight">{title}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <ToggleGroup
             type="single"
@@ -577,37 +568,47 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
 
           {!isSite ? (
             <>
-              <select
-                className="h-8 rounded-md border bg-background px-2 text-sm"
-                value={scopeGroupId}
-                onChange={(e) => {
-                  setScopeGroupId(Number(e.target.value) || 0);
+              <Select
+                value={String(scopeGroupId)}
+                onValueChange={(v) => {
+                  setScopeGroupId(Number(v) || 0);
                   setScopeSquadId(0);
                 }}
-                aria-label="按分组查看"
               >
-                <option value={0}>全组织</option>
-                {scopeGroups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                className="h-8 rounded-md border bg-background px-2 text-sm"
-                value={scopeSquadId}
-                onChange={(e) => setScopeSquadId(Number(e.target.value) || 0)}
-                aria-label="按分队查看"
+                <SelectTrigger size="sm" className="w-32" aria-label="按分组查看">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="0">全组织</SelectItem>
+                    {scopeGroups.map((g) => (
+                      <SelectItem key={g.id} value={String(g.id)}>
+                        {g.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <Select
+                value={String(scopeSquadId)}
+                onValueChange={(v) => setScopeSquadId(Number(v) || 0)}
               >
-                <option value={0}>全部分队</option>
-                {scopeSquads
-                  .filter((s) => !scopeGroupId || s.groupId === scopeGroupId)
-                  .map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-              </select>
+                <SelectTrigger size="sm" className="w-32" aria-label="按分队查看">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="0">全部分队</SelectItem>
+                    {scopeSquads
+                      .filter((s) => !scopeGroupId || s.groupId === scopeGroupId)
+                      .map((s) => (
+                        <SelectItem key={s.id} value={String(s.id)}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
             </>
           ) : null}
 
@@ -710,7 +711,6 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
       <Card className="gap-3 py-4 shadow-none">
         <CardHeader className="px-4">
           <CardTitle className="text-base">近 {days} 日趋势</CardTitle>
-          <CardDescription>提交与通过的每日对比</CardDescription>
         </CardHeader>
         <CardContent className="px-2">
           {showSkeleton ? (
@@ -718,10 +718,7 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
           ) : submitHeat.length === 0 && acHeat.length === 0 ? (
             <Empty className="border-0 py-10 md:py-12">
               <EmptyHeader>
-                <EmptyTitle>这段时间还没有提交</EmptyTitle>
-                <EmptyDescription>
-                  换一个时间范围，或等队员刷题同步后再来看趋势。
-                </EmptyDescription>
+                <EmptyTitle>暂无提交数据</EmptyTitle>
               </EmptyHeader>
             </Empty>
           ) : (
@@ -746,17 +743,15 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
       {!isSite && (
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="gap-3 py-4 shadow-none">
-            <CardHeader className="flex flex-row items-start justify-between gap-3 px-4">
-              <div className="min-w-0">
-                <CardTitle className="text-base">
-                  成员排行（本期通过）
-                </CardTitle>
-                <CardDescription>
-                  {rankTotal > 0
-                    ? `共 ${rankTotal} 人在近 ${days} 天有通过记录`
-                    : `近 ${days} 天的通过排行`}
-                </CardDescription>
-              </div>
+            <CardHeader className="flex flex-row items-center justify-between gap-3 px-4">
+              <CardTitle className="flex items-center gap-2 text-base">
+                成员排行（本期通过）
+                {rankTotal > 0 ? (
+                  <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                    {rankTotal} 人
+                  </span>
+                ) : null}
+              </CardTitle>
               <Button
                 type="button"
                 variant="ghost"
@@ -777,10 +772,7 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
               ) : rankList.length === 0 ? (
                 <Empty className="border-0 py-8 md:py-10">
                   <EmptyHeader>
-                    <EmptyTitle>本期还没有排行</EmptyTitle>
-                    <EmptyDescription>
-                      队员有通过记录后会出现在这里。也可以先去「成员管理」看看同步状态。
-                    </EmptyDescription>
+                    <EmptyTitle>暂无排行数据</EmptyTitle>
                   </EmptyHeader>
                 </Empty>
               ) : (
@@ -818,7 +810,6 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
           <Card className="gap-3 py-4 shadow-none">
             <CardHeader className="px-4">
               <CardTitle className="text-base">活跃度洞察</CardTitle>
-              <CardDescription>根据近 {days} 天提交自动汇总</CardDescription>
             </CardHeader>
             <CardContent className="px-4">
               {showSkeleton ? (
@@ -830,10 +821,7 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
               ) : metrics.rangeSubmit === 0 ? (
                 <Empty className="border-0 py-8 md:py-10">
                   <EmptyHeader>
-                    <EmptyTitle>还没有足够数据</EmptyTitle>
-                    <EmptyDescription>
-                      有提交记录后，这里会显示峰值日、连续活跃与近两周对比。
-                    </EmptyDescription>
+                    <EmptyTitle>暂无足够数据</EmptyTitle>
                   </EmptyHeader>
                 </Empty>
               ) : (
@@ -897,7 +885,6 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
         <Card className="gap-3 py-4 shadow-none">
           <CardHeader className="px-4">
             <CardTitle className="text-base">按星期分布</CardTitle>
-            <CardDescription>近 {days} 天提交量按星期汇总</CardDescription>
           </CardHeader>
           <CardContent className="px-4">
             {showSkeleton ? (
@@ -939,7 +926,6 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
         <Card className="gap-3 py-4 shadow-none">
           <CardHeader className="px-4">
             <CardTitle className="text-base">组织运营</CardTitle>
-            <CardDescription>{currentOrg.name} 的通知开关</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2.5 px-4 text-sm">
             <div className="flex items-center justify-between gap-2">
@@ -992,7 +978,6 @@ function StatisticsPage({ scope }: { scope: StatsScope }) {
         <Card className="gap-3 py-4 shadow-none">
           <CardHeader className="px-4">
             <CardTitle className="text-base">快捷操作</CardTitle>
-            <CardDescription>常用管理入口，按你的权限显示</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2 px-4">
             {canJoinReview && (

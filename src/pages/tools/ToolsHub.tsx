@@ -11,15 +11,12 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
 import { PageShell } from '@/components/page-shell'
-import { Badge } from '@/components/ui/badge'
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
 import {
   animateHoverTransformIn,
   animateHoverTransformOut,
@@ -30,7 +27,6 @@ type LinkItem = {
   title: string
   desc: string
   icon: typeof ClipboardPasteIcon
-  badge?: string
 } & (
   | { kind: 'internal'; to: string }
   | { kind: 'external'; href: string }
@@ -57,7 +53,6 @@ const tools: LinkItem[] = [
     title: 'Guadart 生图站',
     desc: '绘图站，支持多种模型。',
     icon: ImageIcon,
-    badge: '外链',
   },
 ]
 
@@ -97,25 +92,12 @@ function LinkCard({
   }
 
   const body = (
-    <Card
-      className={cn(
-        'relative transition-colors group-hover:border-primary/40 group-hover:bg-muted/30',
-        item.badge && 'overflow-hidden',
-      )}
-    >
-      {item.badge ? (
-        <Badge
-          variant="secondary"
-          className="absolute top-2 right-2 z-10 rounded-md px-1.5 py-0 text-[10px] font-semibold tracking-wide"
-        >
-          {item.badge}
-        </Badge>
-      ) : null}
-      <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-2">
-        <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <item.icon className="size-5" />
+    <Card className="py-4 transition-colors group-hover:border-primary/40 group-hover:bg-muted/30">
+      <CardHeader className="flex flex-row items-center gap-3">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <item.icon className="size-5" aria-hidden="true" />
         </div>
-        <div className="min-w-0 flex-1 pr-8">
+        <div className="min-w-0 flex-1">
           <CardTitle className="text-base">{item.title}</CardTitle>
           <CardDescription className="mt-0.5">{item.desc}</CardDescription>
         </div>
@@ -123,15 +105,16 @@ function LinkCard({
           <ExternalLinkIcon
             ref={chevronRef}
             className="size-4 shrink-0 text-muted-foreground will-change-transform"
+            aria-hidden="true"
           />
         ) : (
           <ChevronRightIcon
             ref={chevronRef}
             className="size-4 shrink-0 text-muted-foreground will-change-transform"
+            aria-hidden="true"
           />
         )}
       </CardHeader>
-      <CardContent className="pt-0" />
     </Card>
   )
 
@@ -169,21 +152,19 @@ function LinkCard({
 
 function Section({
   title,
-  subtitle,
+  headingAs = 'h2',
   items,
   isLogin,
 }: {
   title: string
-  subtitle: string
+  headingAs?: 'h1' | 'h2'
   items: LinkItem[]
   isLogin: boolean
 }) {
+  const Heading = headingAs
   return (
     <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-      </div>
+      <Heading className="text-lg font-semibold">{title}</Heading>
       <div className="flex flex-col gap-3">
         {items.map((item) => (
           <LinkCard
@@ -204,13 +185,12 @@ export function ToolsHub() {
     <PageShell className="mx-auto w-full max-w-2xl gap-8 p-6">
       <Section
         title="工具"
-        subtitle="常用小工具"
+        headingAs="h1"
         items={tools}
         isLogin={isLogin}
       />
       <Section
         title="友情链接"
-        subtitle="竞赛相关导航与资源站"
         items={friendLinks}
         isLogin={isLogin}
       />

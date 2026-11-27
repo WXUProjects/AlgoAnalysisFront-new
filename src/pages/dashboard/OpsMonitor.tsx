@@ -19,7 +19,6 @@ import { Badge } from '@/components/ui/badge'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -171,24 +170,20 @@ function HealthOverviewCard() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
         <div>
           <CardTitle className="text-base">系统监控</CardTitle>
           <p className="mt-1 text-xs text-muted-foreground">
             采集于 {data?.collectedAt ? formatTime(data.collectedAt) : '—'}
-            {' · '}每 60 秒自动刷新
           </p>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="grid gap-4 xl:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">后台服务</CardTitle>
-              <CardDescription>GoAlgo 后台进程</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-2 sm:grid-cols-2">
-              {data?.backendServices.length === 0 ? <Empty><EmptyDescription>暂未取得服务状态</EmptyDescription></Empty> : null}
+          <section className="flex flex-col gap-3 rounded-xl border p-4">
+            <h4 className="text-sm font-medium">后台服务</h4>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {data?.backendServices.length === 0 ? <Empty className="sm:col-span-2"><EmptyDescription>暂未取得服务状态</EmptyDescription></Empty> : null}
               {data?.backendServices.map((service) => (
                 <div key={service.name} className="flex min-w-0 items-start justify-between gap-2 rounded-lg border p-3">
                   <div className="min-w-0">
@@ -197,16 +192,13 @@ function HealthOverviewCard() {
                   <StatusBadge status={service.status} />
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-sm">外部服务</CardTitle>
-              <CardDescription>最近一次业务调用</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-2 sm:grid-cols-2">
-              {data?.services.length === 0 ? <Empty><EmptyDescription>暂未取得服务状态</EmptyDescription></Empty> : null}
+          <section className="flex flex-col gap-3 rounded-xl border p-4">
+            <h4 className="text-sm font-medium">外部服务</h4>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {data?.services.length === 0 ? <Empty className="sm:col-span-2"><EmptyDescription>暂未取得服务状态</EmptyDescription></Empty> : null}
               {data?.services.map((service) => (
                 <div key={service.name} className="flex min-w-0 items-start justify-between gap-2 rounded-lg border p-3">
                   <div className="min-w-0">
@@ -218,8 +210,8 @@ function HealthOverviewCard() {
                   <StatusBadge status={service.status} />
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </div>
 
         {/* 中间件状态 */}
@@ -307,14 +299,12 @@ function HealthOverviewCard() {
               <MiniStat label="注册用户" value={formatCompactNumber(capacity.registeredUsers)} />
               <MiniStat label="月活跃" value={formatCompactNumber(capacity.mau)} />
               <MiniStat
-                label="峰值用户（估算）"
+                label="峰值容量"
                 value={formatCompactNumber(capacity.peakUsers)}
-                hint="当前资源配置安全上限"
               />
               <MiniStat
-                label="健康用户（推荐）"
+                label="建议容量"
                 value={formatCompactNumber(capacity.healthyUsers)}
-                hint="建议长期负载水平"
               />
             </div>
             <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

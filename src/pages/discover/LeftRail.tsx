@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -263,9 +262,9 @@ export function LeftRail({
               </div>
             </>
           ) : (
-            <p className="px-0.5 text-xs leading-relaxed text-muted-foreground">
-              登录后可查看今日 / 本周 AC、提交量与关注入口
-            </p>
+            <Button asChild size="sm" variant="outline" className="w-full">
+              <Link to="/login">登录查看个人数据</Link>
+            </Button>
           )}
         </CardContent>
       </Card>
@@ -276,9 +275,6 @@ export function LeftRail({
             <CalendarIcon className="size-3.5 text-muted-foreground" />
             近期竞赛
           </CardTitle>
-          <CardDescription className="text-[11px]">
-            活动日历速览
-          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col divide-y p-0">
           {contestLoading &&
@@ -289,23 +285,34 @@ export function LeftRail({
               </div>
             ))}
           {!contestLoading &&
-            contests.map((c) => (
-              <a
-                key={c.id}
-                href={c.url || undefined}
-                target="_blank"
-                rel="noreferrer"
-                className="block px-3 py-2 transition-colors hover:bg-muted/40"
-              >
-                <p className="line-clamp-2 text-xs font-medium leading-snug">
-                  {c.name}
-                </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  {c.platformName || c.platform}
-                  {c.startTime ? ` · ${formatTime(c.startTime)}` : ''}
-                </p>
-              </a>
-            ))}
+            contests.map((c) => {
+              const inner = (
+                <>
+                  <p className="line-clamp-2 text-xs font-medium leading-snug">
+                    {c.name}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
+                    {c.platformName || c.platform}
+                    {c.startTime ? ` · ${formatTime(c.startTime)}` : ''}
+                  </p>
+                </>
+              )
+              return c.url ? (
+                <a
+                  key={c.id}
+                  href={c.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="block px-3 py-2 transition-colors hover:bg-muted/40"
+                >
+                  {inner}
+                </a>
+              ) : (
+                <div key={c.id} className="px-3 py-2">
+                  {inner}
+                </div>
+              )
+            })}
           {!contestLoading && !contests.length && (
             <p className="px-3 py-5 text-center text-[11px] text-muted-foreground">
               近期还没有赛事

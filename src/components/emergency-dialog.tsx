@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -79,21 +78,19 @@ export function EmergencyDialogHost() {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
+        aria-describedby={undefined}
         showCloseButton
         className="flex max-h-[min(90vh,880px)] w-full max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg md:max-w-xl"
       >
-        <DialogHeader className="shrink-0 space-y-1 border-b px-5 py-4 text-left">
+        <DialogHeader className="shrink-0 border-b px-5 py-4 text-left">
           <DialogTitle className="text-base leading-snug sm:text-lg">
             {current.title || '重要通知'}
           </DialogTitle>
-          <DialogDescription className="text-xs sm:text-sm">
-            {progress ? `重要通知 · ${progress}` : '重要通知'}
-          </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
           <Suspense
             fallback={
-              <div className="space-y-2">
+              <div className="flex flex-col gap-2">
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-5/6" />
                 <Skeleton className="h-4 w-2/3" />
@@ -107,7 +104,14 @@ export function EmergencyDialogHost() {
             />
           </Suspense>
         </div>
-        <DialogFooter className="shrink-0 border-t px-5 py-3 sm:justify-end">
+        <DialogFooter className="shrink-0 flex-row items-center justify-between border-t px-5 py-3">
+          {progress ? (
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {progress}
+            </span>
+          ) : (
+            <span />
+          )}
           <Button type="button" onClick={handleNext}>
             {isLast ? '我知道了' : '下一条'}
           </Button>

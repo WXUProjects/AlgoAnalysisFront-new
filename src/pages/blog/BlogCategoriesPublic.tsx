@@ -70,7 +70,7 @@ export function BlogCategoriesPublicPage() {
         {list.length === 0 ? (
           <div className="chirpy-empty">还没有分类</div>
         ) : (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-3">
             {list.map((c) => (
               <Link
                 key={c.id}
@@ -91,7 +91,7 @@ export function BlogCategoriesPublicPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">分类</h1>
       {list.length === 0 ? (
         <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">

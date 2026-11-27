@@ -84,20 +84,20 @@ export function BlogArchivesPage() {
           <div className="mz-empty">还没有文章</div>
         ) : (
           groups.map((g) => (
-            <div key={g.year}>
-              <div className="mz-archive-year">{g.year}</div>
+            <section key={g.year}>
+              <h2 className="mz-archive-year">{g.year}</h2>
               <ul className="mz-archive-list">
                 {g.items.map(({ article: a, month, day }) => (
                   <li key={a.id}>
-                    <span className="date">
+                    <time className="date tabular-nums">
                       {String(month).padStart(2, '0')}/
                       {String(day).padStart(2, '0')}
-                    </span>
+                    </time>
                     <Link to={`/blog/${username}/${a.slug}`}>{a.title}</Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           ))
         )}
       </div>
@@ -114,20 +114,20 @@ export function BlogArchivesPage() {
           <div className="chirpy-empty">还没有文章</div>
         ) : (
           groups.map((g) => (
-            <div key={g.year}>
-              <div className="year">{g.year}</div>
+            <section key={g.year}>
+              <h2 className="year">{g.year}</h2>
               <ul>
                 {g.items.map(({ article: a, month, day }) => (
                   <li key={a.id}>
-                    <span className="date">
+                    <time className="date tabular-nums">
                       {String(month).padStart(2, '0')}/
                       {String(day).padStart(2, '0')}
-                    </span>
+                    </time>
                     <Link to={`/blog/${username}/${a.slug}`}>{a.title}</Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           ))
         )}
       </div>
@@ -135,7 +135,7 @@ export function BlogArchivesPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">归档</h1>
       {groups.length === 0 ? (
         <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">
@@ -145,13 +145,13 @@ export function BlogArchivesPage() {
         groups.map((g) => (
           <section key={g.year} className="rounded-xl border bg-card p-4">
             <h2 className="mb-2 font-semibold">{g.year}</h2>
-            <ul className="space-y-1 text-sm">
+            <ul className="flex flex-col gap-1 text-sm">
               {g.items.map(({ article: a, month, day }) => (
                 <li key={a.id} className="flex gap-3">
-                  <span className="w-12 shrink-0 text-muted-foreground">
+                  <time className="w-12 shrink-0 tabular-nums text-muted-foreground">
                     {String(month).padStart(2, '0')}/
                     {String(day).padStart(2, '0')}
-                  </span>
+                  </time>
                   <Link
                     to={`/blog/${username}/${a.slug}`}
                     className="hover:text-primary"

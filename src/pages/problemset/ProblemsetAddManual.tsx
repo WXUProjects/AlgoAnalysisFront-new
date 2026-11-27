@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { addManualProblemToSet } from '@/api/problemset'
 import { listProblemTags } from '@/api/problem'
@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -108,6 +107,7 @@ export function ProblemsetAddManual() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="题目标题（必填）"
+            aria-label="题目标题"
             className="max-w-xl"
             disabled={saving}
           />
@@ -125,16 +125,12 @@ export function ProblemsetAddManual() {
       <Card className="gap-2 py-3">
         <CardHeader className="px-4 py-0">
           <CardTitle className="text-base">手动加入题库</CardTitle>
-          <CardDescription>
-            {forBankOnly
-              ? '链接认不出来的时候，填个标题就能发布。题面和标签可写可不写。'
-              : '链接认不出来的时候，填个标题就能发布。题面和标签可写可不写，发布后会加进当前题单。'}
-          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3 px-4 pt-1">
+        <CardContent className="flex flex-col gap-3 px-4 pt-1">
           <Field>
-            <FieldLabel>原题链接（可选）</FieldLabel>
+            <FieldLabel htmlFor="manual-source-url">原题链接（可选）</FieldLabel>
             <Input
+              id="manual-source-url"
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
               placeholder="https://…"
@@ -143,8 +139,9 @@ export function ProblemsetAddManual() {
             />
           </Field>
           <Field>
-            <FieldLabel>标签（可选）</FieldLabel>
+            <FieldLabel htmlFor="manual-tags">标签（可选）</FieldLabel>
             <TagInput
+              id="manual-tags"
               value={tags}
               onChange={setTags}
               suggestions={tagSuggestions}
@@ -160,17 +157,8 @@ export function ProblemsetAddManual() {
         disabled={saving}
         previewMode="markdown"
         minHeight={480}
-        placeholder={
-          '题面内容（可选）…\n\n## 题目描述\n\n支持 Markdown 与 $LaTeX$ 公式'
-        }
+        placeholder="题面内容（可选）…"
       />
-
-      <p className="text-center text-xs text-muted-foreground">
-        发布后返回{' '}
-        <Link to={backTo} className="underline underline-offset-2">
-          {forBankOnly ? '题库' : '题单'}
-        </Link>
-      </p>
     </PageShell>
   )
 }

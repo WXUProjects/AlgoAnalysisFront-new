@@ -11,16 +11,15 @@ import {
 import type { GroupInfo, TrainingReportJob } from '@shared/api'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyHeader, EmptyTitle, EmptyDescription } from '@/components/ui/empty'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
-  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
@@ -217,62 +216,39 @@ export function OrgTrainingReportCard({ orgId }: { orgId: number }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-base">训练报告</CardTitle>
-        <CardDescription>
-          汇总活跃排行与未提交名单。默认上周（{defaults.start} ~ {defaults.end}），也可自选日期与分组。
-        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        {/* 快捷：上周 + 自定义生成 */}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            onClick={() => onStartLastWeek()}
-            disabled={starting || !orgId}
-          >
-            {starting ? '提交中…' : '一键生成上周报告'}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void onStart()}
-            disabled={starting || !orgId}
-          >
-            {busy && !starting ? '生成中…' : '按下方日期生成'}
-          </Button>
-        </div>
-
         {/* 日期范围 */}
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="tr-start">开始日期</Label>
+          <Field className="gap-1.5">
+            <FieldLabel htmlFor="tr-start">开始日期</FieldLabel>
             <Input
               id="tr-start"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="tr-end">结束日期</Label>
+          </Field>
+          <Field className="gap-1.5">
+            <FieldLabel htmlFor="tr-end">结束日期</FieldLabel>
             <Input
               id="tr-end"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
             />
-          </div>
+          </Field>
         </div>
 
         {/* 范围选择 */}
-        <div className="flex flex-col gap-2">
-          <Label>范围</Label>
+        <Field className="gap-1.5">
+          <FieldLabel htmlFor="tr-group">范围</FieldLabel>
           <Select value={groupId} onValueChange={setGroupId}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="tr-group" className="w-full">
               <SelectValue placeholder="整组织" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectLabel>选择范围</SelectLabel>
                 <SelectItem value="all">整组织</SelectItem>
                 {groups.map((g) => (
                   <SelectItem key={g.id} value={String(g.id)}>
@@ -282,18 +258,34 @@ export function OrgTrainingReportCard({ orgId }: { orgId: number }) {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">默认整组织，也可只统计某一分组。</p>
-        </div>
+        </Field>
 
         {/* AI 分析开关 */}
-        <div className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2">
-          <div className="flex flex-col gap-0.5">
-            <Label>启用 AI 分析</Label>
-            <p className="text-xs text-muted-foreground">
-              开启后点评更细，耗时更久。
-            </p>
-          </div>
-          <Switch checked={useAi} onCheckedChange={setUseAi} />
+        <Field
+          orientation="horizontal"
+          className="justify-between rounded-lg border px-3 py-2"
+        >
+          <FieldLabel htmlFor="tr-ai">启用 AI 分析</FieldLabel>
+          <Switch id="tr-ai" checked={useAi} onCheckedChange={setUseAi} />
+        </Field>
+
+        {/* 操作 */}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            onClick={() => void onStart()}
+            disabled={starting || !orgId}
+          >
+            {busy && !starting ? '生成中…' : '生成报告'}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onStartLastWeek()}
+            disabled={starting || !orgId}
+          >
+            {starting ? '提交中…' : '生成上周报告'}
+          </Button>
         </div>
 
         {/* 当前任务 */}
@@ -331,7 +323,7 @@ export function OrgTrainingReportCard({ orgId }: { orgId: number }) {
         {/* 最近任务 */}
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <Label>最近任务</Label>
+            <h4 className="text-sm font-medium">最近任务</h4>
             <Button
               variant="ghost"
               size="sm"
@@ -351,10 +343,7 @@ export function OrgTrainingReportCard({ orgId }: { orgId: number }) {
           {!loadingJobs && jobs.length === 0 ? (
             <Empty>
               <EmptyHeader>
-                <EmptyTitle>还没有导出记录</EmptyTitle>
-                <EmptyDescription>
-                  点「一键生成上周报告」，或选好日期后点「按下方日期生成」，第一份会出现在这里。
-                </EmptyDescription>
+                <EmptyTitle>暂无导出记录</EmptyTitle>
               </EmptyHeader>
             </Empty>
           ) : null}

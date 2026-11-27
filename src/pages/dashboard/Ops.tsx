@@ -22,17 +22,17 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatCompactNumber, formatTime } from '@/lib/format'
 import { Perm } from '@/lib/permissions'
@@ -108,12 +108,7 @@ export function DashboardOps() {
 
   return (
     <PageShell>
-      <div className="mb-4 space-y-1">
-        <h3 className="text-lg font-semibold tracking-tight">运维</h3>
-        <p className="text-sm text-muted-foreground">
-          看提交数据规模，以及需要谨慎操作的数据维护。
-        </p>
-      </div>
+      <h3 className="text-lg font-semibold tracking-tight">运维</h3>
 
       <div className="grid gap-4">
         <OpsMonitorSection />
@@ -122,20 +117,19 @@ export function DashboardOps() {
         {canBackup ? <OpsBackupCard /> : null}
 
         <Card>
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0">
-            <div>
-              <CardTitle className="text-base">提交数据</CardTitle>
-              <CardDescription>全站累计提交规模</CardDescription>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={loading}
-              onClick={() => void load()}
-            >
-              刷新
-            </Button>
+          <CardHeader>
+            <CardTitle className="text-base">提交数据</CardTitle>
+            <CardAction>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={loading}
+                onClick={() => void load()}
+              >
+                刷新
+              </Button>
+            </CardAction>
           </CardHeader>
           <CardContent>
             {loading && !inv ? (
@@ -147,22 +141,19 @@ export function DashboardOps() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <Metric
-                  label="全部提交"
+                  label="全部提交（含补全）"
                   value={inv?.submitLogsTotal}
-                  hint="含力扣补全记录"
                 />
                 <Metric
-                  label="计入统计"
+                  label="真实提交"
                   value={inv?.submitLogsRealTotal}
-                  hint="仅真实提交"
                 />
                 <Metric
                   label="时间范围"
-                  value={undefined}
-                  hint={
+                  displayValue={
                     inv && inv.oldestTime > 0
                       ? `${formatTime(inv.oldestTime)} → ${formatTime(inv.newestTime)}`
-                      : '还没有数据'
+                      : '暂无数据'
                   }
                 />
               </div>
@@ -173,23 +164,20 @@ export function DashboardOps() {
         {canPurge && (
         <Card className="border-destructive/40">
           <CardHeader>
-            <div className="flex flex-wrap items-center gap-2">
-              <CardTitle className="text-base">危险操作</CardTitle>
-              <Badge variant="destructive">不可撤销</Badge>
-            </div>
+            <CardTitle className="text-base">危险操作</CardTitle>
             <CardDescription className="leading-relaxed">
               彻底删除全站提交、统计、比赛与刷题热力等训练数据，再按已绑定的
               OJ 账号重新同步。用户账号、OJ 绑定、题库与站点配置会保留。
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="purge-confirm">
+          <CardContent className="flex flex-col gap-4">
+            <Field>
+              <FieldLabel htmlFor="purge-confirm">
                 输入确认码{' '}
                 <code className="rounded bg-muted px-1.5 py-0.5 text-xs">
                   {CONFIRM_TOKEN}
                 </code>
-              </Label>
+              </FieldLabel>
               <Input
                 id="purge-confirm"
                 value={confirm}
@@ -198,35 +186,37 @@ export function DashboardOps() {
                 autoComplete="off"
                 disabled={purging}
               />
-            </div>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  disabled={purging || confirm !== CONFIRM_TOKEN}
-                >
-                  {purging ? '执行中…' : '清空训练数据并重新同步'}
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>确认清空全部训练数据？</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    将删除提交、统计与比赛记录，再重新同步。题库与做题账号保留。此操作无法撤销。
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>取消</AlertDialogCancel>
-                  <AlertDialogAction
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    onClick={() => void handlePurge()}
+            </Field>
+            <div>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    disabled={purging || confirm !== CONFIRM_TOKEN}
                   >
-                    确认执行
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+                    {purging ? '执行中…' : '清空训练数据并重新同步'}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>确认清空全部训练数据？</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      将删除提交、统计与比赛记录，再重新同步。题库与做题账号保留。此操作无法撤销。
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>取消</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      onClick={() => void handlePurge()}
+                    >
+                      确认执行
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </CardContent>
         </Card>
         )}
@@ -238,24 +228,27 @@ export function DashboardOps() {
 function Metric({
   label,
   value,
-  hint,
+  displayValue,
 }: {
   label: string
   value?: number
-  hint?: string
+  displayValue?: string
 }) {
   return (
     <div className="rounded-xl border bg-card px-4 py-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p
-        className="mt-1 text-2xl font-semibold tabular-nums tracking-tight"
-        title={value === undefined ? undefined : String(value)}
-      >
-        {value === undefined ? '—' : fmtNum(value)}
-      </p>
-      {hint ? (
-        <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{hint}</p>
-      ) : null}
+      {displayValue !== undefined ? (
+        <p className="mt-1.5 text-sm font-medium tabular-nums">
+          {displayValue}
+        </p>
+      ) : (
+        <p
+          className="mt-1 text-2xl font-semibold tabular-nums tracking-tight"
+          title={value === undefined ? undefined : String(value)}
+        >
+          {value === undefined ? '—' : fmtNum(value)}
+        </p>
+      )}
     </div>
   )
 }

@@ -8,7 +8,7 @@ import { Pagination } from '@/components/pagination'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Empty, EmptyDescription, EmptyTitle } from '@/components/ui/empty'
+import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -61,8 +61,28 @@ export function updatePluginListParams(params: URLSearchParams, key: string, val
 
 function Filters({ tab, onChange }: { tab: 'authorizations' | 'audits'; onChange: (key: string, value: string) => void }) {
   const [params] = useSearchParams()
+  const keywordParam = params.get('keyword') || ''
+  const [keyword, setKeyword] = useState(keywordParam)
+  useEffect(() => { setKeyword(keywordParam) }, [keywordParam])
   return <div className="flex flex-wrap gap-2">
-    <Input aria-label="搜索用户或账号" className="max-w-xs" placeholder="搜索用户或账号" defaultValue={params.get('keyword') || ''} onBlur={(e) => onChange('keyword', e.target.value.trim())} />
+    <form
+      className="flex max-w-xs flex-1"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onChange('keyword', keyword.trim())
+      }}
+    >
+      <Input
+        aria-label="搜索用户或账号"
+        placeholder="搜索用户或账号"
+        value={keyword}
+        onChange={(e) => setKeyword(e.target.value)}
+        onBlur={() => {
+          const trimmed = keyword.trim()
+          if (trimmed !== keywordParam) onChange('keyword', trimmed)
+        }}
+      />
+    </form>
     <Select defaultValue={params.get('platform') || 'all'} onValueChange={(v) => onChange('platform', v === 'all' ? '' : v)}>
       <SelectTrigger aria-label="平台" className="w-32"><SelectValue placeholder="平台" /></SelectTrigger>
       <SelectContent><SelectGroup><SelectItem value="all">全部平台</SelectItem><SelectItem value="luogu">洛谷</SelectItem></SelectGroup></SelectContent>
@@ -75,12 +95,12 @@ function Filters({ tab, onChange }: { tab: 'authorizations' | 'audits'; onChange
 }
 
 function AuthorizationTable({ rows }: { rows: AdminPluginAuthorizationInfo[] }) {
-  if (!rows.length) return <Empty><EmptyTitle>还没有授权记录</EmptyTitle><EmptyDescription>用户连接同步插件后，记录会显示在这里。</EmptyDescription></Empty>
+  if (!rows.length) return <Empty><EmptyHeader><EmptyTitle>暂无授权记录</EmptyTitle></EmptyHeader></Empty>
   return <div className="overflow-x-auto"><Table className="min-w-[980px]"><TableHeader><TableRow><TableHead>用户</TableHead><TableHead>平台</TableHead><TableHead>账号</TableHead><TableHead>版本</TableHead><TableHead>授权时间</TableHead><TableHead>最近使用</TableHead><TableHead>到期时间</TableHead><TableHead>状态</TableHead></TableRow></TableHeader><TableBody>{rows.map((row) => <TableRow key={String(row.id)}><TableCell>{row.name || row.username}<div className="text-xs text-muted-foreground">@{row.username} · {row.userId}</div></TableCell><TableCell>{platformLabel(row.platform || row.provider)}</TableCell><TableCell>{row.ojUid}</TableCell><TableCell>{row.clientVersion}</TableCell><TableCell>{date(row.acceptedAt)}</TableCell><TableCell>{date(row.lastUsedAt)}</TableCell><TableCell>{date(row.expiresAt)}</TableCell><TableCell><Badge variant={row.status === 'active' ? 'default' : 'secondary'}>{statusText(row.status)}</Badge></TableCell></TableRow>)}</TableBody></Table></div>
 }
 
 function AuditTable({ rows }: { rows: ClientSyncAuditInfo[] }) {
-  if (!rows.length) return <Empty><EmptyTitle>还没有同步日志</EmptyTitle><EmptyDescription>插件开始同步后，记录会显示在这里。</EmptyDescription></Empty>
+  if (!rows.length) return <Empty><EmptyHeader><EmptyTitle>暂无同步日志</EmptyTitle></EmptyHeader></Empty>
   return <div className="overflow-x-auto"><Table className="min-w-[980px]"><TableHeader><TableRow><TableHead>用户</TableHead><TableHead>平台账号</TableHead><TableHead>版本</TableHead><TableHead>开始</TableHead><TableHead>结束</TableHead><TableHead>页数</TableHead><TableHead>新增条数</TableHead><TableHead>结果</TableHead></TableRow></TableHeader><TableBody>{rows.map((row) => <TableRow key={row.sessionId}><TableCell>{row.username || `用户 ${row.userId}`}</TableCell><TableCell>{row.platform} · {row.ojUid}</TableCell><TableCell>{row.clientVersion}</TableCell><TableCell>{date(row.startedAt)}</TableCell><TableCell>{date(row.terminalAt || row.updatedAt)}</TableCell><TableCell>{row.processedPages}</TableCell><TableCell>{row.inserted}</TableCell><TableCell><Badge variant={row.status === 'completed' ? 'default' : 'secondary'}>{statusText(row.status)}</Badge></TableCell></TableRow>)}</TableBody></Table></div>
 }
 

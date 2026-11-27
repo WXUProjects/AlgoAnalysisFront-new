@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -139,15 +138,13 @@ export function PasteCreate() {
         <Card>
           <CardHeader>
             <CardTitle>粘贴板</CardTitle>
-            <CardDescription>
-              把代码或文本贴进来，生成链接就能分享。
-            </CardDescription>
           </CardHeader>
           <CardContent>
-            <FieldGroup>
-              <Field>
-                <FieldLabel>标题（可选）</FieldLabel>
+            <FieldGroup className="gap-4">
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="paste-title">标题（可选）</FieldLabel>
                 <Input
+                  id="paste-title"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="例如：比赛博客草稿"
@@ -155,56 +152,71 @@ export function PasteCreate() {
                 />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field>
-                  <FieldLabel>语言</FieldLabel>
+                <Field className="gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <FieldLabel htmlFor="paste-language">语言</FieldLabel>
+                    {language === 'auto' ? (
+                      <span className="text-xs text-muted-foreground">
+                        {languageLabel(detected)}
+                      </span>
+                    ) : null}
+                  </div>
                   <Select
                     value={language}
                     onValueChange={setLanguage}
                   >
-                    <SelectTrigger className="w-full" aria-label="语言"><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="paste-language" className="w-full" aria-label="语言">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                    {PASTE_LANGUAGES.map((l) => (
-                      <SelectItem key={l.value} value={l.value}>
-                        {l.label}
-                      </SelectItem>
-                    ))}
+                      {PASTE_LANGUAGES.map((l) => (
+                        <SelectItem key={l.value} value={l.value}>
+                          {l.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
-                  {language === 'auto' ? (
-                    <p className="text-xs text-muted-foreground">
-                      已识别为 {languageLabel(detected)}
-                    </p>
-                  ) : null}
                 </Field>
-                <Field>
-                  <FieldLabel>有效期</FieldLabel>
+                <Field className="gap-1.5">
+                  <FieldLabel htmlFor="paste-expire">有效期</FieldLabel>
                   <Select
                     value={expire}
                     onValueChange={setExpire}
                   >
-                    <SelectTrigger className="w-full" aria-label="有效期"><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="paste-expire" className="w-full" aria-label="有效期">
+                      <SelectValue />
+                    </SelectTrigger>
                     <SelectContent>
-                    {PASTE_EXPIRES.map((x) => (
-                      <SelectItem key={x.value} value={x.value}>
-                        {x.label}
-                      </SelectItem>
-                    ))}
+                      {PASTE_EXPIRES.map((x) => (
+                        <SelectItem key={x.value} value={x.value}>
+                          {x.label}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </Field>
               </div>
-              <Field>
-                <FieldLabel>内容</FieldLabel>
-                <CodeEditor
-                  value={content}
-                  onChange={setContent}
-                  language={resolvedLanguage}
-                  placeholder="在此粘贴代码或文本"
-                  minHeight={320}
-                />
-                <p className="text-xs text-muted-foreground">
-                  自动识别语言、边写边高亮；Tab 缩进 2 空格，大小约不超过 512KB
-                </p>
+              <Field className="gap-1.5">
+                <FieldLabel
+                  htmlFor="paste-content"
+                  onClick={() => {
+                    document
+                      .getElementById('paste-content')
+                      ?.querySelector('textarea')
+                      ?.focus()
+                  }}
+                >
+                  内容
+                </FieldLabel>
+                <div id="paste-content">
+                  <CodeEditor
+                    value={content}
+                    onChange={setContent}
+                    language={resolvedLanguage}
+                    placeholder="在此粘贴代码或文本"
+                    minHeight={320}
+                  />
+                </div>
               </Field>
             </FieldGroup>
           </CardContent>
@@ -224,9 +236,8 @@ export function PasteCreate() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">我最近发布的</CardTitle>
-            <CardDescription>这个列表只有自己能看到，别人得靠链接访问。</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="flex flex-col gap-2">
             {mineLoading && !mine.length ? (
               <p className="text-sm text-muted-foreground">加载中…</p>
             ) : mineError && !mine.length ? (
@@ -242,7 +253,7 @@ export function PasteCreate() {
                 </Button>
               </div>
             ) : !mine.length ? (
-              <p className="text-sm text-muted-foreground">还没有发布过，发布后会出现在这里</p>
+              <p className="text-sm text-muted-foreground">暂无记录</p>
             ) : (
               <>
                 {mineError ? (

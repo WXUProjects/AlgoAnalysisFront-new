@@ -19,6 +19,12 @@ import { ChirpyShell } from '@/components/blog/chirpy-shell'
 import { MizukiShell } from '@/components/blog/mizuki-shell'
 import { SimpleShell } from '@/components/blog/simple-shell'
 import { Button } from '@/components/ui/button'
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -287,36 +293,40 @@ export function BlogLayout() {
                   <Spinner className="size-6" />
                 </div>
               ) : error ? (
-                <div className="rounded-lg border border-dashed p-10 text-center text-muted-foreground">
-                  <p className="mb-4">{error}</p>
-                  <Button variant="outline" onClick={() => navigate('/')}>
-                    回主站首页
-                  </Button>
-                </div>
-              ) : (
-                <div className="rounded-lg border border-dashed p-10 text-center">
-                  <p className="mb-2 text-base font-medium text-foreground">
-                    此用户未开通博客
-                  </p>
-                  <p className="mb-4 text-sm text-muted-foreground">
-                    {isOwner
-                      ? '开通后即可发布文章、自定义外观，并在个人资料展示博客入口。'
-                      : '对方还没有开通个人博客，暂时没有内容可看。'}
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center gap-2">
-                    {isOwner ? (
-                      <Button onClick={() => setActivateOpen(true)}>
-                        开通博客
-                      </Button>
-                    ) : null}
+                <Empty className="border">
+                  <EmptyHeader>
+                    <EmptyTitle>{error}</EmptyTitle>
+                  </EmptyHeader>
+                  <EmptyContent>
                     <Button variant="outline" onClick={() => navigate('/')}>
                       回主站首页
                     </Button>
-                    <Button variant="ghost" onClick={() => navigate('/blog-plaza')}>
-                      去博客广场
-                    </Button>
-                  </div>
-                </div>
+                  </EmptyContent>
+                </Empty>
+              ) : (
+                <Empty className="border">
+                  <EmptyHeader>
+                    <EmptyTitle>此用户未开通博客</EmptyTitle>
+                  </EmptyHeader>
+                  <EmptyContent>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {isOwner ? (
+                        <Button onClick={() => setActivateOpen(true)}>
+                          开通博客
+                        </Button>
+                      ) : null}
+                      <Button variant="outline" onClick={() => navigate('/')}>
+                        回主站首页
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => navigate('/blog-plaza')}
+                      >
+                        去博客广场
+                      </Button>
+                    </div>
+                  </EmptyContent>
+                </Empty>
               )}
             </div>
             <BlogActivateDialog

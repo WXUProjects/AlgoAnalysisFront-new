@@ -7,8 +7,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -115,14 +115,15 @@ export function CoachWeekPanel({
 
   return (
     <Card className={cn('shadow-none', className)}>
-      <CardHeader className="gap-1 pb-3">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 space-y-1">
-            <CardTitle className="text-base">本周队况</CardTitle>
-            <CardDescription>
-              近 {DROP_DAYS} 天没有做题记录的队员。完整名单与排行见下方训练报告。
-            </CardDescription>
-          </div>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          近 {DROP_DAYS} 天未提交
+          <Badge variant="secondary" className="tabular-nums">
+            {loading ? '…' : noSubmitTotal}
+            {truncated ? '+' : ''}
+          </Badge>
+        </CardTitle>
+        <CardAction>
           <div className="flex flex-wrap gap-2">
             {canInvite ? (
               <Button
@@ -140,47 +141,39 @@ export function CoachWeekPanel({
               刷新
             </Button>
           </div>
-        </div>
+        </CardAction>
       </CardHeader>
-      <CardContent>
-        <div className="rounded-lg border p-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-sm font-medium">久未提交</p>
-            <Badge variant="secondary" className="tabular-nums">
-              {loading ? '…' : noSubmitTotal}
-              {truncated ? '+' : ''}
-            </Badge>
-          </div>
-          <p className="mb-2 text-xs text-muted-foreground">
-            近 {DROP_DAYS} 天没有做题记录
-            {truncated
-              ? `（已扫描 ${scannedMembers}/${memberTotal} 人，完整名单见训练报告）`
-              : null}
+      <CardContent className="flex flex-col gap-2">
+        {truncated ? (
+          <p className="text-xs text-muted-foreground">
+            已扫描 {scannedMembers}/{memberTotal} 人
           </p>
-          {loading ? (
-            <Skeleton className="h-24 w-full" />
-          ) : noSubmit.length === 0 ? (
-            <p className="text-xs text-muted-foreground">近 {DROP_DAYS} 天大家都有提交，还没有掉队名单</p>
-          ) : (
-            <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-              {noSubmit.map((u) => (
-                <li key={u.userId} className="flex items-center justify-between gap-2">
-                  <Link
-                    to={u.username ? `/profile/${u.username}` : `/profile?id=${u.userId}`}
-                    className="truncate text-sm hover:underline"
-                  >
-                    {u.name || u.username}
-                  </Link>
-                  <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-                    {u.lastSubmit
-                      ? new Date(u.lastSubmit * 1000).toLocaleDateString()
-                      : '无记录'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <Button asChild size="sm" variant="link" className="mt-2 h-auto px-0">
+        ) : null}
+        {loading ? (
+          <Skeleton className="h-24 w-full" />
+        ) : noSubmit.length === 0 ? (
+          <p className="text-xs text-muted-foreground">近 {DROP_DAYS} 天全员均有提交</p>
+        ) : (
+          <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
+            {noSubmit.map((u) => (
+              <li key={u.userId} className="flex items-center justify-between gap-2">
+                <Link
+                  to={u.username ? `/profile/${u.username}` : `/profile?id=${u.userId}`}
+                  className="truncate text-sm hover:underline"
+                >
+                  {u.name || u.username}
+                </Link>
+                <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                  {u.lastSubmit
+                    ? new Date(u.lastSubmit * 1000).toLocaleDateString()
+                    : '无记录'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div>
+          <Button asChild size="sm" variant="link" className="h-auto px-0">
             <a href="#training-report">去生成训练报告</a>
           </Button>
         </div>

@@ -25,7 +25,7 @@ import { MembershipAvatar } from '@/components/membership-avatar'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
-  EmptyDescription,
+  EmptyContent,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -159,12 +159,9 @@ export function BlogPlaza() {
     <PageShell className="min-w-0 overflow-x-clip">
       <section
         data-stagger-item
-        className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:p-5"
+        className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-5"
       >
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight">博客广场</h1>
-          <p className="text-sm text-muted-foreground">浏览大家的公开文章</p>
-        </div>
+        <h1 className="text-xl font-semibold tracking-tight">博客广场</h1>
         <div className="flex min-w-0 flex-wrap gap-2">
           {isLogin && myUsername ? (
             blogActivated === null ? (
@@ -250,6 +247,7 @@ export function BlogPlaza() {
                 value={qInput}
                 onChange={(e) => setQInput(e.target.value)}
                 placeholder="搜索文章…"
+                aria-label="搜索文章"
                 className="min-w-0 flex-1"
               />
               <Button
@@ -263,12 +261,6 @@ export function BlogPlaza() {
               </Button>
             </form>
           </div>
-
-          {sort === 'recommend' ? (
-            <p className="text-xs text-muted-foreground">
-              由具备博客审核权限的管理员挑选的公开文章
-            </p>
-          ) : null}
 
           {loading ? (
             <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
@@ -289,32 +281,41 @@ export function BlogPlaza() {
                       ? '还没有精选文章'
                       : '还没有公开文章'}
                 </EmptyTitle>
-                <EmptyDescription>
-                  {keyword
-                    ? '换个关键词试试，或清空搜索看全部'
-                    : sort === 'recommend'
-                      ? '管理员挑选后，优质公开文会出现在这里'
-                      : isLogin && blogActivated
-                        ? '写一篇公开文章，就会出现在这里'
-                        : isLogin
-                          ? '开通个人博客后，公开文章会出现在这里'
-                          : '有人发布公开文章后，会出现在这里'}
-                </EmptyDescription>
               </EmptyHeader>
-              {isLogin && blogActivated && writeHref ? (
-                <Button className="mt-2" asChild>
-                  <BlogLink to={writeHref}>去写文章</BlogLink>
-                </Button>
+              {keyword ? (
+                <EmptyContent>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setQInput('')
+                      patchParams({ q: null, page: null })
+                    }}
+                  >
+                    清空搜索
+                  </Button>
+                </EmptyContent>
+              ) : isLogin && blogActivated && writeHref ? (
+                <EmptyContent>
+                  <Button asChild>
+                    <BlogLink to={writeHref}>去写文章</BlogLink>
+                  </Button>
+                </EmptyContent>
               ) : isLogin && blogActivated === false ? (
-                <Button className="mt-2" onClick={() => setActivateOpen(true)}>
-                  开通博客
-                </Button>
+                <EmptyContent>
+                  <Button onClick={() => setActivateOpen(true)}>
+                    开通博客
+                  </Button>
+                </EmptyContent>
               ) : null}
             </Empty>
           ) : (
             <ul className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
               {list.map((a) => (
-                <PlazaArticleCard key={a.id} article={a} />
+                <PlazaArticleCard
+                  key={a.id}
+                  article={a}
+                  showRecommendBadge={sort !== 'recommend'}
+                />
               ))}
             </ul>
           )}
@@ -388,16 +389,19 @@ export function BlogPlaza() {
               </ul>
             )}
           </div>
-          <p className="px-1 text-xs text-muted-foreground">
-            点进个人博客可看完整列表、评论与点赞
-          </p>
         </aside>
       </div>
     </PageShell>
   )
 }
 
-function PlazaArticleCard({ article: a }: { article: BlogArticle }) {
+function PlazaArticleCard({
+  article: a,
+  showRecommendBadge = true,
+}: {
+  article: BlogArticle
+  showRecommendBadge?: boolean
+}) {
   const username = a.username || a.author?.username || ''
   const authorName = a.author?.name || a.author?.username || username || '作者'
   const articleHref =
@@ -434,7 +438,7 @@ function PlazaArticleCard({ article: a }: { article: BlogArticle }) {
             <time className="shrink-0 tabular-nums">
               {formatDate(a.publishedAt || a.createdAt)}
             </time>
-            {a.recommend ? (
+            {showRecommendBadge && a.recommend ? (
               <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-primary">
                 精选
               </span>
@@ -452,17 +456,20 @@ function PlazaArticleCard({ article: a }: { article: BlogArticle }) {
             ) : null}
           </BlogLink>
           <div className="mt-auto flex flex-wrap items-center gap-3 pt-0.5 text-xs text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
-              <EyeIcon className="size-3.5 shrink-0" />
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <EyeIcon className="size-3.5 shrink-0" aria-hidden />
               {a.viewCount ?? 0}
+              <span className="sr-only">次阅读</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <HeartIcon className="size-3.5 shrink-0" />
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <HeartIcon className="size-3.5 shrink-0" aria-hidden />
               {a.likeCount ?? 0}
+              <span className="sr-only">次点赞</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <MessageCircleIcon className="size-3.5 shrink-0" />
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <MessageCircleIcon className="size-3.5 shrink-0" aria-hidden />
               {a.commentCount ?? 0}
+              <span className="sr-only">条评论</span>
             </span>
           </div>
         </div>

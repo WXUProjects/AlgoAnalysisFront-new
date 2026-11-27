@@ -324,19 +324,17 @@ export function BlogArticlePage() {
               : 'rounded-xl border bg-card p-6 shadow-sm'
         }
       >
-        <div className="mb-3 flex items-center gap-2 font-medium">
-          <LockIcon className="size-4 text-primary" />
+        <div className="mb-4 flex items-center gap-2 font-medium">
+          <LockIcon className="size-4 text-primary" aria-hidden />
           这篇文章需要密码
         </div>
-        <p className="mb-4 text-sm text-muted-foreground">
-          输入作者设置的访问密码后即可阅读全文
-        </p>
         <form onSubmit={handleUnlock} className="flex flex-wrap gap-2">
           <Input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="访问密码"
+            placeholder="输入访问密码"
+            aria-label="访问密码"
             className="max-w-xs"
             autoComplete="off"
           />
@@ -426,10 +424,10 @@ export function BlogArticlePage() {
     <div
       className={
         isChirpy
-          ? 'mt-12 flex flex-col items-center gap-2 border-b border-[var(--main-border-color)] pb-8'
+          ? 'mt-12 flex flex-col items-center border-b border-[var(--main-border-color)] pb-8'
           : isMizuki
-            ? 'mt-10 flex flex-col items-center gap-2 border-t border-dashed border-[var(--mz-line)] pt-6'
-            : 'flex flex-col items-center gap-2 border-t pt-6'
+            ? 'mt-10 flex flex-col items-center border-t border-dashed border-[var(--mz-line)] pt-6'
+            : 'flex flex-col items-center border-t pt-6'
       }
     >
       <Button
@@ -447,11 +445,6 @@ export function BlogArticlePage() {
         {article.liked ? '已点赞' : '点赞'}
         {(article.likeCount ?? 0) > 0 ? ` · ${article.likeCount}` : ''}
       </Button>
-      <p className="text-center text-sm text-muted-foreground">
-        {(article.likeCount ?? 0) > 0
-          ? `已有 ${article.likeCount} 人为这篇文章点赞`
-          : '觉得不错？给作者点个赞吧'}
-      </p>
     </div>
   ) : null
 
@@ -459,34 +452,29 @@ export function BlogArticlePage() {
     <div
       className={
         isChirpy
-          ? 'post-tail-wrapper mt-6 flex flex-wrap items-center justify-between gap-3 pb-6'
+          ? 'post-tail-wrapper mt-6 flex flex-wrap items-center justify-end gap-3 pb-6'
           : isMizuki
-            ? 'mt-6 flex flex-wrap items-center justify-between gap-3'
-            : 'flex flex-wrap items-center justify-between gap-3'
+            ? 'mt-6 flex flex-wrap items-center justify-end gap-3'
+            : 'flex flex-wrap items-center justify-end gap-3'
       }
     >
-      <div className="text-sm text-muted-foreground">
-        {catName ? <span>分类：{catName}</span> : null}
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        onClick={() => void handleCopyLink()}
+        className="inline-flex items-center gap-1.5 text-sm text-[var(--link-color,var(--primary))] hover:underline"
+      >
+        <LinkIcon className="size-3.5" aria-hidden />
+        复制链接
+      </button>
+      {!isOwner ? (
         <button
           type="button"
-          onClick={() => void handleCopyLink()}
-          className="inline-flex items-center gap-1.5 text-sm text-[var(--link-color,var(--primary))] hover:underline"
+          onClick={handleReport}
+          className="text-sm text-muted-foreground hover:text-destructive hover:underline"
         >
-          <LinkIcon className="size-3.5" />
-          复制链接
+          举报
         </button>
-        {!isOwner ? (
-          <button
-            type="button"
-            onClick={handleReport}
-            className="text-sm text-muted-foreground hover:text-destructive hover:underline"
-          >
-            举报
-          </button>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   ) : null
 
@@ -496,10 +484,10 @@ export function BlogArticlePage() {
         id="related-posts"
         className={
           isChirpy
-            ? 'mt-10 space-y-3'
+            ? 'mt-10 flex flex-col gap-3'
             : isMizuki
-              ? 'mz-section-card space-y-3'
-              : 'mt-6 space-y-3 rounded-xl border bg-card p-5'
+              ? 'mz-section-card flex flex-col gap-3'
+              : 'mt-6 flex flex-col gap-3 rounded-xl border bg-card p-5'
         }
       >
         <h3
@@ -567,6 +555,17 @@ export function BlogArticlePage() {
     />
   ) : null
 
+  const reportDialog = (
+    <ReportDialog
+      open={reporting}
+      onOpenChange={setReporting}
+      targetLabel="博客"
+      onSubmit={(reason) =>
+        reportBlogArticle({ articleId: article.id, reason })
+      }
+    />
+  )
+
   if (isChirpy) {
     return (
       <article className="chirpy-article px-1 pt-4">
@@ -584,20 +583,23 @@ export function BlogArticlePage() {
             </span>
             {catName ? <span>{catName}</span> : null}
             <span className="inline-flex items-center gap-1">
-              <ClockIcon className="size-3.5" />
+              <ClockIcon className="size-3.5" aria-hidden />
               约 {readMin} 分钟
             </span>
-            <span className="inline-flex items-center gap-1">
-              <EyeIcon className="size-3.5" />
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <EyeIcon className="size-3.5" aria-hidden />
               {article.viewCount ?? 0}
+              <span className="sr-only">次阅读</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <HeartIcon className="size-3.5" />
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <HeartIcon className="size-3.5" aria-hidden />
               {article.likeCount ?? 0}
+              <span className="sr-only">次点赞</span>
             </span>
-            <span className="inline-flex items-center gap-1">
-              <MessageCircleIcon className="size-3.5" />
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <MessageCircleIcon className="size-3.5" aria-hidden />
               {article.commentCount ?? 0}
+              <span className="sr-only">条评论</span>
             </span>
             {isOwner && (
               <span>
@@ -627,13 +629,14 @@ export function BlogArticlePage() {
         {shareBlock}
         {relatedBlock}
         {commentsBlock}
+        {reportDialog}
       </article>
     )
   }
 
   if (isMizuki) {
     return (
-      <div className="space-y-4">
+      <div className="flex flex-col gap-4">
         <article className="mz-article">
           <header>
             <h1>
@@ -648,20 +651,23 @@ export function BlogArticlePage() {
               </span>
               {catName ? <span>{catName}</span> : null}
               <span className="inline-flex items-center gap-1">
-                <ClockIcon className="size-3.5" />
+                <ClockIcon className="size-3.5" aria-hidden />
                 约 {readMin} 分钟
               </span>
-              <span className="inline-flex items-center gap-1">
-                <EyeIcon className="size-3.5" />
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <EyeIcon className="size-3.5" aria-hidden />
                 {article.viewCount ?? 0}
+                <span className="sr-only">次阅读</span>
               </span>
-              <span className="inline-flex items-center gap-1">
-                <HeartIcon className="size-3.5" />
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <HeartIcon className="size-3.5" aria-hidden />
                 {article.likeCount ?? 0}
+                <span className="sr-only">次点赞</span>
               </span>
-              <span className="inline-flex items-center gap-1">
-                <MessageCircleIcon className="size-3.5" />
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <MessageCircleIcon className="size-3.5" aria-hidden />
                 {article.commentCount ?? 0}
+                <span className="sr-only">条评论</span>
               </span>
               {isOwner && (
                 <span>
@@ -692,22 +698,29 @@ export function BlogArticlePage() {
         </article>
         {relatedBlock}
         {commentsBlock}
+        {reportDialog}
       </div>
     )
   }
 
   return (
-    <article className="mx-auto max-w-3xl space-y-6">
-      <header className="space-y-3">
+    <article className="mx-auto flex max-w-3xl flex-col gap-6">
+      <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Link to={`/blog/${username}`} className="hover:text-foreground">
             @{username}
           </Link>
-          <span>·</span>
+          <span aria-hidden>·</span>
           <time>{published}</time>
-          <span>·</span>
+          {catName ? (
+            <>
+              <span aria-hidden>·</span>
+              <span>{catName}</span>
+            </>
+          ) : null}
+          <span aria-hidden>·</span>
           <span className="inline-flex items-center gap-1">
-            <ClockIcon className="size-3.5" />约 {readMin} 分钟
+            <ClockIcon className="size-3.5" aria-hidden />约 {readMin} 分钟
           </span>
           {isOwner && (
             <Button variant="link" size="sm" className="h-auto p-0" asChild>
@@ -736,16 +749,16 @@ export function BlogArticlePage() {
           {article.title}
         </h1>
         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1">
-            <EyeIcon className="size-4" />
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <EyeIcon className="size-4" aria-hidden />
             {article.viewCount ?? 0} 阅读
           </span>
-          <span className="inline-flex items-center gap-1">
-            <HeartIcon className="size-4" />
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <HeartIcon className="size-4" aria-hidden />
             {article.likeCount ?? 0} 赞
           </span>
-          <span className="inline-flex items-center gap-1">
-            <MessageCircleIcon className="size-4" />
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <MessageCircleIcon className="size-4" aria-hidden />
             {article.commentCount ?? 0} 评论
           </span>
         </div>
@@ -757,17 +770,7 @@ export function BlogArticlePage() {
       {shareBlock}
       {relatedBlock}
       {commentsBlock}
-
-      {article ? (
-        <ReportDialog
-          open={reporting}
-          onOpenChange={setReporting}
-          targetLabel="博客"
-          onSubmit={(reason) =>
-            reportBlogArticle({ articleId: article.id, reason })
-          }
-        />
-      ) : null}
+      {reportDialog}
     </article>
   )
 }

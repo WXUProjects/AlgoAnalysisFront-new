@@ -148,10 +148,11 @@ export function BlogHome() {
     return (
       <div>
         {introBlock}
-        {(keyword || activeCat) && (
+        {(keyword || activeCat || tag) && (
           <div className="mt-4 flex flex-wrap items-center gap-2 px-1 text-sm text-[var(--text-muted-color)]">
             {keyword ? <span>搜索：{keyword}</span> : null}
             {activeCat ? <span>分类：{activeCat}</span> : null}
+            {tag ? <span>标签：{tag}</span> : null}
             <button
               type="button"
               className="chirpy-post-tag"
@@ -257,7 +258,7 @@ export function BlogHome() {
     return (
       <div>
         {introBlock}
-        {(keyword || activeCat) && (
+        {(keyword || activeCat || tag) && (
           <div className="mz-filter-bar">
             {keyword ? (
               <span className="text-sm text-[var(--mz-text-50)]">
@@ -267,6 +268,11 @@ export function BlogHome() {
             {activeCat ? (
               <span className="text-sm text-[var(--mz-text-50)]">
                 分类：{activeCat}
+              </span>
+            ) : null}
+            {tag ? (
+              <span className="text-sm text-[var(--mz-text-50)]">
+                标签：{tag}
               </span>
             ) : null}
             <button
@@ -392,8 +398,10 @@ export function BlogHome() {
             <h1 className="text-xl font-semibold tracking-tight">
               {author?.name || username}
             </h1>
-            <p className="text-sm text-muted-foreground">@{username}</p>
-            <p className="mt-2 text-sm text-muted-foreground">
+            {author?.name && author.name !== username ? (
+              <p className="text-sm text-muted-foreground">@{username}</p>
+            ) : null}
+            <p className="mt-2 text-sm tabular-nums text-muted-foreground">
               共 {total} 篇文章
             </p>
           </div>
@@ -418,6 +426,7 @@ export function BlogHome() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="搜索文章标题…"
+            aria-label="搜索文章"
             className="max-w-sm"
           />
           <Button type="submit" variant="secondary">

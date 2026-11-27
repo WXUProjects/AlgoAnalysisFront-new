@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { getProblemSolution } from '@/api/community'
 import { useEffect, useState } from 'react'
 import { MarkdownBody } from '@/components/markdown-body'
-import { StatusBadge, formatSubmitStatus } from '@/components/status-badge'
+import { StatusBadge } from '@/components/status-badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -91,9 +91,6 @@ export function FeedPreviewSheet({ target, onOpenChange }: Props) {
         <div className="flex flex-col gap-4 px-4 py-4">
           {target?.type === 'comments' ? (
             <div className="flex flex-col gap-3 text-sm">
-              <p className="text-muted-foreground">
-                在题目详情里查看和参与讨论，不会打断你当前的浏览位置。
-              </p>
               {detailHref ? (
                 <Button asChild>
                   <Link to={detailHref}>打开题目讨论</Link>
@@ -135,16 +132,13 @@ export function FeedPreviewSheet({ target, onOpenChange }: Props) {
                   </Button>
                 ) : null}
               </div>
-              <p className="text-xs text-muted-foreground">
-                {formatSubmitStatus(submit.status)}
-              </p>
             </div>
           ) : null}
 
           {target?.type === 'activity' ? (
             <div className="flex flex-col gap-3">
               {loadingSolution ? (
-                <div className="space-y-2">
+                <div className="flex flex-col gap-2">
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-5/6" />
                   <Skeleton className="h-24 w-full" />

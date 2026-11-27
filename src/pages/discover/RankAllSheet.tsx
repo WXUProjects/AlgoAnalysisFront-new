@@ -105,7 +105,6 @@ export function RankAllSheet({
     }
   }, [open, scoreType, page, range.start, range.end])
 
-  const periodLabel = period === 'week' ? '7日榜' : '全部时间'
   const emptyHint =
     period === 'week' ? '本周还没有排行数据' : '暂时还没有排行数据'
   const handlePeriodChange = (v: RankPeriod) => {
@@ -124,53 +123,51 @@ export function RankAllSheet({
         <SheetHeader className="border-b px-4 py-3 text-left">
           <SheetTitle className="flex items-center gap-2 pr-8 text-base">
             <TrophyIcon className="size-4 text-muted-foreground" />
-            全站热门 · {periodLabel}
+            全站热门
           </SheetTitle>
-          <SheetDescription className="flex flex-col gap-2">
-            <span>
-              {period === 'week'
-                ? `${range.start} ~ ${range.end} · 本周过题数`
-                : '累计过题数'}
-              {total > 0 ? ` · 共 ${total} 人` : ''}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={period}
-                onValueChange={(v) => {
-                  if (v === 'week' || v === 'all') handlePeriodChange(v)
-                }}
-              >
-                <ToggleGroupItem value="week" className="px-2 text-xs">
-                  7日榜
-                </ToggleGroupItem>
-                <ToggleGroupItem value="all" className="px-2 text-xs">
-                  全部时间
-                </ToggleGroupItem>
-              </ToggleGroup>
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={scoreType}
-                onValueChange={(v) => {
-                  if (v === 'ac' || v === 'submit') {
-                    setScoreType(v)
-                    setPage(1)
-                  }
-                }}
-              >
-                <ToggleGroupItem value="ac" className="px-2 text-xs">
-                  过题榜
-                </ToggleGroupItem>
-                <ToggleGroupItem value="submit" className="px-2 text-xs">
-                  提交
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
+          <SheetDescription>
+            {period === 'week' ? `${range.start} ~ ${range.end}` : '全部时间'}
+            {total > 0 ? ` · ${total} 人` : ''}
           </SheetDescription>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              aria-label="统计周期"
+              value={period}
+              onValueChange={(v) => {
+                if (v === 'week' || v === 'all') handlePeriodChange(v)
+              }}
+            >
+              <ToggleGroupItem value="week" className="px-2 text-xs">
+                7日榜
+              </ToggleGroupItem>
+              <ToggleGroupItem value="all" className="px-2 text-xs">
+                全部时间
+              </ToggleGroupItem>
+            </ToggleGroup>
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              aria-label="统计维度"
+              value={scoreType}
+              onValueChange={(v) => {
+                if (v === 'ac' || v === 'submit') {
+                  setScoreType(v)
+                  setPage(1)
+                }
+              }}
+            >
+              <ToggleGroupItem value="ac" className="px-2 text-xs">
+                过题榜
+              </ToggleGroupItem>
+              <ToggleGroupItem value="submit" className="px-2 text-xs">
+                提交
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
         </SheetHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto">

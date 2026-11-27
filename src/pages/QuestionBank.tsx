@@ -17,16 +17,10 @@ import { Pagination } from '@/components/pagination'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/status-badge'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -388,12 +382,7 @@ export function QuestionBank() {
   return (
     <PageShell>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold">题库</h2>
-          <p className="text-sm text-muted-foreground">
-            按条件筛题目，默认按最近提交排序
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold">题库</h2>
         {isLogin && (
           <Button
             type="button"
@@ -409,36 +398,36 @@ export function QuestionBank() {
         )}
       </div>
 
-      <Card className="gap-3 py-4">
-        <CardHeader className="px-4 py-0">
-          <CardTitle className="text-sm font-medium">筛选</CardTitle>
-        </CardHeader>
+      <Card className="py-4">
         <CardContent className="flex flex-col gap-3 px-4">
           <Input
             value={keywordInput}
             onChange={(e) => setKeywordInput(e.target.value)}
             placeholder="搜索标题或题号"
+            aria-label="搜索标题或题号"
           />
-          <div className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label="平台" className="flex flex-wrap gap-1.5">
             {PLATFORMS.map((p) => (
               <Button
                 key={p}
                 type="button"
                 size="sm"
                 variant={platforms.includes(p) ? 'default' : 'outline'}
+                aria-pressed={platforms.includes(p)}
                 onClick={() => toggleInList('platforms', p)}
               >
                 {platformLabel(p)}
               </Button>
             ))}
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label="难度" className="flex flex-wrap gap-1.5">
             {DIFFS.map((d) => (
               <Button
                 key={d}
                 type="button"
                 size="sm"
                 variant={difficulty === d ? 'default' : 'outline'}
+                aria-pressed={difficulty === d}
                 onClick={() =>
                   patchParams({
                     difficulty: difficulty === d ? null : d,
@@ -451,13 +440,14 @@ export function QuestionBank() {
             ))}
           </div>
           {isLogin && (
-            <div className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label="做题状态" className="flex flex-wrap gap-1.5">
               {STATUSES.map((s) => (
                 <Button
                   key={s.value || 'all'}
                   type="button"
                   size="sm"
                   variant={userStatus === s.value ? 'default' : 'outline'}
+                  aria-pressed={userStatus === s.value}
                   onClick={() =>
                     patchParams({ userStatus: s.value || null, page: '1' })
                   }
@@ -469,12 +459,12 @@ export function QuestionBank() {
           )}
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm text-muted-foreground">标签</span>
               <Input
                 className="max-w-xs"
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 placeholder="搜索标签，回车添加"
+                aria-label="搜索标签"
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
@@ -501,18 +491,18 @@ export function QuestionBank() {
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="h-8 gap-1 px-2 text-muted-foreground"
+                  className="h-8 px-2 text-muted-foreground"
                   onClick={() => setTagsExpanded((v) => !v)}
                 >
                   {tagsExpanded ? (
                     <>
                       收起
-                      <ChevronUpIcon className="size-3.5" />
+                      <ChevronUpIcon data-icon="inline-end" />
                     </>
                   ) : (
                     <>
                       展开全部 {filteredTagOptions.length}
-                      <ChevronDownIcon className="size-3.5" />
+                      <ChevronDownIcon data-icon="inline-end" />
                     </>
                   )}
                 </Button>
@@ -538,6 +528,7 @@ export function QuestionBank() {
                       type="button"
                       size="sm"
                       variant={on ? 'default' : 'outline'}
+                      aria-pressed={on}
                       className={cn(
                         'h-7 px-2 text-xs',
                         on &&
@@ -555,52 +546,6 @@ export function QuestionBank() {
               </div>
             )}
           </div>
-          {(platforms.length > 0 || tags.length > 0 || difficulty || userStatus) && (
-            <div className="flex flex-wrap gap-1.5">
-              {platforms.map((p) => (
-                <Badge
-                  key={p}
-                  variant="secondary"
-                  className="cursor-pointer"
-                  onClick={() => toggleInList('platforms', p)}
-                >
-                  {platformLabel(p)} ×
-                </Badge>
-              ))}
-              {tags.map((t) => {
-                const cnt = allTags.find((x) => x.tag === t)?.count
-                return (
-                  <Badge
-                    key={t}
-                    variant="default"
-                    className="cursor-pointer border-transparent bg-sky-600 text-white hover:bg-sky-600/90 dark:bg-sky-500"
-                    onClick={() => toggleInList('tags', t)}
-                  >
-                    {t}
-                    {cnt != null ? ` (${cnt})` : ''} ×
-                  </Badge>
-                )
-              })}
-              {difficulty && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer"
-                  onClick={() => patchParams({ difficulty: null, page: '1' })}
-                >
-                  {difficulty} ×
-                </Badge>
-              )}
-              {userStatus && (
-                <Badge
-                  variant="secondary"
-                  className="cursor-pointer"
-                  onClick={() => patchParams({ userStatus: null, page: '1' })}
-                >
-                  {userStatus} ×
-                </Badge>
-              )}
-            </div>
-          )}
         </CardContent>
       </Card>
 
@@ -739,12 +684,9 @@ export function QuestionBank() {
           if (!open) resetAddDialog()
         }}
       >
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>向题库加题</DialogTitle>
-            <DialogDescription>
-              粘贴常见 OJ 题目链接，点「识别」后在本页确认标题。认不出来就手写加题。
-            </DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>
@@ -781,16 +723,13 @@ export function QuestionBank() {
               <p className="mt-1 font-medium">
                 {formatRecognizedProblemLine(recognized)}
               </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                是这道题的话，就加入题库吧。
-              </p>
             </div>
           )}
           {addPhase === 'failed' && (
             <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-3 text-sm">
               <p className="font-medium text-destructive">识别失败</p>
               <p className="mt-1 text-muted-foreground">
-                {addFailMsg || '认不出这个链接'}。可以手写加题，或换个链接再试。
+                {addFailMsg || '认不出这个链接'}
               </p>
             </div>
           )}

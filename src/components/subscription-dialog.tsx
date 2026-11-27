@@ -19,11 +19,11 @@ import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
 import { TableCell, TableRow } from '@/components/ui/table'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { MembershipPlansTable } from '@/components/membership-plans-table'
 import { cn } from '@/lib/utils'
 
@@ -192,16 +192,12 @@ export function SubscriptionDialog({ open, onOpenChange, onSubscribed }: Props) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[min(90vh,46rem)] overflow-y-auto sm:max-w-2xl">
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-h-[min(90vh,46rem)] overflow-y-auto sm:max-w-2xl"
+      >
         <DialogHeader>
-          <DialogTitle>赞助支持</DialogTitle>
-          <DialogDescription>
-            GoAlgo 的持续运营离不开大家的支持——赞助费用将用于维持基本运维与 AI 服务成本。
-            <br />
-            <span className="font-semibold">
-              作为回馈，赞助用户可解锁更多每日刷新次数与 AI 能力。
-            </span>
-          </DialogDescription>
+          <DialogTitle>会员赞助</DialogTitle>
         </DialogHeader>
 
         <MembershipPlansTable plans={plans}>
@@ -214,11 +210,11 @@ export function SubscriptionDialog({ open, onOpenChange, onSubscribed }: Props) 
                       <Badge variant={mySub.tier === 'pro' ? 'default' : 'secondary'}>
                         {mySub.tier === 'pro' ? 'Pro 会员' : 'Plus 会员'}
                       </Badge>
-                      <span className="ml-2 text-xs text-muted-foreground">
+                      <span className="ml-2 text-xs tabular-nums text-muted-foreground">
                         剩余 {mySub.daysLeft} 天
                       </span>
                       {mySub.pendingTier ? (
-                        <span className="ml-2 text-xs text-muted-foreground">
+                        <span className="ml-2 text-xs tabular-nums text-muted-foreground">
                           · {mySub.pendingTier === 'pro' ? 'Pro' : 'Plus'} 排队 {mySub.pendingDaysLeft} 天
                         </span>
                       ) : null}
@@ -227,12 +223,12 @@ export function SubscriptionDialog({ open, onOpenChange, onSubscribed }: Props) 
                     <Badge variant="secondary">免费版</Badge>
                   )}
                   {refreshStatus && refreshStatus.syncIntervalMin > 0 ? (
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="ml-2 text-xs tabular-nums text-muted-foreground">
                       同步间隔 {refreshStatus.syncIntervalMin} 分钟
                     </span>
                   ) : null}
                   {refreshStatus && refreshStatus.limit > 0 ? (
-                    <span className="ml-2 text-xs text-muted-foreground">
+                    <span className="ml-2 text-xs tabular-nums text-muted-foreground">
                       今日剩余刷新 {refreshStatus.remaining}/{refreshStatus.limit} 次
                     </span>
                   ) : null}
@@ -241,54 +237,33 @@ export function SubscriptionDialog({ open, onOpenChange, onSubscribed }: Props) 
             ) : null}
         </MembershipPlansTable>
 
-        <p className="text-center text-xs leading-relaxed text-muted-foreground">
-          AI 分析题目，可以让画像更精准。
-        </p>
-
-        {mySub?.tier ? (
-          <div className="space-y-1 rounded-lg border p-3 text-xs leading-relaxed text-muted-foreground">
-            <p className="text-sm font-medium text-foreground">当前 AI 权限</p>
-            {myAiStatus ? (
-              <>
-                <p>
-                  AI 分析题目：
-                  {myAiStatus.aiAnalyzeUnlimited ? (
-                    <span className="font-medium text-foreground">
-                      ✓ 已开通 · 不限量（
-                      {myAiStatus.aiAnalyzeSource === 'pro_org'
-                        ? 'Pro 会员 + 组织'
-                        : '组织已开通'}
-                      ）
-                    </span>
-                  ) : myAiStatus.aiAnalyzeQuota > 0 ? (
-                    <span className="font-medium text-foreground">
-                      ✓ 已开通 · {myAiStatus.aiAnalyzeQuota} 题/月（Pro 会员）
-                    </span>
-                  ) : (
-                    '✗ 未开通'
-                  )}
-                </p>
-                <p>
-                  AI 日报：
-                  {myAiStatus.aiDailyEnabled ? (
-                    <span className="font-medium text-foreground">✓ 已生效（Pro 会员）</span>
-                  ) : (
-                    '尚未开启'
-                  )}
-                </p>
-              </>
-            ) : null}
-          </div>
+        {mySub?.tier && myAiStatus ? (
+          <dl className="grid grid-cols-2 gap-2 rounded-lg border px-3 py-2.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-muted-foreground">AI 分析题目</dt>
+              <dd className="font-medium tabular-nums text-foreground">
+                {myAiStatus.aiAnalyzeUnlimited
+                  ? '不限量'
+                  : myAiStatus.aiAnalyzeQuota > 0
+                    ? `${myAiStatus.aiAnalyzeQuota} 题/月`
+                    : '未开通'}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-muted-foreground">AI 日报</dt>
+              <dd className="font-medium text-foreground">
+                {myAiStatus.aiDailyEnabled ? '已开启' : '未开启'}
+              </dd>
+            </div>
+          </dl>
         ) : null}
 
         {payUrl ? (
           <div className="flex flex-col items-center gap-3 py-4">
             <div className="text-center text-sm">
-              <p className="font-medium">感谢你的支持，请在新打开的页面完成付款</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                赞助 ¥{(amountCents / 100).toFixed(2)} · 订单 {orderNo.slice(0, 12)}…
-                <br />
-                赞助费用将用于维持基本运维与 AI 需求；支付完成后本页会自动刷新，请勿关闭
+              <p className="font-medium">请在新页面完成付款</p>
+              <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+                ¥{(amountCents / 100).toFixed(2)} · 订单 {orderNo.slice(0, 12)}… · 支付后本页自动刷新
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -312,49 +287,44 @@ export function SubscriptionDialog({ open, onOpenChange, onSubscribed }: Props) 
         ) : (
           <>
             <div className="flex flex-col items-center gap-3">
-              <div className="flex items-center justify-center gap-2">
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                value={selected}
+                onValueChange={(v) => {
+                  if (v) setSelected(v)
+                }}
+                aria-label="会员档位"
+              >
                 {plans
                   .filter((p) => p.enabled && p.priceCents > 0)
                   .map((p) => (
-                    <Button
-                      key={p.plan}
-                      type="button"
-                      variant={selected === p.plan ? 'default' : 'outline'}
-                      onClick={() => setSelected(p.plan)}
-                    >
+                    <ToggleGroupItem key={p.plan} value={p.plan} className="px-4 tabular-nums">
                       {p.plan === 'plus' ? 'Plus' : 'Pro'} · ¥{(p.priceCents / 100).toFixed(2)}/月
-                    </Button>
+                    </ToggleGroupItem>
                   ))}
-              </div>
+              </ToggleGroup>
 
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground">开通时长</span>
+              <ToggleGroup
+                type="single"
+                variant="outline"
+                size="sm"
+                value={String(months)}
+                onValueChange={(v) => {
+                  if (v) setMonths(Number(v))
+                }}
+                aria-label="开通时长"
+              >
                 {MONTH_OPTIONS.map((m) => (
-                  <Button
-                    key={m}
-                    type="button"
-                    size="sm"
-                    variant={months === m ? 'default' : 'outline'}
-                    onClick={() => setMonths(m)}
-                  >
+                  <ToggleGroupItem key={m} value={String(m)} className="px-3 tabular-nums">
                     {m} 个月
-                  </Button>
+                  </ToggleGroupItem>
                 ))}
-              </div>
+              </ToggleGroup>
 
               {stackingHint ? (
                 <p className="rounded-lg border border-amber-500/40 bg-amber-50 px-3 py-2 text-center text-xs leading-relaxed text-amber-800 dark:border-amber-400/30 dark:bg-amber-950/30 dark:text-amber-300">
                   {stackingHint}
-                </p>
-              ) : null}
-
-              {selectedPlan && totalCents > 0 ? (
-                <p className="text-sm">
-                  共 <span className="font-semibold">¥{(totalCents / 100).toFixed(2)}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {' '}
-                    · {months} 个月 × ¥{(selectedPlan.priceCents / 100).toFixed(2)}
-                  </span>
                 </p>
               ) : null}
             </div>
@@ -367,9 +337,9 @@ export function SubscriptionDialog({ open, onOpenChange, onSubscribed }: Props) 
           </>
         )}
 
-        <p className="text-center text-xs leading-relaxed text-muted-foreground">
-          赞助遇到问题，请联系站长微信 <span className="font-medium text-foreground">srcenchen</span>
-          ，或加入 QQ 群 <span className="font-medium text-foreground">925338346</span>。
+        <p className="text-center text-xs text-muted-foreground">
+          支付问题联系微信 <span className="font-medium text-foreground">srcenchen</span> · QQ 群{' '}
+          <span className="font-medium tabular-nums text-foreground">925338346</span>
         </p>
       </DialogContent>
     </Dialog>

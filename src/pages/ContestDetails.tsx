@@ -519,6 +519,7 @@ export function ContestDetails() {
                   type="button"
                   size="sm"
                   variant={groupId === undefined ? 'default' : 'outline'}
+                  aria-pressed={groupId === undefined}
                   onClick={() => setGroupId(undefined)}
                 >
                   全部分组
@@ -529,6 +530,7 @@ export function ContestDetails() {
                     type="button"
                     size="sm"
                     variant={groupId === g.id ? 'default' : 'outline'}
+                    aria-pressed={groupId === g.id}
                     onClick={() => setGroupId(g.id)}
                   >
                     {g.name}
@@ -541,34 +543,27 @@ export function ContestDetails() {
                 type="button"
                 size="sm"
                 variant={followingOnly ? 'default' : 'outline'}
+                aria-pressed={followingOnly}
                 onClick={() => setFollowingOnly((v) => !v)}
               >
-                {followingOnly ? '只看关注 · 开' : '只看关注'}
+                只看关注
               </Button>
             )}
             <Button
               type="button"
               size="sm"
               variant={contestOnly ? 'default' : 'outline'}
+              aria-pressed={contestOnly}
               onClick={() => setContestOnly((v) => !v)}
             >
-              {contestOnly ? '仅赛时 · 开' : '仅赛时'}
+              仅赛时
             </Button>
           </div>
 
           <Card className="gap-0 overflow-hidden py-0">
-            <CardHeader className="border-b px-4 py-3">
-              <CardTitle className="text-base">站内榜</CardTitle>
-              <CardDescription>
-                {hasCellDetail
-                  ? '颜色含义见下方图例'
-                  : scoring === 'leetcode'
-                    ? '本场暂无逐题明细，只显示得分'
-                    : '本场暂无逐题明细，只显示通过题数'}
-                {followingOnly ? ' · 仅看关注' : ''}
-              </CardDescription>
+            <CardHeader className="border-b px-4 py-2.5">
               {hasCellDetail ? (
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="inline-flex size-5 items-center justify-center rounded bg-emerald-500/15 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
                       ✓
@@ -594,7 +589,13 @@ export function ContestDetails() {
                     尝试未过
                   </span>
                 </div>
-              ) : null}
+              ) : (
+                <CardDescription>
+                  {scoring === 'leetcode'
+                    ? '本场暂无逐题明细，只显示得分'
+                    : '本场暂无逐题明细，只显示通过题数'}
+                </CardDescription>
+              )}
             </CardHeader>
             <CardContent className="p-0">
               {loading ? (
@@ -770,16 +771,15 @@ export function ContestDetails() {
 
         <TabsContent value="problems" className="mt-0">
           <Card className="gap-0 overflow-hidden py-0">
-            <CardHeader className="border-b px-4 py-3">
-              <CardTitle className="text-base">比赛题目</CardTitle>
-              {ensureStatus === 'running' ? (
-                <CardDescription>正在拉取题目…</CardDescription>
-              ) : ensureStatus === 'failed' ? (
-                <CardDescription>未能拉到题目列表</CardDescription>
-              ) : problems.length > 0 ? (
-                <CardDescription>{problems.length} 题</CardDescription>
-              ) : null}
-            </CardHeader>
+            {ensureStatus === 'running' || ensureStatus === 'failed' ? (
+              <CardHeader className="border-b px-4 py-2.5">
+                <CardDescription>
+                  {ensureStatus === 'running'
+                    ? '正在拉取题目…'
+                    : '未能拉到题目列表'}
+                </CardDescription>
+              </CardHeader>
+            ) : null}
             <CardContent className="flex flex-col gap-3 p-4">
               {problemsLoading && !problems.length ? (
                 <div className="flex flex-col gap-2">
@@ -1057,12 +1057,6 @@ export function ContestDetails() {
                         className="py-8 text-center text-muted-foreground"
                       >
                         暂时没有提交记录
-                        <p className="mt-1 text-xs">
-                          {cellDialog?.status === 'UPSOLVE' ||
-                          cellDialog?.status === 'UPSOLVE_TRIED'
-                            ? '补题不计入榜单分数；记录可能还没同步到本站'
-                            : '可能还没同步到本站，或该题只有榜单汇总'}
-                        </p>
                       </TableCell>
                     </TableRow>
                   )}

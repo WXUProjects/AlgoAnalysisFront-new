@@ -45,28 +45,23 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground/80">
-              开发者
-            </span>
-            <div className="flex flex-wrap items-center gap-3">
-              {DEVELOPERS.map((d) => (
-                <a
-                  key={d.github}
-                  href={githubUrl(d.github)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex items-center gap-2 rounded-md outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                  title={`${d.name} · @${d.github}`}
-                >
-                  <Avatar size="sm" className="ring-1 ring-border">
-                    <AvatarImage src={githubAvatar(d.github)} alt={d.name} />
-                    <AvatarFallback>{d.name.slice(0, 1)}</AvatarFallback>
-                  </Avatar>
-                  <span className="text-xs group-hover:underline">{d.name}</span>
-                </a>
-              ))}
-            </div>
+          <div className="flex flex-wrap items-center gap-3" aria-label="开发者">
+            {DEVELOPERS.map((d) => (
+              <a
+                key={d.github}
+                href={githubUrl(d.github)}
+                target="_blank"
+                rel="noreferrer"
+                className="group flex items-center gap-2 rounded-md outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                title={`${d.name} · @${d.github}`}
+              >
+                <Avatar size="sm" className="ring-1 ring-border">
+                  <AvatarImage src={githubAvatar(d.github)} alt={d.name} />
+                  <AvatarFallback>{d.name.slice(0, 1)}</AvatarFallback>
+                </Avatar>
+                <span className="text-xs group-hover:underline">{d.name}</span>
+              </a>
+            ))}
           </div>
         </div>
 
@@ -81,7 +76,6 @@ export function SiteFooter() {
           >
             {icp}
           </a>
-          <span className="text-muted-foreground/80">GoAlgo</span>
         </div>
       </div>
     </footer>

@@ -34,17 +34,23 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -58,12 +64,6 @@ const visLabel: Record<string, string> = {
   public: '公开',
   private: '私有',
   password: '需密码',
-}
-
-const kindLabel: Record<string, string> = {
-  favorites: '收藏',
-  todo: '待做',
-  custom: '自定义',
 }
 
 function SetCard({
@@ -96,16 +96,11 @@ function SetCard({
               {item.title}
             </Link>
           </CardTitle>
-          <div className="flex shrink-0 flex-wrap justify-end gap-1">
-            {item.isSystem && (
-              <Badge variant="secondary">{kindLabel[item.kind] || item.kind}</Badge>
-            )}
-            {!item.isSystem && (
-              <Badge variant="outline">
-                {visLabel[item.visibility] || item.visibility}
-              </Badge>
-            )}
-          </div>
+          {!item.isSystem && (
+            <Badge variant="outline" className="shrink-0">
+              {visLabel[item.visibility] || item.visibility}
+            </Badge>
+          )}
         </div>
         {item.ownerName && (
           <CardDescription className="text-xs">
@@ -119,6 +114,8 @@ function SetCard({
           {canFavorite && (
             <button
               type="button"
+              aria-label={item.favorited ? '取消收藏' : '收藏题单'}
+              aria-pressed={Boolean(item.favorited)}
               className={cn(
                 'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors',
                 item.favorited
@@ -138,6 +135,8 @@ function SetCard({
           )}
           <button
             type="button"
+            aria-label={item.liked ? '取消点赞' : '点赞'}
+            aria-pressed={Boolean(item.liked)}
             className={cn(
               'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs transition-colors',
               item.liked
@@ -356,12 +355,7 @@ export function ProblemsetHome() {
   return (
     <PageShell>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold">题单</h2>
-          <p className="text-sm text-muted-foreground">
-            待做和自建题单都在这里；能收藏别人的公开题单；公开题单会出现在广场。
-          </p>
-        </div>
+        <h2 className="text-lg font-semibold">题单</h2>
         {isLogin && (
           <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
             <PlusIcon data-icon="inline-start" />
@@ -396,14 +390,17 @@ export function ProblemsetHome() {
 
         <TabsContent value="mine" className="mt-4">
           {!isLogin ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground">
-                <p>登录后就能看收藏题目、待做和自建题单</p>
-                <Button asChild>
-                  <Link to="/login">去登录</Link>
-                </Button>
-              </CardContent>
-            </Card>
+            <Empty className="rounded-xl border py-12">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <StarIcon />
+                </EmptyMedia>
+                <EmptyTitle>登录后查看我的题单</EmptyTitle>
+              </EmptyHeader>
+              <Button size="sm" asChild>
+                <Link to="/login">去登录</Link>
+              </Button>
+            </Empty>
           ) : loading ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -411,10 +408,18 @@ export function ProblemsetHome() {
               ))}
             </div>
           ) : mine.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                还没有题单，点右上角新建一个吧
-              </CardContent>            </Card>
+            <Empty className="rounded-xl border py-12">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <StarIcon />
+                </EmptyMedia>
+                <EmptyTitle>还没有题单</EmptyTitle>
+              </EmptyHeader>
+              <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
+                <PlusIcon data-icon="inline-start" />
+                新建题单
+              </Button>
+            </Empty>
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {mine.map((item) => (
@@ -424,16 +429,19 @@ export function ProblemsetHome() {
           )}
         </TabsContent>
 
-        <TabsContent value="favorites" className="mt-4 space-y-4">
+        <TabsContent value="favorites" className="mt-4 flex flex-col gap-4">
           {!isLogin ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground">
-                <p>登录后才能收藏别人的公开题单</p>
-                <Button asChild>
-                  <Link to="/login">去登录</Link>
-                </Button>
-              </CardContent>
-            </Card>
+            <Empty className="rounded-xl border py-12">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <BookmarkIcon />
+                </EmptyMedia>
+                <EmptyTitle>登录后查看收藏题单</EmptyTitle>
+              </EmptyHeader>
+              <Button size="sm" asChild>
+                <Link to="/login">去登录</Link>
+              </Button>
+            </Empty>
           ) : loading ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }).map((_, i) => (
@@ -441,22 +449,26 @@ export function ProblemsetHome() {
               ))}
             </div>
           ) : favorites.length === 0 ? (
-            <Card>
-              <CardContent className="flex flex-col items-center gap-3 py-12 text-center text-muted-foreground">
-                <p>还没有收藏别人的题单，去广场逛逛</p>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={() => {
-                    const next = new URLSearchParams(params)
-                    next.set('tab', 'square')
-                    setParams(next, { replace: true })
-                  }}
-                >
-                  去广场
-                </Button>
-              </CardContent>
-            </Card>
+            <Empty className="rounded-xl border py-12">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <BookmarkIcon />
+                </EmptyMedia>
+                <EmptyTitle>还没有收藏题单</EmptyTitle>
+              </EmptyHeader>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  const next = new URLSearchParams(params)
+                  next.set('tab', 'square')
+                  setParams(next, { replace: true })
+                }}
+              >
+                去广场
+              </Button>
+            </Empty>
           ) : (
             <>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -484,7 +496,7 @@ export function ProblemsetHome() {
           )}
         </TabsContent>
 
-        <TabsContent value="square" className="mt-4 space-y-4">
+        <TabsContent value="square" className="mt-4 flex flex-col gap-4">
           <form
             className="flex flex-wrap gap-2"
             onSubmit={(e) => {
@@ -499,6 +511,7 @@ export function ProblemsetHome() {
               <Input
                 className="pl-8"
                 placeholder="搜索题单标题或描述"
+                aria-label="搜索题单"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
@@ -514,11 +527,14 @@ export function ProblemsetHome() {
               ))}
             </div>
           ) : square.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                还没有公开题单
-              </CardContent>
-            </Card>
+            <Empty className="rounded-xl border py-12">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <ListIcon />
+                </EmptyMedia>
+                <EmptyTitle>还没有公开题单</EmptyTitle>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -547,12 +563,9 @@ export function ProblemsetHome() {
       </Tabs>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>新建题单</DialogTitle>
-            <DialogDescription>
-              可选私有、密码或公开。系统会帮你建好收藏与待做题单。
-            </DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>
@@ -573,20 +586,23 @@ export function ProblemsetHome() {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="简单写写这套题的用途或说明"
                 rows={3}
-              />            </Field>
+              />
+            </Field>
             <Field>
-              <FieldLabel>可见性</FieldLabel>
+              <FieldLabel htmlFor="ps-vis">可见性</FieldLabel>
               <Select
                 value={visibility}
                 onValueChange={(v) => setVisibility(v as ProblemsetVisibility)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="ps-vis">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="private">私有（仅自己）</SelectItem>
-                  <SelectItem value="password">需要密码</SelectItem>
-                  <SelectItem value="public">公开到广场</SelectItem>
+                  <SelectGroup>
+                    <SelectItem value="private">私有（仅自己）</SelectItem>
+                    <SelectItem value="password">需要密码</SelectItem>
+                    <SelectItem value="public">公开到广场</SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
             </Field>

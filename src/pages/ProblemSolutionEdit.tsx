@@ -13,14 +13,7 @@ import { ImageUploadApplyBanner } from '@/components/image-upload-apply-banner'
 import { MarkdownEditor } from '@/components/markdown-editor'
 import { PageShell } from '@/components/page-shell'
 import { Button } from '@/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Perm } from '@/lib/permissions'
@@ -201,9 +194,18 @@ export function ProblemSolutionEdit() {
           取消
         </Button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm text-muted-foreground">
-            {problemTitle || `题目 #${problemId}`}
-          </p>
+          <Input
+            id="solution-title"
+            value={sTitle}
+            onChange={(e) => setSTitle(e.target.value)}
+            placeholder={
+              problemTitle ? `博客标题 · ${problemTitle}` : '博客标题'
+            }
+            aria-label="博客标题"
+            className="max-w-xl"
+            maxLength={120}
+            disabled={saving}
+          />
         </div>
         <Button
           type="button"
@@ -214,30 +216,6 @@ export function ProblemSolutionEdit() {
           {saving ? '保存中…' : isEdit ? '保存' : '发布'}
         </Button>
       </div>
-
-      <Card className="gap-2 py-3">
-        <CardHeader className="px-4 py-0">
-          <CardTitle className="text-base">
-            {isEdit ? '编辑博客' : '发布博客'}
-          </CardTitle>
-          <CardDescription>
-            左边编辑、右边预览。可以用 @用户名 提醒别人；发布后会出现在当前组织的发现页。
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="px-4 pt-1">
-          <Field>
-            <FieldLabel htmlFor="solution-title">标题</FieldLabel>
-            <Input
-              id="solution-title"
-              value={sTitle}
-              onChange={(e) => setSTitle(e.target.value)}
-              placeholder="博客标题"
-              maxLength={120}
-              disabled={saving}
-            />
-          </Field>
-        </CardContent>
-      </Card>
 
       <ImageUploadApplyBanner
         enabled={imageUploadEnabled}

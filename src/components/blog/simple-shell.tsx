@@ -50,18 +50,21 @@ export function SimpleShell({
             <Button
               variant="ghost"
               size="sm"
-              className="gap-1.5 text-muted-foreground"
+              className="text-muted-foreground"
               asChild
             >
               <Link to="/blog-plaza">
-                <NewspaperIcon className="size-3.5" />
+                <NewspaperIcon data-icon="inline-start" />
                 <span className="hidden sm:inline">博客广场</span>
               </Link>
             </Button>
             <ThemeToggle variant="button" />
           </div>
         </div>
-        <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2">
+        <nav
+          aria-label="博客导航"
+          className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2"
+        >
           <SimpleTab to={`/blog/${username}`} end>
             文章
           </SimpleTab>

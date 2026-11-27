@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -48,7 +47,6 @@ export function DiscoverContestPage() {
           <CalendarIcon className="size-4 text-muted-foreground" />
           近期竞赛
         </CardTitle>
-        <CardDescription>即将开始的比赛，点进可查看详情或外链</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col divide-y p-0">
         {loading
@@ -60,23 +58,34 @@ export function DiscoverContestPage() {
             ))
           : null}
         {!loading &&
-          list.map((c) => (
-            <a
-              key={c.id}
-              href={c.url || undefined}
-              target="_blank"
-              rel="noreferrer"
-              className="block px-4 py-3 transition-colors hover:bg-muted/40"
-            >
-              <p className="line-clamp-2 text-sm font-medium leading-snug">
-                {c.name}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {c.platformName || c.platform}
-                {c.startTime ? ` · ${formatTime(c.startTime)}` : ''}
-              </p>
-            </a>
-          ))}
+          list.map((c) => {
+            const inner = (
+              <>
+                <p className="line-clamp-2 text-sm font-medium leading-snug">
+                  {c.name}
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {c.platformName || c.platform}
+                  {c.startTime ? ` · ${formatTime(c.startTime)}` : ''}
+                </p>
+              </>
+            )
+            return c.url ? (
+              <a
+                key={c.id}
+                href={c.url}
+                target="_blank"
+                rel="noreferrer"
+                className="block px-4 py-3 transition-colors hover:bg-muted/40"
+              >
+                {inner}
+              </a>
+            ) : (
+              <div key={c.id} className="px-4 py-3">
+                {inner}
+              </div>
+            )
+          })}
         {!loading && !list.length ? (
           <p className="px-4 py-12 text-center text-sm text-muted-foreground">
             近期还没有赛事

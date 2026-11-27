@@ -125,11 +125,10 @@ export function Register() {
       <Card className="w-full max-w-sm gap-4 py-4 motion-lift">
         <CardHeader className="gap-1 px-4">
           <CardTitle>注册</CardTitle>
-          <CardDescription>
-            {inviteOrgName
-              ? `欢迎加入${inviteOrgName}～注册后会自动进队（需邮箱验证）`
-              : '创建账号，要过邮箱验证哦'}
-          </CardDescription>        </CardHeader>
+          {inviteOrgName ? (
+            <CardDescription>加入「{inviteOrgName}」</CardDescription>
+          ) : null}
+        </CardHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <CardContent className="px-4">
             <FieldGroup className="gap-3">
@@ -140,7 +139,7 @@ export function Register() {
                   autoComplete="username"
                   value={form.username}
                   onChange={(e) => update('username', e.target.value)}
-                  placeholder="例如 student_01"
+                  placeholder="3–64 位字母、数字、_ 或 -"
                   disabled={pending}
                   minLength={3}
                   maxLength={64}
@@ -148,7 +147,6 @@ export function Register() {
                   title={USERNAME_HINT}
                   spellCheck={false}
                 />
-                <p className="text-xs text-muted-foreground">{USERNAME_HINT}</p>
               </Field>
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="reg-password">密码</FieldLabel>
@@ -158,7 +156,6 @@ export function Register() {
                   autoComplete="new-password"
                   value={form.password}
                   onChange={(e) => update('password', e.target.value)}
-                  placeholder="密码"
                   disabled={pending}
                 />
               </Field>
@@ -170,7 +167,6 @@ export function Register() {
                   autoComplete="new-password"
                   value={form.passwordConfirm}
                   onChange={(e) => update('passwordConfirm', e.target.value)}
-                  placeholder="再输一遍密码"
                   disabled={pending}
                 />
               </Field>
@@ -180,15 +176,10 @@ export function Register() {
                   id="reg-name"
                   value={form.name}
                   onChange={(e) => update('name', e.target.value)}
-                  placeholder="其他人看到的称呼"
+                  placeholder="对外展示的名称"
                   disabled={pending}
                   maxLength={32}
                 />
-                <p className="text-xs text-muted-foreground">
-                  {inviteOrgName
-                    ? `这个称呼会用在「${inviteOrgName}」和公共域里，之后还能在组织里改。`
-                    : '注册后会自动加入「公共域」，这个称呼就是你在公共域的对外名字。以后进了别的校队，还能单独设队内名称。'}
-                </p>
               </Field>
               <Field className="gap-1.5">
                 <FieldLabel htmlFor="reg-email">邮箱</FieldLabel>
@@ -198,7 +189,7 @@ export function Register() {
                   autoComplete="email"
                   value={form.email}
                   onChange={(e) => update('email', e.target.value)}
-                  placeholder="收验证码、也能登录"
+                  placeholder="用于验证与登录"
                   disabled={pending}
                 />
               </Field>

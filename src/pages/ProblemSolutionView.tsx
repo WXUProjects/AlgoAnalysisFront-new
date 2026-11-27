@@ -283,8 +283,6 @@ export function ProblemSolutionView() {
             >
               {problemTitle || `题目 #${pid}`}
             </Link>
-            <span className="mx-1.5">·</span>
-                博客
           </p>
           <h2 className="mt-1 text-lg font-semibold">{solution.title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -409,8 +407,13 @@ export function ProblemSolutionView() {
         </div>
       </div>
 
-      {/* 桌面 7:3：左正文+评论 / 右文章提纲（sticky + scrollspy 高亮） */}
-      <div className="grid min-w-0 gap-4 md:grid-cols-[7fr_3fr] md:items-start">
+      {/* 桌面 7:3：左正文+评论 / 右目录（有标题时展示） */}
+      <div
+        className={cn(
+          'grid min-w-0 gap-4',
+          outline.length > 0 && 'md:grid-cols-[7fr_3fr] md:items-start',
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-3">
           <Card className="min-w-0 gap-3 py-5 sm:py-6">
             <CardContent className="min-w-0 px-5 sm:px-6">
@@ -419,7 +422,7 @@ export function ProblemSolutionView() {
                   content={problem?.contentMd || ''}
                   mode="auto"
                   enableLightbox
-                  emptyText="题面还在准备中，稍后刷新看看；也可以回题目页补充题面"
+                  emptyText="暂无题面"
                 />
               ) : (
                 <MarkdownBody
@@ -437,31 +440,19 @@ export function ProblemSolutionView() {
           )}
         </div>
 
-        <Card
-          className={cn(
-            'hidden min-w-0 gap-3 py-4 md:flex',
-            /* 贴在主滚动区顶部；超长提纲可内滚 */
-            'md:sticky md:top-4 md:max-h-[calc(100svh-6rem)] md:overflow-y-auto',
-          )}
-        >
-          <CardHeader className="px-4 pb-0">
-            <CardTitle className="text-base">
-              {contentTab === 'problem' ? '题面提纲' : '文章内容'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-4">
-            {outline.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                {contentTab === 'problem'
-                  ? '题面里还没有标题'
-                  : '正文里还没有标题，写上 # 小标题后会出现在这里'}
-              </p>
-            ) : (
-              <nav
-                aria-label={
-                  contentTab === 'problem' ? '题面提纲' : '文章提纲'
-                }
-              >
+        {outline.length > 0 && (
+          <Card
+            className={cn(
+              'hidden min-w-0 gap-3 py-4 md:flex',
+              /* 贴在主滚动区顶部；超长提纲可内滚 */
+              'md:sticky md:top-4 md:max-h-[calc(100svh-6rem)] md:overflow-y-auto',
+            )}
+          >
+            <CardHeader className="px-4 pb-0">
+              <CardTitle className="text-base">目录</CardTitle>
+            </CardHeader>
+            <CardContent className="px-4">
+              <nav aria-label="目录">
                 <ul className="flex flex-col gap-0.5">
                   {outline.map((item) => {
                     const active = activeHeadingId === item.id
@@ -490,9 +481,9 @@ export function ProblemSolutionView() {
                   })}
                 </ul>
               </nav>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <CommunityReportDialog

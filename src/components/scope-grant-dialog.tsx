@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { listAllGroups } from '@/api/group'
 import { listScopes, listSquads, setScopes } from '@/api/squad'
 import type { ScopeGrant, SquadInfo } from '@shared/api'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 type Props = {
   open: boolean
@@ -24,7 +25,7 @@ type Props = {
 }
 
 /**
- * 为教练/队长设置管理范围：不选 = 全组织；可选若干分组/分队。
+ * 为教练/队长设置管理范围：全组织或指定分组/分队。
  */
 export function ScopeGrantDialog({
   open,
@@ -37,7 +38,13 @@ export function ScopeGrantDialog({
   const [saving, setSaving] = useState(false)
   const [groups, setGroups] = useState<Array<{ id: number; name: string }>>([])
   const [squads, setSquads] = useState<SquadInfo[]>([])
+  const [mode, setMode] = useState<'all' | 'custom'>('all')
   const [selected, setSelected] = useState<ScopeGrant[]>([])
+
+  const groupNameById = useMemo(
+    () => new Map(groups.map((g) => [g.id, g.name])),
+    [groups],
+  )
 
   useEffect(() => {
     if (!open || !userId) return
@@ -55,8 +62,13 @@ export function ScopeGrantDialog({
         setGroups(g.data.list.map((x) => ({ id: Number(x.id), name: x.name || `#${x.id}` })))
       }
       if (s.success && s.data) setSquads(s.data)
-      if (sc.success && sc.data) setSelected(sc.data)
-      else setSelected([])
+      if (sc.success && sc.data) {
+        setSelected(sc.data)
+        setMode(sc.data.length > 0 ? 'custom' : 'all')
+      } else {
+        setSelected([])
+        setMode('all')
+      }
     })()
     return () => {
       cancelled = true
@@ -82,81 +94,125 @@ export function ScopeGrantDialog({
   }
 
   async function save() {
+    const grants = mode === 'all' ? [] : selected
     setSaving(true)
-    const res = await setScopes({ orgId, userId, grants: selected })
+    const res = await setScopes({ orgId, userId, grants })
     setSaving(false)
     if (!res.success) {
       toast.error(res.message || '保存失败')
       return
     }
     toast.success(
-      selected.length === 0
+      grants.length === 0
         ? '已设为全组织可见'
-        : `已限制为 ${selected.length} 个范围`,
+        : `已限制为 ${grants.length} 个范围`,
     )
     onOpenChange(false)
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent
+        aria-describedby={undefined}
+        className="max-h-[85vh] overflow-y-auto sm:max-w-lg"
+      >
         <DialogHeader>
           <DialogTitle>管理范围 · {userName}</DialogTitle>
-          <DialogDescription>
-            不勾选任何项 = 可看全组织。勾选后，对方在组织数据/训练报告里只能看到这些分组或分队的成员。
-          </DialogDescription>
         </DialogHeader>
         {loading ? (
           <div className="flex justify-center py-8">
             <Spinner />
           </div>
         ) : (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>分组</Label>
-              <div className="flex flex-col gap-1.5">
-                {groups.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">还没有分组</p>
-                ) : (
-                  groups.map((g) => (
-                    <label
-                      key={g.id}
-                      className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isOn('group', g.id)}
-                        onChange={() => toggle({ scopeType: 'group', scopeId: g.id })}
-                      />
-                      {g.name}
-                    </label>
-                  ))
-                )}
+          <div className="flex flex-col gap-4">
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              value={mode}
+              onValueChange={(v) => {
+                if (v === 'all' || v === 'custom') setMode(v)
+              }}
+              aria-label="管理范围模式"
+              className="w-full"
+            >
+              <ToggleGroupItem value="all" className="flex-1">
+                全组织
+              </ToggleGroupItem>
+              <ToggleGroupItem value="custom" className="flex-1">
+                指定分组 / 分队
+              </ToggleGroupItem>
+            </ToggleGroup>
+
+            {mode === 'custom' ? (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm font-medium">分组</p>
+                  <div className="flex flex-col gap-1.5">
+                    {groups.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">暂无分组</p>
+                    ) : (
+                      groups.map((g) => {
+                        const id = `scope-group-${g.id}`
+                        return (
+                          <Field
+                            key={g.id}
+                            orientation="horizontal"
+                            className="rounded-md border px-3 py-2"
+                          >
+                            <Checkbox
+                              id={id}
+                              checked={isOn('group', g.id)}
+                              onCheckedChange={() =>
+                                toggle({ scopeType: 'group', scopeId: g.id })
+                              }
+                            />
+                            <FieldLabel htmlFor={id} className="flex-1 cursor-pointer font-normal">
+                              {g.name}
+                            </FieldLabel>
+                          </Field>
+                        )
+                      })
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <p className="text-sm font-medium">分队</p>
+                  <div className="flex flex-col gap-1.5">
+                    {squads.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">暂无分队</p>
+                    ) : (
+                      squads.map((s) => {
+                        const id = `scope-squad-${s.id}`
+                        const gName = groupNameById.get(s.groupId)
+                        return (
+                          <Field
+                            key={s.id}
+                            orientation="horizontal"
+                            className="rounded-md border px-3 py-2"
+                          >
+                            <Checkbox
+                              id={id}
+                              checked={isOn('squad', s.id)}
+                              onCheckedChange={() =>
+                                toggle({ scopeType: 'squad', scopeId: s.id })
+                              }
+                            />
+                            <FieldLabel htmlFor={id} className="flex-1 cursor-pointer font-normal">
+                              <span>{s.name}</span>
+                              {gName ? (
+                                <span className="ml-2 text-xs text-muted-foreground">
+                                  {gName}
+                                </span>
+                              ) : null}
+                            </FieldLabel>
+                          </Field>
+                        )
+                      })
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-            <div className="space-y-2">
-              <Label>分队</Label>
-              <div className="flex flex-col gap-1.5">
-                {squads.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">还没有分队</p>
-                ) : (
-                  squads.map((s) => (
-                    <label
-                      key={s.id}
-                      className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={isOn('squad', s.id)}
-                        onChange={() => toggle({ scopeType: 'squad', scopeId: s.id })}
-                      />
-                      {s.name}
-                      <span className="text-xs text-muted-foreground">组#{s.groupId}</span>
-                    </label>
-                  ))
-                )}
-              </div>
-            </div>
+            ) : null}
           </div>
         )}
         <DialogFooter>

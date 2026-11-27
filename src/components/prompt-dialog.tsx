@@ -57,7 +57,9 @@ export function PromptDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent
+        {...(!description ? { 'aria-describedby': undefined } : {})}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? (

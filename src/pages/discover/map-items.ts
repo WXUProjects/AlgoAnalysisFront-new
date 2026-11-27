@@ -62,9 +62,7 @@ export function mapActivityToStreamItem(
   const title =
     a.type === 'solution' || a.type === 'share'
       ? a.title || a.problemTitle || '博客'
-      : a.problemTitle
-        ? `讨论 · ${a.problemTitle}`
-        : a.title || '讨论'
+      : a.problemTitle || a.title || '讨论'
 
   const body =
     a.type === 'solution' || a.type === 'share'

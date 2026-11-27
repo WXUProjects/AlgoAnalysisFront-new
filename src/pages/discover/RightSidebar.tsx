@@ -4,7 +4,6 @@ import { FlameIcon, TrophyIcon } from 'lucide-react'
 import { listHotProblems } from '@/api/problem'
 import { getRank } from '@/api/statistic'
 import type { HotProblemItem, StatisticRankItem } from '@shared/api'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -127,16 +126,17 @@ export function RightSidebar() {
             <TrophyIcon className="size-3.5 text-muted-foreground" />
             全站热门
           </CardTitle>
-          <CardDescription className="text-xs">
-            {rankPeriod === 'week'
-              ? `${range.start} ~ ${range.end} · 过题数`
-              : '累计过题数'}
-          </CardDescription>
+          {rankPeriod === 'week' ? (
+            <CardDescription className="text-xs">
+              {range.start} ~ {range.end}
+            </CardDescription>
+          ) : null}
           <CardAction>
             <ToggleGroup
               type="single"
               variant="outline"
               size="sm"
+              aria-label="榜单周期"
               value={rankPeriod}
               onValueChange={(v) => {
                 if (v === 'week' || v === 'all') setRankPeriod(v)
@@ -210,9 +210,11 @@ export function RightSidebar() {
             <FlameIcon className="size-3.5 text-muted-foreground" />
             全站热题
           </CardTitle>
-          <CardDescription className="text-xs">
-            近 {HOT_DAYS} 天综合热度
-          </CardDescription>
+          <CardAction>
+            <span className="text-xs text-muted-foreground">
+              近 {HOT_DAYS} 天
+            </span>
+          </CardAction>
         </CardHeader>
         <CardContent className="flex flex-col divide-y p-0">
           {hotLoading &&
@@ -257,24 +259,6 @@ export function RightSidebar() {
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {meta}
                       </p>
-                    ) : null}
-                    {p.tags?.length ? (
-                      <div className="scroll-x-touch mt-1 flex min-w-0 flex-nowrap gap-1">
-                        {p.tags.slice(0, 3).map((t) => (
-                          <Badge
-                            key={t}
-                            variant="outline"
-                            className="h-5 max-w-[6.5rem] shrink-0 truncate px-1.5 text-[10px] font-normal text-muted-foreground"
-                          >
-                            {t}
-                          </Badge>
-                        ))}
-                        {p.tags.length > 3 ? (
-                          <span className="shrink-0 text-[10px] leading-5 text-muted-foreground">
-                            +{p.tags.length - 3}
-                          </span>
-                        ) : null}
-                      </div>
                     ) : null}
                   </div>
                 </Link>

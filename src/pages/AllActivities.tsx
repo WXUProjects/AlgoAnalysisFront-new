@@ -10,16 +10,12 @@ import { PageShell } from '@/components/page-shell'
 import { Button } from '@/components/ui/button'
 import {
   Card,
-  CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card'
 import {
   Empty,
-  EmptyDescription,
+  EmptyContent,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -139,63 +135,53 @@ export function AllActivities() {
     }
   }
 
-  const description = userMode
+  const heading = userMode
     ? `${titleName || '用户'} 的提交动态`
-    : followingOnly
-      ? '你关注的人在本组织内的动态'
-      : '当前组织内的提交动态'
+    : '提交动态'
+
   return (
-    <PageShell className="gap-5">
-      <section className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-xl font-semibold tracking-tight">提交动态</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+    <PageShell className="gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <ActivityIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+          <h1 className="truncate text-xl font-semibold tracking-tight">{heading}</h1>
         </div>
-        {userMode ? (
-          <Button type="button" size="sm" variant="outline" asChild>
-            <Link to={`/profile?id=${userId}`}>返回资料</Link>
-          </Button>
-        ) : null}
-      </section>
+        <div className="flex flex-wrap items-center gap-2">
+          {!userMode || (user && userId === user.userId) ? (
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              size="sm"
+              value={feedScope}
+              onValueChange={setFeedScope}
+            >
+              <ToggleGroupItem value="org">组织动态</ToggleGroupItem>
+              {isLogin ? (
+                <ToggleGroupItem value="following">仅关注</ToggleGroupItem>
+              ) : null}
+              {isLogin && user ? (
+                <ToggleGroupItem value="mine">我的</ToggleGroupItem>
+              ) : null}
+            </ToggleGroup>
+          ) : (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setSearchParams({})}
+            >
+              返回组织动态
+            </Button>
+          )}
+          {userMode ? (
+            <Button type="button" size="sm" variant="outline" asChild>
+              <Link to={`/profile?id=${userId}`}>返回资料</Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
 
       <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="border-b px-4 py-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <ActivityIcon className="size-4 text-muted-foreground" />
-            提交动态
-          </CardTitle>
-          <CardDescription>{description}</CardDescription>
-          {!userMode || (user && userId === user.userId) ? (
-            <CardAction>
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={feedScope}
-                onValueChange={setFeedScope}
-              >
-                <ToggleGroupItem value="org">组织动态</ToggleGroupItem>
-                {isLogin ? (
-                  <ToggleGroupItem value="following">仅关注</ToggleGroupItem>
-                ) : null}
-                {isLogin && user ? (
-                  <ToggleGroupItem value="mine">我的</ToggleGroupItem>
-                ) : null}
-              </ToggleGroup>
-            </CardAction>
-          ) : (
-            <CardAction>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => setSearchParams({})}
-              >
-                返回组织动态
-              </Button>
-            </CardAction>
-          )}
-        </CardHeader>
         <CardContent className="flex flex-col divide-y p-0">
           {!items.length &&
             loading &&
@@ -208,39 +194,33 @@ export function AllActivities() {
                 <EmptyMedia variant="icon">
                   <ActivityIcon />
                 </EmptyMedia>
-                <EmptyTitle>还没有动态</EmptyTitle>
-                <EmptyDescription>
-                  {followingOnly
-                    ? '关注队友后，这里会显示他们的提交动态'
-                    : userMode
-                      ? '这位用户还没有提交记录'
-                      : '组织内有新的提交时会出现在这里'}
-                </EmptyDescription>
+                <EmptyTitle>暂无动态</EmptyTitle>
               </EmptyHeader>
+              {followingOnly ? (
+                <EmptyContent>
+                  <Button type="button" size="sm" variant="outline" asChild>
+                    <Link to="/social?tab=search">去关注用户</Link>
+                  </Button>
+                </EmptyContent>
+              ) : null}
             </Empty>
           )}
           {items.map((item) => (
             <SubmitLogRow key={`${item.id}-${item.submitId}`} item={item} />
           ))}
         </CardContent>
-        {(hasMore || items.length > 0) && (
+        {hasMore && (
           <CardFooter className="justify-center border-t py-3">
-            {hasMore ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={loading}
-                onClick={() => void loadMore(false)}
-              >
-                {loading ? <Spinner data-icon="inline-start" /> : null}
-                加载更多
-              </Button>
-            ) : (
-              items.length > 0 && (
-                <p className="text-sm text-muted-foreground">已经到底了</p>
-              )
-            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading}
+              onClick={() => void loadMore(false)}
+            >
+              {loading ? <Spinner data-icon="inline-start" /> : null}
+              加载更多
+            </Button>
           </CardFooter>
         )}
       </Card>

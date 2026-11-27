@@ -51,13 +51,13 @@ import { PrivacySetupDialog } from '@/components/privacy-setup-dialog'
 import { RouteScrollRestoration } from '@/components/route-scroll-restoration'
 import { SiteFooter } from '@/components/site-footer'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { Button } from '@/components/ui/button'
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -262,9 +262,11 @@ function AppLayoutInner() {
                     )}
                     <div className="grid flex-1 text-left text-sm leading-tight">
                       <span className="truncate font-semibold">{brand}</span>
-                      <span className="truncate text-xs text-muted-foreground">
-                        {currentOrg?.name || 'GoAlgo'}
-                      </span>
+                      {currentOrg?.name && currentOrg.name !== brand ? (
+                        <span className="truncate text-xs text-muted-foreground">
+                          {currentOrg.name}
+                        </span>
+                      ) : null}
                     </div>
                   </Link>
                 </SidebarMenuButton>
@@ -274,9 +276,6 @@ function AppLayoutInner() {
 
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel className="group-data-[collapsible=icon]:hidden">
-                浏览
-              </SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu>
                   {isLogin && (
@@ -465,9 +464,6 @@ function AppLayoutInner() {
             <SidebarSeparator />
             {isLogin && orgs.length > 0 && (
               <div className="group-data-[collapsible=icon]:hidden" data-bottom-nav="true">
-                <label className="mb-1 block px-0.5 text-xs text-muted-foreground">
-                  当前组织
-                </label>
                 <Select
                   value={String(user?.orgId || currentOrg?.id || '')}
                   onValueChange={(value) => void handleSwitchOrg(Number(value))}
@@ -519,8 +515,7 @@ function AppLayoutInner() {
               ) : (
                 <SidebarMenuItem>
                   <ConfirmDialog
-                    title="确认退出？"
-                    description="退出后要重新登录，才能用个人相关功能。"
+                    title="确认退出登录？"
                     confirmLabel="退出"
                     onConfirm={handleLogout}
                   >
@@ -556,28 +551,21 @@ function AppLayoutInner() {
                 onSwitch={(id) => void handleSwitchOrg(id)}
               />
             )}
-            <div className="flex shrink-0 items-center gap-1">
-              <NotificationInbox enabled={isLogin} />
+            <div className="flex shrink-0 items-center gap-1.5">
+              {showLoginBanner ? (
+                <>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link to="/login">登录</Link>
+                  </Button>
+                  <Button asChild size="sm">
+                    <Link to="/register">注册</Link>
+                  </Button>
+                </>
+              ) : (
+                <NotificationInbox enabled={isLogin} />
+              )}
             </div>
           </header>
-          {showLoginBanner && (
-            <div className="shrink-0 border-b bg-muted/50 px-4 py-2.5 text-center text-sm text-muted-foreground">
-              还没登录哦，{' '}
-              <Link
-                to="/register"
-                className="font-medium text-foreground underline-offset-4 hover:underline"
-              >
-                注册
-              </Link>
-              {' / '}
-              <Link
-                to="/login"
-                className="font-medium text-foreground underline-offset-4 hover:underline"
-              >
-                登录
-              </Link>
-            </div>
-          )}
           <RouteScrollRestoration />
           <main
             data-app-scroll-container=""

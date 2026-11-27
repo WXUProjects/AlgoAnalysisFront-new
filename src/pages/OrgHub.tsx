@@ -4,6 +4,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { joinOrg, leaveOrg, listOrgInvites, reviewOrgInvite, setOrgDisplayName } from '@/api/org'
 import type { OrgInfo } from '@shared/api'
 import { orgRoleName } from '@/lib/roles'
+import { PageShell } from '@/components/page-shell'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -24,8 +26,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 
 export function OrgHub() {
   const { orgs, currentOrg, switchOrg, refreshOrgs, sync, user } = useAuth()
@@ -156,15 +158,8 @@ export function OrgHub() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-xl font-semibold">我的组织</h1>
-        <p className="text-sm text-muted-foreground">
-          默认在公共域。可用团队邀请码加入校队，并切换当前所在组织。
-          <strong className="font-medium text-foreground">站内昵称在下方「修改称呼」里改</strong>
-          （改公共域称呼就是改昵称）；进了别的校队可以单独设队内名称。
-        </p>
-      </div>
+    <PageShell className="mx-auto max-w-3xl gap-6">
+      <h1 className="text-xl font-semibold">我的组织</h1>
 
       <Card>
         <CardHeader>
@@ -173,64 +168,63 @@ export function OrgHub() {
             {currentOrg?.name || '未选择'} · {orgRoleName(user?.orgRole)}
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="flex flex-col gap-3">
           {orgs.length === 0 && (
             <p className="text-sm text-muted-foreground">暂时读不到组织信息，重新登录再看看。</p>
           )}
-          {orgs.map((o) => (
-            <div
-              key={o.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
-            >
-              <div className="min-w-0">
-                <div className="font-medium">
-                  {o.name}
-                  {o.isSystem ? (
-                    <span className="ml-2 text-xs text-muted-foreground">公共域</span>
-                  ) : null}
-                  {o.id === user?.orgId ? (
-                    <span className="ml-2 text-xs text-primary">当前</span>
-                  ) : null}
+          {orgs.map((o) => {
+            const nameKind = o.isSystem ? '昵称' : '队内名'
+            return (
+              <div
+                key={o.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 font-medium">
+                    <span>{o.name}</span>
+                    {o.isSystem && o.name !== '公共域' ? (
+                      <Badge variant="outline">公共域</Badge>
+                    ) : null}
+                    {o.id === user?.orgId ? (
+                      <Badge variant="secondary">当前</Badge>
+                    ) : null}
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    {orgRoleName(o.myRole)} · {nameKind}：
+                    {o.orgDisplayName || '未设置'}
+                  </div>
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  {orgRoleName(o.myRole)}
-                  {o.orgDisplayName ? (
-                    <span className="ml-2">· 对外称呼：{o.orgDisplayName}</span>
-                  ) : (
-                    <span className="ml-2">· 未设置组织内名称</span>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => openEditDisplayName(o)}>
+                    {o.isSystem ? '改昵称' : '改队内名'}
+                  </Button>
+                  {o.id !== user?.orgId && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        void switchOrg(o.id).then((r) => {
+                          if (r.success) toast.success('已切换')
+                          else toast.error(r.message)
+                        })
+                      }
+                    >
+                      切换
+                    </Button>
+                  )}
+                  {!o.isSystem && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => requestLeave(o.id, o.name, o.isSystem)}
+                    >
+                      退出
+                    </Button>
                   )}
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => openEditDisplayName(o)}>
-                  修改称呼
-                </Button>
-                {o.id !== user?.orgId && (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() =>
-                      void switchOrg(o.id).then((r) => {
-                        if (r.success) toast.success('已切换')
-                        else toast.error(r.message)
-                      })
-                    }
-                  >
-                    切换
-                  </Button>
-                )}
-                {!o.isSystem && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => requestLeave(o.id, o.name, o.isSystem)}
-                  >
-                    退出
-                  </Button>
-                )}
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </CardContent>
       </Card>
 
@@ -238,9 +232,8 @@ export function OrgHub() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">待处理的邀请</CardTitle>
-            <CardDescription>有人邀请你加入组织，同意后才成为成员。</CardDescription>
           </CardHeader>
-          <CardContent className="space-y-2">
+          <CardContent className="flex flex-col gap-2">
             {pendingInvites.map((inv) => (
               <div
                 key={inv.id}
@@ -275,33 +268,32 @@ export function OrgHub() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">加入团队</CardTitle>
-          <CardDescription>
-            找管理员要个团队邀请码，再填你在队内显示的名字。
-          </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <div className="space-y-2">
-            <Label htmlFor="invite">团队邀请码</Label>
-            <Input
-              id="invite"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="输入邀请码"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="org-display-name">组织内名称</Label>
-            <Input
-              id="org-display-name"
-              value={orgDisplayName}
-              onChange={(e) => setOrgDisplayNameInput(e.target.value)}
-              placeholder="在本团队里显示的名字"
-              maxLength={32}
-            />
-          </div>
-          <Button disabled={loading} onClick={() => void handleJoin()} className="sm:w-fit">
-            {loading ? '提交中…' : '加入'}
-          </Button>
+        <CardContent>
+          <FieldGroup className="gap-3">
+            <Field className="gap-1.5">
+              <FieldLabel htmlFor="invite">团队邀请码</FieldLabel>
+              <Input
+                id="invite"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="输入邀请码"
+              />
+            </Field>
+            <Field className="gap-1.5">
+              <FieldLabel htmlFor="org-display-name">队内名</FieldLabel>
+              <Input
+                id="org-display-name"
+                value={orgDisplayName}
+                onChange={(e) => setOrgDisplayNameInput(e.target.value)}
+                placeholder="在团队内展示的名称"
+                maxLength={32}
+              />
+            </Field>
+            <Button disabled={loading} onClick={() => void handleJoin()} className="sm:w-fit">
+              {loading ? '提交中…' : '加入'}
+            </Button>
+          </FieldGroup>
         </CardContent>
       </Card>
 
@@ -315,7 +307,7 @@ export function OrgHub() {
           <AlertDialogHeader>
             <AlertDialogTitle>退出组织？</AlertDialogTitle>
             <AlertDialogDescription>
-              确定退出「{leaveTarget?.name}」？退出去就得重新用邀请码加回来。
+              确定退出「{leaveTarget?.name}」？退出后需重新凭邀请码加入。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -342,29 +334,33 @@ export function OrgHub() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editOrg?.isSystem ? '修改站内昵称（公共域）' : '修改组织内称呼'}
+              {editOrg?.isSystem ? '修改昵称' : '修改队内名'}
             </DialogTitle>
             <DialogDescription>
               {editOrg
                 ? editOrg.isSystem
-                  ? '在个人主页与公共空间展示。'
-                  : `在「${editOrg.name}」中展示的名称。`
+                  ? '在公共域展示。'
+                  : `在「${editOrg.name}」展示。`
                 : ''}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="edit-org-display-name">组织内名称</Label>
-            <Input
-              id="edit-org-display-name"
-              value={editName}
-              onChange={(e) => setEditName(e.target.value)}
-              placeholder="例如真实姓名或队内常用名"
-              maxLength={32}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') void handleSaveDisplayName()
-              }}
-            />
-          </div>
+          <FieldGroup className="gap-3">
+            <Field className="gap-1.5">
+              <FieldLabel htmlFor="edit-org-display-name">
+                {editOrg?.isSystem ? '昵称' : '队内名'}
+              </FieldLabel>
+              <Input
+                id="edit-org-display-name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder={editOrg?.isSystem ? '输入站内昵称' : '真实姓名或队内常用名'}
+                maxLength={32}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void handleSaveDisplayName()
+                }}
+              />
+            </Field>
+          </FieldGroup>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditOrg(null)} disabled={savingName}>
               取消
@@ -375,6 +371,6 @@ export function OrgHub() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageShell>
   )
 }

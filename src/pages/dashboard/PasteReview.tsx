@@ -7,6 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -76,32 +77,27 @@ export function DashboardPasteReview() {
 
   return (
     <PageShell>
-      <div className="mb-4 space-y-1">
-        <h3 className="text-lg font-semibold tracking-tight">粘贴板审查</h3>
-        <p className="text-sm text-muted-foreground">
-          当前有效期内所有用户粘贴内容的事后查看；过期的仍按原逻辑自动删除。
-        </p>
-      </div>
-
       <Card>
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0">
-          <div>
-            <CardTitle className="text-base">全部粘贴内容</CardTitle>
-            <p className="mt-1 text-xs text-muted-foreground">
-              共 {total} 条有效内容
-            </p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={loading}
-            onClick={() => void load()}
-          >
-            刷新
-          </Button>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            粘贴板审查
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">
+              {total}
+            </span>
+          </CardTitle>
+          <CardAction>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={loading}
+              onClick={() => void load()}
+            >
+              刷新
+            </Button>
+          </CardAction>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-3">
           {error ? (
             <Alert variant="destructive">
               <AlertCircleIcon />
@@ -114,17 +110,17 @@ export function DashboardPasteReview() {
               </AlertDescription>
             </Alert>
           ) : loading && rows.length === 0 ? (
-            <div className="space-y-2">
+            <div className="flex flex-col gap-2">
               {Array.from({ length: 4 }).map((_, i) => (
                 <Skeleton key={i} className="h-28 w-full" />
               ))}
             </div>
           ) : rows.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">
-              当前没有有效期的粘贴内容
+              暂无有效粘贴内容
             </p>
           ) : (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {rows.map((p) => (
                 <div key={p.id} className="rounded-xl border p-3.5">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -134,7 +130,6 @@ export function DashboardPasteReview() {
                     {p.name && p.username && (
                       <span className="text-muted-foreground/70">@{p.username}</span>
                     )}
-                    <span>#{p.userId}</span>
                     <span>· {formatTime(p.createdAt)}</span>
                     <span className="rounded bg-muted px-1.5 py-0.5">
                       {languageLabel(p.language)}

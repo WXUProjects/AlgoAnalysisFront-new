@@ -137,51 +137,49 @@ export function OrgRankSheet({
             <TrophyIcon className="size-4 text-muted-foreground" />
             成员排行
           </SheetTitle>
-          <SheetDescription className="flex flex-col gap-2">
-            <span>
-              {range.start} ~ {range.end}
-              {total > 0 ? ` · 共 ${total} 人` : ""}
-            </span>
-            <div className="flex flex-wrap gap-2">
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={String(days)}
-                onValueChange={changeDays}
-              >
-                {RANK_DAYS.map((value) => (
-                  <ToggleGroupItem
-                    key={value}
-                    value={String(value)}
-                    className="px-2 text-xs"
-                  >
-                    {value}日
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
-              <ToggleGroup
-                type="single"
-                variant="outline"
-                size="sm"
-                value={scoreType}
-                onValueChange={(value) => {
-                  if (value === "ac" || value === "submit") {
-                    setScoreType(value);
-                    setPage(1);
-                  }
-                }}
-              >
-                <ToggleGroupItem value="ac" className="px-2 text-xs">
-                  过题榜
-                </ToggleGroupItem>
-                <ToggleGroupItem value="submit" className="px-2 text-xs">
-                  提交榜
-                </ToggleGroupItem>
-              </ToggleGroup>
-            </div>
+          <SheetDescription>
+            {range.start} ~ {range.end}
+            {total > 0 ? ` · 共 ${total} 人` : ""}
           </SheetDescription>
         </SheetHeader>
+        <div className="flex flex-wrap gap-2 border-b px-4 py-2.5">
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            value={String(days)}
+            onValueChange={changeDays}
+          >
+            {RANK_DAYS.map((value) => (
+              <ToggleGroupItem
+                key={value}
+                value={String(value)}
+                className="px-2 text-xs"
+              >
+                {value}日
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            value={scoreType}
+            onValueChange={(value) => {
+              if (value === "ac" || value === "submit") {
+                setScoreType(value);
+                setPage(1);
+              }
+            }}
+          >
+            <ToggleGroupItem value="ac" className="px-2 text-xs">
+              过题榜
+            </ToggleGroupItem>
+            <ToggleGroupItem value="submit" className="px-2 text-xs">
+              提交榜
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex flex-col gap-2 p-4">

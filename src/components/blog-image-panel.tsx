@@ -148,19 +148,15 @@ export function BlogImagePanel({
                 <img
                   src={img.url}
                   alt={img.name}
-                  className="size-full object-contain p-1"
+                  className="size-full cursor-zoom-in object-contain p-1"
                   loading="lazy"
                 />
                 {img.used ? (
                   <span className="absolute top-1 left-1 inline-flex items-center gap-0.5 rounded bg-primary/90 px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
-                    <CheckIcon className="size-2.5" />
+                    <CheckIcon className="size-2.5" aria-hidden />
                     已用
                   </span>
-                ) : (
-                  <span className="absolute top-1 left-1 rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                    未用
-                  </span>
-                )}
+                ) : null}
               </div>
               <div className="flex flex-col gap-1 p-1.5">
                 <p
@@ -189,6 +185,7 @@ export function BlogImagePanel({
                     variant="ghost"
                     onClick={() => void copyMd(img.url, img.name)}
                     aria-label="复制图片标记"
+                    title="复制 Markdown"
                   >
                     <ClipboardCopyIcon />
                   </Button>
@@ -198,9 +195,7 @@ export function BlogImagePanel({
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-muted-foreground">
-          还没有图片。上传或粘贴后会出现在这里。
-        </p>
+        <p className="text-xs text-muted-foreground">暂无图片</p>
       )}
     </>
   )
@@ -210,7 +205,7 @@ export function BlogImagePanel({
       ? `${rows.length} 张`
       : activeUploads.length > 0
         ? `上传中 ${activeUploads.length}`
-        : '—'
+        : ''
 
   if (collapsible) {
     return (
@@ -225,27 +220,25 @@ export function BlogImagePanel({
             className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-muted/40"
           >
             <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
-              <ImageIcon className="size-4 shrink-0" />
+              <ImageIcon className="size-4 shrink-0" aria-hidden />
               <span className="truncate">文章图片</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                · {countLabel}
-              </span>
+              {countLabel ? (
+                <span className="text-xs font-normal text-muted-foreground">
+                  · {countLabel}
+                </span>
+              ) : null}
             </span>
             <ChevronDownIcon
               className={cn(
                 'size-4 shrink-0 text-muted-foreground transition-transform',
                 open && 'rotate-180',
               )}
+              aria-hidden
             />
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="border-t px-3 py-3">
-            <p className="mb-3 text-xs text-muted-foreground">
-              可预览、复制或插入正文。保存后，不用的图会自动清理。
-            </p>
-            {body}
-          </div>
+          <div className="border-t px-3 py-3">{body}</div>
         </CollapsibleContent>
       </Collapsible>
     )
@@ -253,16 +246,11 @@ export function BlogImagePanel({
 
   return (
     <div className={cn('rounded-md border bg-card p-3 sm:p-4', className)}>
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="flex items-center gap-1.5 text-sm font-medium">
-            <ImageIcon className="size-4" />
-            文章图片
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            可预览、复制或插入正文。保存文章后，不用的图会自动清理。
-          </p>
-        </div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-1.5 text-sm font-medium">
+          <ImageIcon className="size-4" aria-hidden />
+          文章图片
+        </h2>
       </div>
       {body}
     </div>

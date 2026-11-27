@@ -31,7 +31,7 @@ export function SponsorFab() {
       >
         <Link to="/sponsor">
           <HeartHandshakeIcon data-icon="inline-start" />
-          <span className="hidden sm:inline">赞助支持</span>
+          <span className="sr-only sm:not-sr-only">赞助支持</span>
         </Link>
       </Button>
     </div>

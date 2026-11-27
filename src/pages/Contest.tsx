@@ -24,12 +24,7 @@ export function Contest() {
 
   return (
     <PageShell>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-semibold tracking-tight">比赛</h2>
-        <p className="text-sm text-muted-foreground">
-          看看参赛记录，或订阅公开赛程的邮件提醒
-        </p>
-      </div>
+      <h2 className="text-2xl font-semibold tracking-tight">比赛</h2>
 
       <Tabs value={tab} onValueChange={onTabChange}>
         <TabsList>

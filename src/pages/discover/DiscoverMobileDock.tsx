@@ -37,6 +37,7 @@ export function DiscoverMobileDock({ view, onViewChange }: Props) {
   return (
     <ToggleGroup
       type="single"
+      aria-label="发现页视图"
       value={view}
       onValueChange={(v) => {
         if (v) onViewChange(v as DiscoverMobileView)

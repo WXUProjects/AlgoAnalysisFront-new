@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useOutletContext } from 'react-router-dom'
 import {
   EyeIcon,
+  FileTextIcon,
   HeartIcon,
   MessageCircleIcon,
   PlusIcon,
@@ -21,7 +22,15 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Pagination } from '@/components/pagination'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { useListQueryState } from '@/hooks/use-list-query-state'
@@ -92,14 +101,16 @@ export function BlogManage() {
 
   if (ready && isLogin && !isOwner) {
     return (
-      <div className="rounded-lg border border-dashed py-16 text-center text-muted-foreground">
-        只有博客主人可以管理文章
-        <div className="mt-4">
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyTitle>只有博客主人可以管理文章</EmptyTitle>
+        </EmptyHeader>
+        <EmptyContent>
           <Button variant="outline" asChild>
             <Link to={`/blog/${username}`}>打开博客</Link>
           </Button>
-        </div>
-      </div>
+        </EmptyContent>
+      </Empty>
     )
   }
 
@@ -120,12 +131,14 @@ export function BlogManage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="flex items-center gap-2">
           <h1 className="text-xl font-semibold">文章管理</h1>
-          <p className="text-sm text-muted-foreground">共 {total} 篇</p>
+          <Badge variant="secondary" className="tabular-nums">
+            {total} 篇
+          </Badge>
         </div>
         <div className="flex gap-2">
-          <Button asChild className="gap-1.5">
+          <Button asChild>
             <Link to={`/blog/${username}/manage/new`}>
               <PlusIcon data-icon="inline-start" />
               写文章
@@ -145,6 +158,7 @@ export function BlogManage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="搜索我的文章…"
+          aria-label="搜索我的文章"
           className="max-w-sm"
         />
         <Button type="submit" variant="secondary">
@@ -157,9 +171,36 @@ export function BlogManage() {
           <Spinner className="size-6" />
         </div>
       ) : list.length === 0 ? (
-        <div className="rounded-lg border border-dashed py-16 text-center text-muted-foreground">
-          还没有文章，点「写文章」发一篇吧
-        </div>
+        <Empty className="rounded-xl border py-14">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FileTextIcon />
+            </EmptyMedia>
+            <EmptyTitle>
+              {keyword ? '没有找到相关文章' : '还没有文章'}
+            </EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            {keyword ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setQ('')
+                  patch({ keyword: null })
+                }}
+              >
+                清空搜索
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link to={`/blog/${username}/manage/new`}>
+                  <PlusIcon data-icon="inline-start" />
+                  写文章
+                </Link>
+              </Button>
+            )}
+          </EmptyContent>
+        </Empty>
       ) : (
         <ul className="divide-y rounded-xl border bg-card">
           {list.map((a) => (
@@ -234,12 +275,13 @@ export function BlogManage() {
           <AlertDialogHeader>
             <AlertDialogTitle>删除文章？</AlertDialogTitle>
             <AlertDialogDescription>
-              要把「{deleteTarget?.title}」删掉吗？删了找不回来。
+              删除「{deleteTarget?.title}」后无法恢复。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={deleting}
               onClick={(e) => {
                 e.preventDefault()

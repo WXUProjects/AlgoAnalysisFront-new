@@ -76,8 +76,6 @@ export function DiscoverRankPage() {
     }
   }, [range.start, range.end, scoreType, page])
 
-  const periodLabel = period === 'week' ? '7日榜' : '全部时间'
-
   return (
     <Card
       data-discover-rank-page=""
@@ -86,50 +84,48 @@ export function DiscoverRankPage() {
       <CardHeader className="border-b px-4 py-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <TrophyIcon className="size-4 text-muted-foreground" />
-          全站热门 · {periodLabel}
+          全站热门
         </CardTitle>
-        <CardDescription className="flex flex-col gap-2">
-          <span>
-            {period === 'week'
-              ? `${range.start} ~ ${range.end} · 本周过题数`
-              : '累计过题数'}
-            {total > 0 ? ` · 共 ${total} 人` : ''}
-          </span>
-          <div className="flex flex-wrap gap-2">
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              size="sm"
-              value={period}
-              onValueChange={(v) => {
-                if (v === 'week' || v === 'all') setPeriod(v)
-              }}
-            >
-              <ToggleGroupItem value="week" className="px-2 text-xs">
-                7日榜
-              </ToggleGroupItem>
-              <ToggleGroupItem value="all" className="px-2 text-xs">
-                全部时间
-              </ToggleGroupItem>
-            </ToggleGroup>
-            <ToggleGroup
-              type="single"
-              variant="outline"
-              size="sm"
-              value={scoreType}
-              onValueChange={(v) => {
-                if (v === 'ac' || v === 'submit') setScoreType(v)
-              }}
-            >
-              <ToggleGroupItem value="ac" className="px-2 text-xs">
-                过题榜
-              </ToggleGroupItem>
-              <ToggleGroupItem value="submit" className="px-2 text-xs">
-                提交
-              </ToggleGroupItem>
-            </ToggleGroup>
-          </div>
+        <CardDescription>
+          {period === 'week' ? `${range.start} ~ ${range.end}` : '全部时间'}
+          {total > 0 ? ` · ${total} 人` : ''}
         </CardDescription>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            aria-label="统计周期"
+            value={period}
+            onValueChange={(v) => {
+              if (v === 'week' || v === 'all') setPeriod(v)
+            }}
+          >
+            <ToggleGroupItem value="week" className="px-2 text-xs">
+              7日榜
+            </ToggleGroupItem>
+            <ToggleGroupItem value="all" className="px-2 text-xs">
+              全部时间
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            aria-label="统计维度"
+            value={scoreType}
+            onValueChange={(v) => {
+              if (v === 'ac' || v === 'submit') setScoreType(v)
+            }}
+          >
+            <ToggleGroupItem value="ac" className="px-2 text-xs">
+              过题榜
+            </ToggleGroupItem>
+            <ToggleGroupItem value="submit" className="px-2 text-xs">
+              提交
+            </ToggleGroupItem>
+          </ToggleGroup>
+        </div>
       </CardHeader>
       <CardContent className="flex flex-col divide-y p-0">
         {loading

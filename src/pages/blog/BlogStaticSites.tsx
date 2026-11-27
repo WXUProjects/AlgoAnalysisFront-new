@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useOutletContext } from 'react-router-dom'
-import { ExternalLinkIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
+import { Navigate, useOutletContext } from 'react-router-dom'
+import {
+  ExternalLinkIcon,
+  FileCodeIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import {
   deleteBlogStaticSite,
@@ -20,6 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -28,8 +35,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { jwt } from '@/lib/jwt'
@@ -218,7 +231,7 @@ export function BlogStaticSitesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">静态页</h1>
+        <h1 className="text-xl font-semibold">静态页</h1>
         <Button size="sm" onClick={openCreate} disabled={!canUpload}>
           <PlusIcon data-icon="inline-start" />
           添加
@@ -238,9 +251,14 @@ export function BlogStaticSitesPage() {
           <Spinner />
         </div>
       ) : list.length === 0 ? (
-        <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
-          还没有静态页
-        </div>
+        <Empty className="rounded-xl border py-14">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FileCodeIcon />
+            </EmptyMedia>
+            <EmptyTitle>还没有静态页</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <ul className="flex flex-col gap-2">
           {list.map((site) => (
@@ -249,10 +267,14 @@ export function BlogStaticSitesPage() {
               className="flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3"
             >
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{site.title}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate font-medium">{site.title}</p>
+                  {site.showInNav ? (
+                    <Badge variant="secondary">导航</Badge>
+                  ) : null}
+                </div>
                 <p className="truncate text-xs text-muted-foreground">
                   /blog/{username}/static/{site.slug}/
-                  {site.showInNav ? ' · 已在导航' : ''}
                 </p>
               </div>
               <Button variant="ghost" size="sm" asChild>
@@ -282,21 +304,21 @@ export function BlogStaticSitesPage() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{replaceId ? '替换静态页' : '添加静态页'}</DialogTitle>
           </DialogHeader>
           <form className="flex flex-col gap-4" onSubmit={submitUpload}>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="static-title">名称</Label>
+            <Field>
+              <FieldLabel htmlFor="static-title">名称</FieldLabel>
               <Input
                 id="static-title"
                 value={draft.title}
                 onChange={(e) => setDraft({ ...draft, title: e.target.value })}
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="static-slug">访问路径</Label>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="static-slug">访问路径</FieldLabel>
               <Input
                 id="static-slug"
                 value={draft.slug}
@@ -306,18 +328,18 @@ export function BlogStaticSitesPage() {
               <p className="text-xs text-muted-foreground">
                 /blog/{username}/static/{draft.slug || '…'}/
               </p>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="static-entry">入口文件</Label>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="static-entry">入口文件</FieldLabel>
               <Input
                 id="static-entry"
                 value={draft.entry}
                 placeholder="index.html"
                 onChange={(e) => setDraft({ ...draft, entry: e.target.value })}
               />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="static-zip">压缩包</Label>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="static-zip">压缩包（.zip）</FieldLabel>
               <Input
                 id="static-zip"
                 type="file"
@@ -326,9 +348,9 @@ export function BlogStaticSitesPage() {
                   setDraft({ ...draft, file: e.target.files?.[0] ?? null })
                 }
               />
-            </div>
+            </Field>
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="static-pin">放到博客导航</Label>
+              <FieldLabel htmlFor="static-pin">放到博客导航</FieldLabel>
               <Switch
                 id="static-pin"
                 checked={draft.showInNav}
@@ -336,15 +358,15 @@ export function BlogStaticSitesPage() {
               />
             </div>
             {draft.showInNav ? (
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="static-nav">导航名称</Label>
+              <Field>
+                <FieldLabel htmlFor="static-nav">导航名称</FieldLabel>
                 <Input
                   id="static-nav"
                   value={draft.navLabel}
                   placeholder="留空则用名称"
                   onChange={(e) => setDraft({ ...draft, navLabel: e.target.value })}
                 />
-              </div>
+              </Field>
             ) : null}
             <DialogFooter>
               <Button type="submit" disabled={saving}>
@@ -357,14 +379,14 @@ export function BlogStaticSitesPage() {
       </Dialog>
 
       <Dialog open={Boolean(editTarget)} onOpenChange={(v) => !v && setEditTarget(null)}>
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>静态页设置</DialogTitle>
           </DialogHeader>
           {editTarget ? (
             <form className="flex flex-col gap-4" onSubmit={saveMeta}>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="edit-title">名称</Label>
+              <Field>
+                <FieldLabel htmlFor="edit-title">名称</FieldLabel>
                 <Input
                   id="edit-title"
                   value={editTarget.title}
@@ -372,9 +394,9 @@ export function BlogStaticSitesPage() {
                     setEditTarget({ ...editTarget, title: e.target.value })
                   }
                 />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="edit-slug">访问路径</Label>
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="edit-slug">访问路径</FieldLabel>
                 <Input
                   id="edit-slug"
                   value={editTarget.slug}
@@ -382,9 +404,9 @@ export function BlogStaticSitesPage() {
                     setEditTarget({ ...editTarget, slug: e.target.value })
                   }
                 />
-              </div>
+              </Field>
               <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="edit-pin">放到博客导航</Label>
+                <FieldLabel htmlFor="edit-pin">放到博客导航</FieldLabel>
                 <Switch
                   id="edit-pin"
                   checked={editTarget.showInNav}
@@ -393,16 +415,19 @@ export function BlogStaticSitesPage() {
                   }
                 />
               </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="edit-nav">导航名称</Label>
-                <Input
-                  id="edit-nav"
-                  value={editTarget.navLabel}
-                  onChange={(e) =>
-                    setEditTarget({ ...editTarget, navLabel: e.target.value })
-                  }
-                />
-              </div>
+              {editTarget.showInNav ? (
+                <Field>
+                  <FieldLabel htmlFor="edit-nav">导航名称</FieldLabel>
+                  <Input
+                    id="edit-nav"
+                    value={editTarget.navLabel}
+                    placeholder="留空则用名称"
+                    onChange={(e) =>
+                      setEditTarget({ ...editTarget, navLabel: e.target.value })
+                    }
+                  />
+                </Field>
+              ) : null}
               <DialogFooter>
                 <Button type="submit" disabled={saving}>
                   保存
@@ -426,19 +451,16 @@ export function BlogStaticSitesPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>取消</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void confirmDelete()} disabled={deleting}>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={() => void confirmDelete()}
+              disabled={deleting}
+            >
               删除
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <p className="text-xs text-muted-foreground">
-        需要图片上传权限。压缩包请包含 html，默认识别 index.html。
-        <Link to={`/blog/${username}`} className="ml-1 underline">
-          返回博客
-        </Link>
-      </p>
     </div>
   )
 }

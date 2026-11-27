@@ -149,12 +149,7 @@ export function MizukiShell({
     setSearchOpen(false)
   }
 
-  const hasSidebarContent =
-    showSidebar &&
-    (Boolean(panelExtra) ||
-      recentPosts.length > 0 ||
-      categories.length > 0 ||
-      true) // profile always
+  const hasSidebarContent = showSidebar
 
   return (
     <div className={cn('mz-shell', isDark && 'dark')}>

@@ -1,10 +1,11 @@
-import { Link, useOutletContext } from 'react-router-dom'
+import { useOutletContext } from 'react-router-dom'
 import { MarkdownBody } from '@/components/markdown-body'
 import type { BlogOutletContext } from '@/layouts/BlogLayout'
 
 export function BlogAboutPage() {
   const { username, author, theme } = useOutletContext<BlogOutletContext>()
   const name = author?.name || username
+  const showHandle = Boolean(author?.name && author.name !== username)
   const custom = theme.aboutMd.trim()
 
   if (custom) {
@@ -64,21 +65,18 @@ export function BlogAboutPage() {
             <p className="text-lg font-semibold text-[var(--heading-color)]">
               {name}
             </p>
-            <p className="text-sm text-[var(--text-muted-color)]">
-              @{username}
-            </p>
+            {showHandle ? (
+              <p className="text-sm text-[var(--text-muted-color)]">
+                @{username}
+              </p>
+            ) : null}
           </div>
         </div>
-        <div className="chirpy-prose">
-          {theme.subtitle ? <p>{theme.subtitle}</p> : null}
-          <p>
-            这是 <strong>{name}</strong> 在本站的个人博客。你可以在
-            <Link to={`/blog/${username}`}>首页</Link>
-            浏览全部文章，或前往
-            <Link to="/blog-plaza">博客广场</Link>
-            浏览其他作者。
-          </p>
-        </div>
+        {theme.subtitle ? (
+          <div className="chirpy-prose">
+            <p>{theme.subtitle}</p>
+          </div>
+        ) : null}
       </article>
     )
   }
@@ -107,25 +105,22 @@ export function BlogAboutPage() {
             <p className="text-lg font-semibold text-[var(--mz-text-90)]">
               {name}
             </p>
-            <p className="text-sm text-[var(--mz-text-50)]">@{username}</p>
+            {showHandle ? (
+              <p className="text-sm text-[var(--mz-text-50)]">@{username}</p>
+            ) : null}
           </div>
         </div>
-        <div className="mz-prose">
-          {theme.subtitle ? <p>{theme.subtitle}</p> : null}
-          <p>
-            这是 <strong>{name}</strong> 在本站的个人博客。你可以在
-            <Link to={`/blog/${username}`}>首页</Link>
-            浏览全部文章，或前往
-            <Link to="/blog-plaza">博客广场</Link>
-            浏览其他作者。
-          </p>
-        </div>
+        {theme.subtitle ? (
+          <div className="mz-prose">
+            <p>{theme.subtitle}</p>
+          </div>
+        ) : null}
       </article>
     )
   }
 
   return (
-    <div className="mx-auto max-w-2xl flex flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm">
+    <div className="mx-auto flex max-w-2xl flex-col gap-4 rounded-xl border bg-card p-6 shadow-sm">
       <h1 className="text-xl font-semibold">关于</h1>
       <div className="flex items-center gap-3">
         {author?.avatar ? (
@@ -141,18 +136,14 @@ export function BlogAboutPage() {
         )}
         <div>
           <p className="font-medium">{name}</p>
-          <p className="text-sm text-muted-foreground">@{username}</p>
+          {showHandle ? (
+            <p className="text-sm text-muted-foreground">@{username}</p>
+          ) : null}
         </div>
       </div>
       {theme.subtitle ? (
         <p className="text-muted-foreground">{theme.subtitle}</p>
       ) : null}
-      <p className="text-sm text-muted-foreground">
-        这是 {name} 的个人博客。
-        <Link to={`/blog/${username}`} className="text-primary hover:underline">
-          返回文章列表
-        </Link>
-      </p>
     </div>
   )
 }

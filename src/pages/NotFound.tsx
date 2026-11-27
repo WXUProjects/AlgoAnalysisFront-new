@@ -4,7 +4,6 @@ import { PageShell } from '@/components/page-shell'
 import { Button } from '@/components/ui/button'
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -22,13 +21,8 @@ export function NotFound() {
       <Card className="w-full max-w-md text-center motion-lift">
         <CardHeader>
           <CardTitle>404</CardTitle>
-          <CardDescription>页面找不到啦</CardDescription>
+          <CardDescription>页面不存在</CardDescription>
         </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            你要找的页面不存在，可能被搬走或删掉啦。
-          </p>
-        </CardContent>
         <CardFooter className="justify-center">
           <Button asChild>
             <Link to={homeTo}>返回首页</Link>

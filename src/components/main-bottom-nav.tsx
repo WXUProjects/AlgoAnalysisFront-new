@@ -127,6 +127,7 @@ export function MainBottomNav({
 
   return (
     <nav
+      aria-label="主导航"
       data-main-bottom-nav=""
       className={cn(
         'fixed inset-x-0 bottom-0 z-40 md:hidden',
@@ -211,7 +212,6 @@ export function MainBottomNav({
                     ? 'text-foreground font-medium'
                     : 'text-muted-foreground active:bg-muted/60',
                 )}
-                aria-label="更多"
                 aria-expanded={sheetOpen}
               >
                 <MoreHorizontalIcon

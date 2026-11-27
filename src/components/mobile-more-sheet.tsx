@@ -22,7 +22,6 @@ import { ThemeModeStatus } from '@/components/theme-toggle'
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
@@ -119,6 +118,7 @@ export function MobileMoreSheet({
       <SheetContent
         side="bottom"
         showCloseButton={false}
+        aria-describedby={undefined}
         className={cn(
           'gap-0 overflow-hidden p-0',
           'rounded-t-[1.25rem] border-x-0 border-b-0 border-t bg-background shadow-2xl',
@@ -130,13 +130,10 @@ export function MobileMoreSheet({
           <div className="h-1 w-9 rounded-full bg-muted-foreground/25" />
         </div>
 
-        <SheetHeader className="shrink-0 gap-0.5 px-4 pb-3 pt-1 text-left">
+        <SheetHeader className="shrink-0 px-4 pb-2.5 pt-1 text-left">
           <SheetTitle className="text-lg font-semibold tracking-tight">
             更多
           </SheetTitle>
-          <SheetDescription className="text-xs text-muted-foreground">
-            其它功能和账号设置都在这
-          </SheetDescription>
         </SheetHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3">
@@ -147,7 +144,7 @@ export function MobileMoreSheet({
               return (
                 <section key={si} className="flex flex-col gap-2">
                   {section.title ? (
-                    <h3 className="px-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground/80">
+                    <h3 className="px-1 text-[11px] font-medium tracking-wide text-muted-foreground/80">
                       {section.title}
                     </h3>
                   ) : null}
@@ -339,8 +336,7 @@ export function MobileMoreAccountFooter({
         </div>
       ) : (
         <ConfirmDialog
-          title="确认退出？"
-          description="退出后要重新登录，才能用个人相关功能。"
+          title="确认退出登录？"
           confirmLabel="退出"
           onConfirm={() => {
             onLogout()

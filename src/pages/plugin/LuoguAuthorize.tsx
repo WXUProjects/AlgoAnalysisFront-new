@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ShieldCheckIcon } from 'lucide-react'
+import { TriangleAlertIcon } from 'lucide-react'
 import { createLuoguAuthorizeCode } from '@/api/luogu-plugin'
 import { RequireLogin } from '@/auth/RequireLogin'
 import { PageShell } from '@/components/page-shell'
@@ -79,7 +79,7 @@ function LuoguAuthorizeContent() {
           </CardHeader>
           <CardContent>
             <Alert variant="destructive">
-              <ShieldCheckIcon />
+              <TriangleAlertIcon />
               <AlertTitle>授权信息无效</AlertTitle>
               <AlertDescription>{query.message}</AlertDescription>
             </Alert>
@@ -95,12 +95,14 @@ function LuoguAuthorizeContent() {
         <CardHeader>
           <CardTitle>{platform === 'QOJ' ? '授权 QOJ 同步工具' : '授权洛谷同步工具'}</CardTitle>
           <CardDescription>
-            {platform === 'QOJ' ? `确认后即可连接当前 QOJ 用户 ${query.value.luoguUid}。` : '确认风险后即可连接当前洛谷账号。'}
+            {platform === 'QOJ'
+              ? `当前 QOJ 账号：${query.value.luoguUid}`
+              : `当前账号：${query.value.luoguUid}`}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           <Alert>
-            <ShieldCheckIcon />
+            <TriangleAlertIcon />
             <AlertTitle>使用风险</AlertTitle>
             <AlertDescription>{platform === 'QOJ' ? QOJ_RISK_TEXT : RISK_TEXT}</AlertDescription>
           </Alert>
@@ -120,6 +122,7 @@ function LuoguAuthorizeContent() {
           </FieldGroup>
           {error ? (
             <Alert variant="destructive">
+              <TriangleAlertIcon />
               <AlertTitle>授权没有完成</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>

@@ -25,7 +25,6 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -260,16 +259,17 @@ export function NotificationInbox({ enabled }: { enabled: boolean }) {
             )}
           </Button>
         </SheetTrigger>
-        <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+        <SheetContent
+          side="right"
+          aria-describedby={undefined}
+          className="flex w-full flex-col gap-0 p-0 sm:max-w-md"
+        >
           <SheetHeader className="border-b px-4 py-3">
             <SheetTitle>站内通知</SheetTitle>
-            <SheetDescription>
-              注册与账号状态、审核与举报、点赞回复等都会显示在这里，网站与管理中心共用同一列表
-            </SheetDescription>
           </SheetHeader>
           <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
-            <span className="text-xs text-muted-foreground">
-              {unread > 0 ? `${unread} 条未读` : '还没有未读'}
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {unread > 0 ? `${unread} 条未读` : '暂无未读'}
             </span>
             <div className="flex items-center gap-1">
               <Button
@@ -279,7 +279,7 @@ export function NotificationInbox({ enabled }: { enabled: boolean }) {
                 disabled={unread === 0}
                 onClick={() => void onReadAll()}
               >
-                <CheckCheckIcon className="size-3.5" />
+                <CheckCheckIcon data-icon="inline-start" />
                 全部已读
               </Button>
               <Button
@@ -289,7 +289,7 @@ export function NotificationInbox({ enabled }: { enabled: boolean }) {
                 disabled={list.length === 0 && unread === 0}
                 onClick={() => setClearOpen(true)}
               >
-                <Trash2Icon className="size-3.5" />
+                <Trash2Icon data-icon="inline-start" />
                 清空全部
               </Button>
             </div>
@@ -314,7 +314,10 @@ export function NotificationInbox({ enabled }: { enabled: boolean }) {
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-medium leading-snug">{n.title}</p>
                       {!n.isRead && (
-                        <span className="mt-1 size-1.5 shrink-0 rounded-full bg-primary" />
+                        <span
+                          aria-hidden="true"
+                          className="mt-1 size-1.5 shrink-0 rounded-full bg-primary"
+                        />
                       )}
                     </div>
                     {n.body && (
@@ -367,7 +370,7 @@ export function NotificationInbox({ enabled }: { enabled: boolean }) {
           <AlertDialogHeader>
             <AlertDialogTitle>清空全部通知？</AlertDialogTitle>
             <AlertDialogDescription>
-              会永久删除你收件箱里的所有通知（含已读与未读），删除后无法恢复。若只想去掉红点，请用「全部已读」。
+              将永久删除全部通知且无法恢复。
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

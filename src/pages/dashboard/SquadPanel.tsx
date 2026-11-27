@@ -18,15 +18,16 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -256,16 +257,17 @@ export function SquadPanel({ canWrite }: { canWrite: boolean }) {
     <Card className="shadow-none">
       <CardHeader className="pb-3">
         <CardTitle className="text-base">分队</CardTitle>
-        <CardDescription>
-          分组下可建多支分队。可模糊搜索加人；可在队内直接任命队长。一人可兼任多队队长，也可同时担任组长。
-        </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3">
           {loading ? (
             <Skeleton className="h-24 w-full" />
           ) : squads.length === 0 ? (
-            <p className="text-sm text-muted-foreground">还没有分队</p>
+            <Empty className="border">
+              <EmptyHeader>
+                <EmptyTitle>暂无分队</EmptyTitle>
+              </EmptyHeader>
+            </Empty>
           ) : (
             <ul className="flex flex-col gap-1.5">
               {squads.map((s) => {
@@ -292,47 +294,52 @@ export function SquadPanel({ canWrite }: { canWrite: boolean }) {
           )}
 
           {canWrite ? (
-            <div className="space-y-2 rounded-lg border border-dashed p-3">
-              <p className="text-sm font-medium">新建分队</p>
+            <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3">
+              <h4 className="text-sm font-medium">新建分队</h4>
               <div className="grid gap-2 sm:grid-cols-2">
-                <div className="space-y-1">
-                  <Label>所属分组</Label>
+                <Field className="gap-1">
+                  <FieldLabel htmlFor="squad-new-group">所属分组</FieldLabel>
                   <Select value={newGroupId} onValueChange={setNewGroupId}>
-                    <SelectTrigger>
+                    <SelectTrigger id="squad-new-group">
                       <SelectValue placeholder="选择分组" />
                     </SelectTrigger>
                     <SelectContent>
-                      {groups.map((g) => (
-                        <SelectItem key={g.id} value={String(g.id)}>
-                          {g.name || `组 #${g.id}`}
-                        </SelectItem>
-                      ))}
+                      <SelectGroup>
+                        {groups.map((g) => (
+                          <SelectItem key={g.id} value={String(g.id)}>
+                            {g.name || `组 #${g.id}`}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
-                </div>
-                <div className="space-y-1">
-                  <Label>分队名称</Label>
+                </Field>
+                <Field className="gap-1">
+                  <FieldLabel htmlFor="squad-new-name">分队名称</FieldLabel>
                   <Input
+                    id="squad-new-name"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     placeholder="例如：A 队"
                   />
-                </div>
+                </Field>
               </div>
-              <Button
-                type="button"
-                size="sm"
-                disabled={creating}
-                onClick={() => void onCreate()}
-              >
-                {creating ? <Spinner data-icon="inline-start" /> : null}
-                创建分队
-              </Button>
+              <div>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={creating}
+                  onClick={() => void onCreate()}
+                >
+                  {creating ? <Spinner data-icon="inline-start" /> : null}
+                  创建分队
+                </Button>
+              </div>
             </div>
           ) : null}
         </div>
 
-        <div className="space-y-3 rounded-lg border p-3">
+        <div className="flex flex-col gap-3 rounded-lg border p-3">
           {selected ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -366,7 +373,11 @@ export function SquadPanel({ canWrite }: { canWrite: boolean }) {
               {membersLoading ? (
                 <Skeleton className="h-20 w-full" />
               ) : members.length === 0 ? (
-                <p className="text-sm text-muted-foreground">还没有队员</p>
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyTitle>暂无队员</EmptyTitle>
+                  </EmptyHeader>
+                </Empty>
               ) : (
                 <ul className="flex flex-col gap-1.5">
                   {members.map((m) => {
@@ -415,8 +426,8 @@ export function SquadPanel({ canWrite }: { canWrite: boolean }) {
                 </ul>
               )}
               {canWrite ? (
-                <div className="space-y-2 border-t pt-3">
-                  <Label htmlFor="squad-add-search">加入队员</Label>
+                <Field className="gap-2 border-t pt-3">
+                  <FieldLabel htmlFor="squad-add-search">加入队员</FieldLabel>
                   <Input
                     id="squad-add-search"
                     value={search}
@@ -453,13 +464,15 @@ export function SquadPanel({ canWrite }: { canWrite: boolean }) {
                       没有找到可加入的成员
                     </p>
                   ) : null}
-                </div>
+                </Field>
               ) : null}
             </>
           ) : (
-            <p className="text-sm text-muted-foreground">
-              选择左侧分队查看队员
-            </p>
+            <Empty>
+              <EmptyHeader>
+                <EmptyTitle>选择左侧分队查看队员</EmptyTitle>
+              </EmptyHeader>
+            </Empty>
           )}
         </div>
       </CardContent>
@@ -470,7 +483,6 @@ export function SquadPanel({ canWrite }: { canWrite: boolean }) {
           if (!open && !renaming) setRenameOpen(false)
         }}
         title="修改分队名称"
-        description={selected ? `当前：${selected.name}` : undefined}
         label="分队名称"
         defaultValue={selected?.name || ''}
         placeholder="例如：A 队"

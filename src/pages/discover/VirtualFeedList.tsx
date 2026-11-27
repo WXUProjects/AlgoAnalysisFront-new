@@ -104,8 +104,8 @@ export function VirtualFeedList({
         })}
       </div>
 
-      <div className="flex justify-center border-t border-border/80 py-3">
-        {hasMore ? (
+      {hasMore ? (
+        <div className="flex justify-center border-t border-border/80 py-3">
           <Button
             type="button"
             variant="outline"
@@ -117,10 +117,8 @@ export function VirtualFeedList({
             {loading ? <Spinner data-icon="inline-start" /> : null}
             加载更多
           </Button>
-        ) : items.length > 0 ? (
-          <p className="text-xs text-muted-foreground">已经到底了</p>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {loading && items.length > 0 ? (
         <div>

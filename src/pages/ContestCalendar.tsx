@@ -49,10 +49,18 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -60,7 +68,6 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
@@ -530,65 +537,59 @@ export function ContestCalendar() {
 
   return (
     <>
-      <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <h3 className="text-base font-semibold">公开赛程</h3>
-            <p className="text-sm text-muted-foreground">
-              聚合 AtCoder / 洛谷 / 牛客 / Codeforces / UOJ / 力扣等近期赛程，可按平台或单场邮件提醒。
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {hasFilters && (
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="relative min-w-0 flex-1 sm:max-w-md">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="pl-8"
+                value={keywordInput}
+                onChange={(e) => setKeywordInput(e.target.value)}
+                placeholder="搜索比赛名称"
+                aria-label="搜索比赛名称"
+                autoComplete="off"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {hasFilters && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground"
+                  onClick={clearFilters}
+                >
+                  <XIcon data-icon="inline-start" />
+                  清空筛选
+                </Button>
+              )}
+              {/* 移动端：顶部打开月历板，避免滚到列表最底才看见 */}
               <Button
                 type="button"
+                variant={selectedDayYmd ? 'default' : 'outline'}
                 size="sm"
-                variant="ghost"
-                className="text-muted-foreground"
-                onClick={clearFilters}
+                className="lg:hidden"
+                onClick={() => setCalSheetOpen(true)}
               >
-                <XIcon data-icon="inline-start" />
-                清空筛选
+                <CalendarDaysIcon data-icon="inline-start" />
+                {selectedDayYmd ? selectedDayYmd.slice(5) : '月历'}
               </Button>
-            )}
-            {/* 移动端：顶部打开月历板，避免滚到列表最底才看见 */}
-            <Button
-              type="button"
-              variant={selectedDayYmd ? 'default' : 'outline'}
-              size="sm"
-              className="lg:hidden"
-              onClick={() => setCalSheetOpen(true)}
-            >
-              <CalendarDaysIcon data-icon="inline-start" />
-              {selectedDayYmd ? selectedDayYmd.slice(5) : '月历'}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (!isLogin) {
-                  toast.message('先登录才能管理订阅哦')
-                  return
-                }
-                setPlatDialogOpen(true)
-              }}
-            >
-              <Settings2Icon data-icon="inline-start" />
-              平台订阅
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div className="relative max-w-md">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              className="pl-8"
-              value={keywordInput}
-              onChange={(e) => setKeywordInput(e.target.value)}
-              placeholder="搜索比赛名称"
-              autoComplete="off"
-            />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (!isLogin) {
+                    toast.message('先登录才能管理订阅哦')
+                    return
+                  }
+                  setPlatDialogOpen(true)
+                }}
+              >
+                <Settings2Icon data-icon="inline-start" />
+                平台订阅
+              </Button>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -598,6 +599,7 @@ export function ContestCalendar() {
                 type="button"
                 size="sm"
                 variant={status === s.value ? 'default' : 'outline'}
+                aria-pressed={status === s.value}
                 onClick={() =>
                   patchParams({
                     cstatus: s.value === 'upcoming' ? null : s.value,
@@ -613,6 +615,7 @@ export function ContestCalendar() {
               type="button"
               size="sm"
               variant={platform === '' ? 'default' : 'outline'}
+              aria-pressed={platform === ''}
               onClick={() => patchParams({ cplatform: null, cpage: '1' })}
             >
               全部平台
@@ -623,6 +626,7 @@ export function ContestCalendar() {
                 type="button"
                 size="sm"
                 variant={platform === p.platform ? 'default' : 'outline'}
+                aria-pressed={platform === p.platform}
                 onClick={() =>
                   patchParams({ cplatform: p.platform, cpage: '1' })
                 }
@@ -633,22 +637,20 @@ export function ContestCalendar() {
                 </Badge>
               </Button>
             ))}
+            {selectedDayYmd ? (
+              <Badge variant="secondary" className="ml-1 gap-1 py-1 pr-1">
+                {selectedDayYmd}
+                <button
+                  type="button"
+                  aria-label="清除日期筛选"
+                  className="rounded-sm p-0.5 hover:bg-muted"
+                  onClick={() => patchParams({ cday: null, cpage: '1' })}
+                >
+                  <XIcon className="size-3" />
+                </button>
+              </Badge>
+            ) : null}
           </div>
-
-          {selectedDayYmd ? (
-            <p className="text-xs text-muted-foreground">
-              正在查看 {selectedDayYmd} 的赛程
-              <Button
-                type="button"
-                variant="link"
-                size="sm"
-                className="ml-1 h-auto px-0"
-                onClick={() => patchParams({ cday: null, cpage: '1' })}
-              >
-                取消
-              </Button>
-            </p>
-          ) : null}
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
@@ -660,16 +662,26 @@ export function ContestCalendar() {
                 ))}
               </div>
             ) : list.length === 0 ? (
-              <Card>
-                <CardHeader>
-                  <CardTitle>暂时还没有赛程</CardTitle>
-                  <CardDescription>
-                    {hasFilters
-                      ? '当前筛选下没有比赛，放宽点条件试试。'
-                      : '暂时还没有可展示的赛程，过会儿再来看看。'}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+              <Empty className="rounded-xl border py-12">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <CalendarDaysIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>
+                    {hasFilters ? '没有符合条件的赛程' : '暂时还没有赛程'}
+                  </EmptyTitle>
+                </EmptyHeader>
+                {hasFilters ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={clearFilters}
+                  >
+                    清空筛选
+                  </Button>
+                ) : null}
+              </Empty>
             ) : (
               <div className="flex flex-col gap-3">
                 {list.map((item) => {
@@ -680,7 +692,7 @@ export function ContestCalendar() {
                   const ended = now >= item.endTime
                   return (
                     <Card key={item.id}>
-                      <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+                      <CardHeader className="flex flex-row items-start justify-between gap-3">
                         <div className="flex min-w-0 flex-col gap-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="secondary">
@@ -688,12 +700,6 @@ export function ContestCalendar() {
                             </Badge>
                             {ongoing && <Badge>进行中</Badge>}
                             {ended && <Badge variant="outline">已结束</Badge>}
-                            {subbed && (
-                              <Badge variant="outline">
-                                <BellIcon data-icon="inline-start" />
-                                已订阅
-                              </Badge>
-                            )}
                             {isItemMuted(item) && (
                               <Badge variant="secondary">本场已静默</Badge>
                             )}
@@ -771,11 +777,8 @@ export function ContestCalendar() {
           {/* 大屏：右侧紧凑月历；小屏改顶部按钮 + 底部 Sheet */}
           <aside className="hidden lg:col-span-4 lg:block xl:col-span-3">
             <Card className="gap-0 py-3 lg:sticky lg:top-4">
-              <CardHeader className="gap-1 px-3 pb-2 pt-0">
+              <CardHeader className="px-3 pb-2 pt-0">
                 <CardTitle className="text-sm font-medium">月历</CardTitle>
-                <CardDescription className="text-xs">
-                  点日期可只看当天赛程，再点一次取消
-                </CardDescription>
               </CardHeader>
               <CardContent className="px-3 pb-1">
                 <ContestMonthGrid
@@ -800,13 +803,11 @@ export function ContestCalendar() {
       <Sheet open={calSheetOpen} onOpenChange={setCalSheetOpen}>
         <SheetContent
           side="bottom"
+          aria-describedby={undefined}
           className="flex max-h-[85vh] flex-col gap-0 overflow-y-auto rounded-t-xl p-0 lg:hidden"
         >
           <SheetHeader className="border-b px-4 py-3 text-left">
             <SheetTitle>月历</SheetTitle>
-            <SheetDescription>
-              点日期可只看当天赛程，再点一次取消
-            </SheetDescription>
           </SheetHeader>
           <div className="px-4 py-4">
             <ContestMonthGrid
@@ -830,30 +831,28 @@ export function ContestCalendar() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>订阅比赛提醒</DialogTitle>
-            <DialogDescription>
-              {subTarget?.name}
-              <br />
-              将在开赛前通过账号邮箱发送提醒（需已绑定邮箱）。
-            </DialogDescription>
+            <DialogDescription>{subTarget?.name}</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-3 py-2">
-            <label className="text-sm font-medium">提前多久提醒</label>
+          <Field className="py-2">
+            <FieldLabel htmlFor="cal-sub-advance">提前多久提醒</FieldLabel>
             <Select
               value={String(subAdvance)}
               onValueChange={(v) => setSubAdvance(Number(v))}
             >
-              <SelectTrigger>
+              <SelectTrigger id="cal-sub-advance">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {CONTEST_CALENDAR_ADVANCE_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={String(o.value)}>
-                    {o.label}
-                  </SelectItem>
-                ))}
+                <SelectGroup>
+                  {CONTEST_CALENDAR_ADVANCE_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={String(o.value)}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               </SelectContent>
             </Select>
-          </div>
+          </Field>
           <DialogFooter>
             <Button variant="outline" onClick={() => setSubDialogOpen(false)}>
               取消
@@ -866,12 +865,12 @@ export function ContestCalendar() {
       </Dialog>
 
       <Dialog open={platDialogOpen} onOpenChange={setPlatDialogOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent
+          aria-describedby={undefined}
+          className="max-h-[85vh] overflow-y-auto sm:max-w-lg"
+        >
           <DialogHeader>
             <DialogTitle>平台邮件订阅</DialogTitle>
-            <DialogDescription>
-              订阅后该平台所有即将开始的比赛都会按设定提前量提醒。也可在列表中单独订阅单场。
-            </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-4 py-2">
             {platforms.length === 0 ? (
@@ -892,6 +891,7 @@ export function ContestCalendar() {
                           </span>
                         </div>
                         <Switch
+                          aria-label={`订阅 ${p.platformName} 比赛提醒`}
                           checked={enabled}
                           disabled={platBusy === p.platform}
                           onCheckedChange={(v) => {
@@ -910,15 +910,17 @@ export function ContestCalendar() {
                             void togglePlatformSub(p, true, Number(v))
                           }
                         >
-                          <SelectTrigger>
+                          <SelectTrigger aria-label={`${p.platformName} 提前提醒时间`}>
                             <SelectValue placeholder="提前时间" />
                           </SelectTrigger>
                           <SelectContent>
-                            {CONTEST_CALENDAR_ADVANCE_OPTIONS.map((o) => (
-                              <SelectItem key={o.value} value={String(o.value)}>
-                                提前 {o.label}
-                              </SelectItem>
-                            ))}
+                            <SelectGroup>
+                              {CONTEST_CALENDAR_ADVANCE_OPTIONS.map((o) => (
+                                <SelectItem key={o.value} value={String(o.value)}>
+                                  提前 {o.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
                           </SelectContent>
                         </Select>
                       ) : null}

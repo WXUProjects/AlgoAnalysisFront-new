@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { DownloadIcon, ExternalLinkIcon, PlusIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import type { LuoguPluginAuthorization, SpiderBinding } from '@shared/api'
@@ -35,13 +35,12 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Empty, EmptyContent, EmptyDescription, EmptyTitle } from '@/components/ui/empty'
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
@@ -86,27 +85,24 @@ function OjPlatformCard({
   onEdit: () => void
 }) {
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onEdit}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onEdit()
-        }
-      }}
-      className="flex cursor-pointer flex-col gap-1.5 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/40"
-    >
-      <div className="flex items-center gap-1.5">
+    <div className="flex flex-col gap-1.5 rounded-xl border bg-card p-3 transition-colors hover:bg-muted/30">
+      <div className="flex items-center justify-between gap-1.5">
         <span className="truncate text-sm font-semibold">{label}</span>
+        <Button
+          type="button"
+          size="xs"
+          variant="ghost"
+          onClick={onEdit}
+          aria-label={`编辑 ${label} 账号`}
+        >
+          编辑
+        </Button>
       </div>
       <p className="truncate text-xs">
         <a
           href={getPlatformHomeLink(platform, spider.username)}
           target="_blank"
           rel="noreferrer"
-          onClick={(e) => e.stopPropagation()}
           className="font-mono text-foreground hover:underline"
         >
           {spider.username}
@@ -179,6 +175,9 @@ function OjBindDialog({
   }, [open, lockedPlatform])
 
   const changes = getOjBindingChanges(initial, current)
+  const syncAuthorization =
+    activeSharedSyncAuthorization(luoguAuthorizations)
+    ?? activeLuoguAuthorization(luoguAuthorizations, current.LuoGu.trim())
 
   return (
     <Dialog
@@ -188,14 +187,12 @@ function OjBindDialog({
       }}
     >
       <DialogContent
-        className="max-h-[min(90vh,44rem)] sm:max-w-xl"
+        className="max-h-[min(90vh,44rem)] overflow-y-auto sm:max-w-xl"
         showCloseButton={!saving}
+        aria-describedby={undefined}
       >
         <DialogHeader>
           <DialogTitle>绑定 OJ</DialogTitle>
-          <DialogDescription>
-            填写需要绑定或修改的账号
-          </DialogDescription>
         </DialogHeader>
         <FieldGroup className="gap-3 py-2">
           {OJ_PLATFORMS.map(({ value: platform, label }) => {
@@ -204,16 +201,22 @@ function OjBindDialog({
             const health = bound && usesLegacyServerCrawlerHealth(platform)
               ? spiderPlatformHealth(bound)
               : null
+            const placeholder =
+              platform === 'LuoGu'
+                ? '主页 /user/ 后的纯数字 UID'
+                : platform === 'QOJ'
+                  ? '主页 /user/profile/ 后的用户名'
+                  : guide.placeholder
             return (
               <Field key={platform} className="gap-1.5">
                 <FieldLabel htmlFor={`oj-${platform}`}>
                   {label} · {guide.fieldLabel}
                 </FieldLabel>
-              <Input
+                <Input
                   ref={(node) => { inputRefs.current[platform] = node }}
                   id={`oj-${platform}`}
                   value={current[platform]}
-                  placeholder={guide.placeholder}
+                  placeholder={placeholder}
                   disabled={saving}
                   onChange={(event) => {
                     const value = platform === 'LuoGu'
@@ -228,34 +231,6 @@ function OjBindDialog({
                   pattern={platform === 'LuoGu' ? '[0-9]*' : undefined}
                   autoComplete="off"
                 />
-                {platform === 'LuoGu' || platform === 'QOJ' ? (
-                  <>
-                    <FieldDescription>
-                      {platform === 'LuoGu'
-                        ? '洛谷用户编号（UID）是主页链接 /user/ 后面的纯数字编码'
-                        : 'QOJ 用户名是主页链接 /user/profile/ 后面的名字'}
-                    </FieldDescription>
-                    {(() => {
-                      const authorization = activeSharedSyncAuthorization(luoguAuthorizations)
-                        ?? (platform === 'LuoGu'
-                          ? activeLuoguAuthorization(luoguAuthorizations, current.LuoGu.trim())
-                          : undefined)
-                      return (
-                        <FieldDescription className={authorization ? 'text-emerald-600' : undefined}>
-                          {authorization
-                            ? `同步插件：已授权 · 有效至 ${new Date(Number(authorization.expiresAt) * 1000).toLocaleDateString()}`
-                            : '同步插件：未授权'}
-                        </FieldDescription>
-                      )
-                    })()}
-                    <Button size="xs" variant="outline" asChild>
-                      <a href={luoguUserscriptRelease?.downloadUrl || LUOGU_USERSCRIPT_INSTALL_URL} target="_blank" rel="noreferrer">
-                        <DownloadIcon data-icon="inline-start" />
-                        {luoguUserscriptRelease ? `安装插件 v${luoguUserscriptRelease.version}` : '安装插件'}
-                      </a>
-                    </Button>
-                  </>
-                ) : null}
                 {health?.kind === 'failed' ? (
                   <FieldDescription className="text-destructive">
                     {health.detail}
@@ -264,6 +239,23 @@ function OjBindDialog({
               </Field>
             )
           })}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2 text-xs">
+            <span className={syncAuthorization ? 'text-emerald-600' : 'text-muted-foreground'}>
+              {syncAuthorization
+                ? `洛谷 / QOJ 同步插件：已授权 · 有效至 ${new Date(Number(syncAuthorization.expiresAt) * 1000).toLocaleDateString()}`
+                : '洛谷 / QOJ 同步插件：未授权'}
+            </span>
+            <Button size="xs" variant="outline" asChild>
+              <a
+                href={luoguUserscriptRelease?.downloadUrl || LUOGU_USERSCRIPT_INSTALL_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <DownloadIcon data-icon="inline-start" />
+                {luoguUserscriptRelease ? `安装插件 v${luoguUserscriptRelease.version}` : '安装插件'}
+              </a>
+            </Button>
+          </div>
         </FieldGroup>
         <DialogFooter>
           <Button
@@ -304,7 +296,6 @@ function OjBindDialog({
 
 export function ChangeProfile() {
   const { user, profile, sync } = useAuth()
-  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const preOj = normalizeOjQuery(searchParams.get('oj'))
 
@@ -688,13 +679,12 @@ export function ChangeProfile() {
   return (
     <PageShell className="mx-auto w-full max-w-2xl">
       <Card className="gap-4 py-4">
-        <CardHeader className="gap-1 px-4">
+        <CardHeader className="px-4">
           <CardTitle>编辑资料</CardTitle>
-          <CardDescription>头像、邮箱、邮件通知都在这里。改昵称去「我的组织」。</CardDescription>
         </CardHeader>
         <form onSubmit={handleSaveProfile}>
           <CardContent className="px-4">
-            <FieldGroup className="gap-3">
+            <FieldGroup className="gap-4">
               <Field className="gap-1.5">
                 <FieldLabel>头像</FieldLabel>
                 <div className="flex items-center gap-3">
@@ -725,7 +715,7 @@ export function ChangeProfile() {
                       </label>
                     </Button>
                     <p className="text-xs text-muted-foreground">
-                      支持 jpg / png / webp，不超过 3MB；上传时会先裁剪再压缩
+                      JPG / PNG / WebP，≤ 3MB
                     </p>
                   </div>
                 </div>
@@ -734,29 +724,20 @@ export function ChangeProfile() {
               <Field className="gap-1.5">
                 <FieldLabel>昵称 / 组织内称呼</FieldLabel>
                 <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 px-3 py-2.5">
-                  <span className="min-w-0 flex-1 text-sm">
-                    当前展示：
-                    <span className="ml-1 font-medium text-foreground">
-                      {profile?.name || user?.username || '未设置'}
-                    </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                    {profile?.name || user?.username || '未设置'}
                   </span>
                   <Button type="button" size="sm" variant="secondary" asChild>
                     <Link to="/org">去「我的组织」修改</Link>
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  公共域显示站内昵称；进了别的校队，可以单独设队内称呼。
-                </p>
               </Field>
 
-              {!boundEmail ? (
-                <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-sm text-foreground">
-                  邮箱还没绑哦，不验证就收不到比赛订阅和日报邮件。
-                </div>
-              ) : null}
-
               <Field className="gap-1.5">
-                <FieldLabel htmlFor="email">邮箱</FieldLabel>
+                <div className="flex items-center gap-2">
+                  <FieldLabel htmlFor="email">邮箱</FieldLabel>
+                  {!boundEmail ? <Badge variant="outline">未绑定</Badge> : null}
+                </div>
                 <Input
                   id="email"
                   type="email"
@@ -766,18 +747,9 @@ export function ChangeProfile() {
                     setEmailCode('')
                   }}
                   disabled={saving}
-                  placeholder="收提醒、找回密码都用它"
+                  placeholder="name@example.com"
                   autoComplete="email"
                 />
-                {boundEmail && !emailChanged ? (
-                  <p className="text-xs text-muted-foreground">已绑定。换邮箱要往新地址发验证码。</p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    {emailChanged
-                      ? '邮箱改啦，先往新邮箱发验证码再保存。'
-                      : '验证常用邮箱后，就能收订阅和提醒。'}
-                  </p>
-                )}
               </Field>
 
               {emailChanged ? (
@@ -812,57 +784,48 @@ export function ChangeProfile() {
                 </Field>
               ) : null}
 
-              <Field className="gap-1.5">
-                <div className="flex items-center justify-between gap-3">
-                  <FieldLabel htmlFor="email-on">日报邮件</FieldLabel>
-                  <Switch
-                    id="email-on"
-                    checked={emailOn}
-                    disabled={!boundEmail && !emailOn}
-                    onCheckedChange={(v) => void handleEmailToggle(v, 'daily')}
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  开启后，每天会收到一封训练日报。
-                </p>
+              <Field orientation="horizontal" className="items-center justify-between gap-3">
+                <FieldLabel htmlFor="email-on">日报邮件</FieldLabel>
+                <Switch
+                  id="email-on"
+                  checked={emailOn}
+                  disabled={!boundEmail && !emailOn}
+                  onCheckedChange={(v) => void handleEmailToggle(v, 'daily')}
+                />
               </Field>
-              <Field className="gap-1.5">
-                <div className="flex items-center justify-between gap-3">
+              <Field orientation="horizontal" className="items-center justify-between gap-3">
+                <FieldContent className="gap-0.5">
                   <FieldLabel htmlFor="weekly-on">周报邮件</FieldLabel>
-                  <Switch
-                    id="weekly-on"
-                    checked={weeklyOn}
-                    disabled={
-                      (!boundEmail && !weeklyOn) ||
-                      (profile?.emailWeeklyAllowedByOrg === false && !weeklyOn)
-                    }
-                    onCheckedChange={(v) => void handleEmailToggle(v, 'weekly')}
-                  />
-                </div>
-                {profile?.emailWeeklyAllowedByOrg === false ? (
-                  <p className="text-xs text-muted-foreground">
-                    要教练、队长或管理员，且组织开了周报才行。
-                  </p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    开了就每周一发队内训练周报。
-                  </p>
-                )}
+                  {profile?.emailWeeklyAllowedByOrg === false ? (
+                    <FieldDescription className="text-xs">
+                      需组织开启且具备管理权限
+                    </FieldDescription>
+                  ) : null}
+                </FieldContent>
+                <Switch
+                  id="weekly-on"
+                  checked={weeklyOn}
+                  disabled={
+                    (!boundEmail && !weeklyOn) ||
+                    (profile?.emailWeeklyAllowedByOrg === false && !weeklyOn)
+                  }
+                  onCheckedChange={(v) => void handleEmailToggle(v, 'weekly')}
+                />
               </Field>
               {isPro ? (
-                <Field className="gap-1.5">
-                  <div className="flex items-center justify-between gap-3">
+                <Field orientation="horizontal" className="items-center justify-between gap-3">
+                  <FieldContent className="gap-0.5">
                     <FieldLabel htmlFor="ai-daily-on">AI 日报</FieldLabel>
-                    <Switch
-                      id="ai-daily-on"
-                      checked={aiDailyOn}
-                      disabled={aiDailyLoading || (!boundEmail && !aiDailyOn)}
-                      onCheckedChange={(v) => void handleAiDailyToggle(v)}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Pro 会员专属：日报由 AI 生成点评与建议，开启后以邮件形式发送。
-                  </p>
+                    <FieldDescription className="text-xs">
+                      Pro 专属，以邮件发送
+                    </FieldDescription>
+                  </FieldContent>
+                  <Switch
+                    id="ai-daily-on"
+                    checked={aiDailyOn}
+                    disabled={aiDailyLoading || (!boundEmail && !aiDailyOn)}
+                    onCheckedChange={(v) => void handleAiDailyToggle(v)}
+                  />
                 </Field>
               ) : null}
             </FieldGroup>
@@ -882,32 +845,38 @@ export function ChangeProfile() {
       </Card>
 
       <Card id="bind-oj" className="scroll-mt-20 gap-4 py-4">
-        <CardHeader className="flex flex-row items-start justify-between gap-2 px-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <CardTitle>绑定 OJ</CardTitle>
-            <CardDescription>
-              把常用 OJ 账号都接进来吧～
-            </CardDescription>
-          </div>
-          <Button
-            size="sm"
-            onClick={() => {
-              setBindLocked('')
-              setBindOpen(true)
-            }}
-          >
-            <PlusIcon data-icon="inline-start" />
-            绑定 OJ
-          </Button>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 px-4">
+          <CardTitle>绑定 OJ</CardTitle>
+          {bound.length > 0 ? (
+            <Button
+              size="sm"
+              onClick={() => {
+                setBindLocked('')
+                setBindOpen(true)
+              }}
+            >
+              <PlusIcon data-icon="inline-start" />
+              绑定 OJ
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent className="px-4">
           {bound.length === 0 ? (
-            <Empty className="rounded-xl border border-dashed">
+            <Empty className="rounded-xl border border-dashed py-8">
+              <EmptyHeader>
+                <EmptyTitle>尚未绑定 OJ 账号</EmptyTitle>
+              </EmptyHeader>
               <EmptyContent>
-                <EmptyTitle>还没有绑定 OJ</EmptyTitle>
-                <EmptyDescription>
-                  点右上角「绑定 OJ」，绑定后自动同步你的做题记录
-                </EmptyDescription>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setBindLocked('')
+                    setBindOpen(true)
+                  }}
+                >
+                  <PlusIcon data-icon="inline-start" />
+                  绑定 OJ
+                </Button>
               </EmptyContent>
             </Empty>
           ) : (
@@ -938,7 +907,7 @@ export function ChangeProfile() {
                   <Badge variant="secondary">v{luoguUserscriptRelease.version}</Badge>
                 ) : null}
               </CardTitle>
-              <CardDescription>安装后在洛谷或 QOJ 页面同步提交记录。一份授权两边都能用。</CardDescription>
+              <CardDescription>同步洛谷与 QOJ 提交记录</CardDescription>
             </CardHeader>
             <CardFooter className="flex flex-wrap gap-2">
               <Button size="sm" asChild>
@@ -970,9 +939,7 @@ export function ChangeProfile() {
       <Card id="privacy" className="scroll-mt-20 gap-4 py-4">
         <CardHeader className="gap-1 px-4">
           <CardTitle>隐私设置</CardTitle>
-          <CardDescription>
-            只影响公共域。在校队这种私人组织里，队友还是能看到你的资料和动态。
-          </CardDescription>
+          <CardDescription>仅作用于公共域，不影响组织内成员查看。</CardDescription>
         </CardHeader>
         <CardContent className="px-4">
           {privacyLoading ? (
@@ -981,29 +948,19 @@ export function ChangeProfile() {
               <Skeleton className="h-12 w-full" />
             </div>
           ) : (
-            <FieldGroup className="gap-5">
-              <Field orientation="horizontal">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <FieldLabel htmlFor="set-profile">
-                    允许他人查看个人资料
-                  </FieldLabel>
-                  <FieldDescription>
-                    关掉后，公共域里的其他人就打不开你的资料页了
-                  </FieldDescription>
-                </div>
+            <FieldGroup className="gap-4">
+              <Field orientation="horizontal" className="items-center justify-between gap-3">
+                <FieldLabel htmlFor="set-profile">
+                  允许他人查看个人资料
+                </FieldLabel>
                 <Switch
                   id="set-profile"
                   checked={allowPublicProfile}
                   onCheckedChange={setAllowPublicProfile}
                 />
               </Field>
-              <Field orientation="horizontal">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <FieldLabel htmlFor="set-feed">出现在公共域动态</FieldLabel>
-                  <FieldDescription>
-                    关掉后，公共域动态里就不会再出现你的提交了
-                  </FieldDescription>
-                </div>
+              <Field orientation="horizontal" className="items-center justify-between gap-3">
+                <FieldLabel htmlFor="set-feed">出现在公共域动态</FieldLabel>
                 <Switch
                   id="set-feed"
                   checked={allowPublicFeed}
@@ -1025,31 +982,15 @@ export function ChangeProfile() {
       </Card>
 
       <Card className="gap-4 py-4">
-        <CardHeader className="gap-1 px-4">
+        <CardHeader className="px-4">
           <CardTitle>账号安全</CardTitle>
-          <CardDescription>改登录密码，或用邮箱找回</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2 px-4">
           <Button type="button" variant="outline" asChild>
             <Link to="/change-password">修改密码</Link>
           </Button>
-          <Button type="button" variant="ghost" asChild>
-            <Link to="/forgot-password">忘记密码？去邮箱找回</Link>
-          </Button>
         </CardContent>
       </Card>
-
-      <div className="flex justify-end">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() =>
-            navigate(user?.username ? `/profile/${user.username}` : '/profile')
-          }
-        >
-          返回个人资料
-        </Button>
-      </div>
 
       <AvatarCropDialog
         open={cropOpen}

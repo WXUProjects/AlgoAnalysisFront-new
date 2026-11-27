@@ -17,12 +17,11 @@ const FEATURE_ROWS: {
   label: string
   get: (p: SubscriptionPlan) => string
 }[] = [
-  { label: '价格', get: (p) => (p.priceCents > 0 ? `¥${(p.priceCents / 100).toFixed(2)}/月` : '免费') },
   { label: '手动刷新做题记录', get: (p) => `${p.manualRefreshDaily} 次/日` },
   { label: '自动同步间隔', get: (p) => `${p.syncIntervalMin} 分钟` },
   { label: '爬取题面', get: (p) => (p.enableFetchProblem ? '✓' : '—') },
   { label: 'AI 分析题目', get: (p) => (p.aiAnalyzeMonth > 0 ? `${p.aiAnalyzeMonth} 题/月` : '—') },
-  { label: 'AI 日报', get: (p) => (p.enableAiDaily ? '✓（默认关）' : '—') },
+  { label: 'AI 日报', get: (p) => (p.enableAiDaily ? '✓' : '—') },
   { label: '常规日报', get: (p) => (p.enableRegularDaily ? '✓' : '—') },
 ]
 
@@ -45,11 +44,9 @@ export function MembershipPlansTable({
             return (
               <TableHead key={plan} className="text-center">
                 {plan === 'free' ? '免费' : plan === 'plus' ? 'Plus' : 'Pro'}
-                {p && p.priceCents > 0 && (
-                  <div className="text-xs font-normal text-muted-foreground">
-                    ¥{(p.priceCents / 100).toFixed(2)}/月
-                  </div>
-                )}
+                <div className="text-xs font-normal tabular-nums text-muted-foreground">
+                  {p && p.priceCents > 0 ? `¥${(p.priceCents / 100).toFixed(2)}/月` : '¥0'}
+                </div>
               </TableHead>
             )
           })}
@@ -62,7 +59,7 @@ export function MembershipPlansTable({
             {PLAN_ORDER.map((plan) => {
               const p = planOf(plan)
               return (
-                <TableCell key={plan} className="text-center text-sm">
+                <TableCell key={plan} className="text-center text-sm tabular-nums">
                   {p ? row.get(p) : '—'}
                 </TableCell>
               )

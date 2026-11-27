@@ -23,6 +23,7 @@ import {
 import { useAuth } from '@/auth/AuthContext'
 import { BlogAdminImageManager } from '@/components/blog-admin-image-manager'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { PageShell } from '@/components/page-shell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -233,29 +234,28 @@ export function DashboardBlogAdmin() {
 
   if (ready && !canBlogAdmin) {
     return (
-      <p className="p-6 text-sm text-muted-foreground">
-        你还没有管理博客的权限。有需要的话，找站点管理员开通。
-      </p>
+      <PageShell>
+        <p className="text-sm text-muted-foreground">
+          你还没有管理博客的权限。有需要的话，找站点管理员开通。
+        </p>
+      </PageShell>
     )
   }
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-        <Spinner className="size-4" />
-        加载中…
-      </div>
+      <PageShell>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Spinner className="size-4" />
+          加载中…
+        </div>
+      </PageShell>
     )
   }
 
   return (
-    <div className="flex flex-col gap-6 p-4 md:p-6">
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">博客管理</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          开通情况、文章审核、图片上传申请、全站图片与作者授权。
-        </p>
-      </div>
+    <PageShell className="gap-6">
+      <h1 className="text-xl font-semibold tracking-tight">博客管理</h1>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -320,8 +320,12 @@ export function DashboardBlogAdmin() {
           </form>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">已开通博客</CardTitle>
-              <CardDescription>共 {authorTotal} 位</CardDescription>
+              <CardTitle className="flex items-center gap-2 text-base">
+                已开通博客
+                <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                  {authorTotal}
+                </span>
+              </CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
@@ -455,8 +459,12 @@ export function DashboardBlogAdmin() {
           </form>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">文章列表</CardTitle>
-              <CardDescription>共 {articleTotal} 篇</CardDescription>
+              <CardTitle className="flex items-center gap-2 text-base">
+                文章列表
+                <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                  {articleTotal}
+                </span>
+              </CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
@@ -494,7 +502,6 @@ export function DashboardBlogAdmin() {
                           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                             <span>
                               {visibilityLabel[a.visibility] || a.visibility}
-                              {a.visibility === 'password' ? ' · 密码' : ''}
                             </span>
                             {a.recommend ? (
                               <Badge className="gap-0.5 font-normal">
@@ -628,10 +635,12 @@ export function DashboardBlogAdmin() {
           </div>
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">图片上传申请</CardTitle>
-              <CardDescription>
-                共 {uploadReqTotal} 条。通过后作者可在博客与题解中上传图片。
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2 text-base">
+                图片上传申请
+                <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                  {uploadReqTotal}
+                </span>
+              </CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               <Table>
@@ -753,15 +762,11 @@ export function DashboardBlogAdmin() {
           <DialogHeader>
             <DialogTitle>驳回图片上传申请</DialogTitle>
             <DialogDescription>
-              {rejectTarget
-                ? `驳回 @${rejectTarget.username} 的申请。可填写备注说明原因。`
-                : ''}
+              {rejectTarget ? `@${rejectTarget.username}` : ''}
             </DialogDescription>
           </DialogHeader>
           <Field>
-            <FieldLabel htmlFor="image-upload-reject-note">
-              备注（可选）
-            </FieldLabel>
+            <FieldLabel htmlFor="image-upload-reject-note">备注</FieldLabel>
             <Textarea
               id="image-upload-reject-note"
               value={rejectNote}
@@ -800,7 +805,7 @@ export function DashboardBlogAdmin() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageShell>
   )
 }
 

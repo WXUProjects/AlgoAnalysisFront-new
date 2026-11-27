@@ -27,15 +27,10 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Field,
-  FieldDescription,
-  FieldLabel,
-} from '@/components/ui/field'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { Perm } from '@/lib/permissions'
 import { cn } from '@/lib/utils'
@@ -232,6 +227,7 @@ export function ProblemSolutionsPanel({ problemId, className }: SharedProps) {
                         size="icon"
                         variant="ghost"
                         className="size-7"
+                        aria-label="删除博客"
                       >
                         <Trash2Icon />
                       </Button>
@@ -419,11 +415,6 @@ export function ProblemComments({
           <MessageSquareIcon className="size-4 text-muted-foreground" />
           {heading}
         </CardTitle>
-        {canSyncPublic ? (
-          <CardDescription>可选再同步到公共域</CardDescription>
-        ) : onSolution ? (
-          <CardDescription>针对这篇博客的讨论</CardDescription>
-        ) : null}
       </CardHeader>
       <CardContent className="flex flex-col gap-3 p-4">
         {isLogin ? (
@@ -453,9 +444,7 @@ export function ProblemComments({
               placeholder={
                 replyTo
                   ? `回复 ${replyTo.name || replyTo.username || ''}…`
-                  : onSolution
-                    ? '写点想法，可用 @用户名 提醒他人…'
-                    : '写点想法，可用 @用户名 提醒他人…'
+                  : '写点想法，可用 @用户名 提醒他人…'
               }
               maxLength={2000}
               rows={3}
@@ -464,7 +453,7 @@ export function ProblemComments({
               {!replyTo && canSyncPublic ? (
                 <Field
                   orientation="horizontal"
-                  className="mr-auto w-auto max-w-full gap-2"
+                  className="mr-auto w-auto max-w-full items-center gap-2"
                 >
                   <Switch
                     id={`comment-sync-public${onSolution ? `-s${solutionId}` : ''}`}
@@ -472,17 +461,12 @@ export function ProblemComments({
                     checked={syncToPublic}
                     onCheckedChange={setSyncToPublic}
                   />
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <FieldLabel
-                      htmlFor={`comment-sync-public${onSolution ? `-s${solutionId}` : ''}`}
-                      className="cursor-pointer"
-                    >
-                      同步到公共域
-                    </FieldLabel>
-                    <FieldDescription>
-                      本组织与公共域发现页都能看到
-                    </FieldDescription>
-                  </div>
+                  <FieldLabel
+                    htmlFor={`comment-sync-public${onSolution ? `-s${solutionId}` : ''}`}
+                    className="cursor-pointer"
+                  >
+                    同步到公共域
+                  </FieldLabel>
                 </Field>
               ) : null}
               <Button
@@ -635,6 +619,7 @@ function CommentNode({
                 size="icon"
                 variant="ghost"
                 className="size-7 shrink-0"
+                aria-label="删除评论"
               >
                 <Trash2Icon />
               </Button>

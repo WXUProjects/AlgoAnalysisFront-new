@@ -29,6 +29,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -176,27 +177,19 @@ export function DashboardBulletinManage({
   }
 
   const pageTitle = isSite ? '站点公告' : '组织公告'
-  const pageDesc = isSite
-    ? '发给全站所有人'
-    : '仅当前组织成员可见'
   const emptyText = isSite ? '还没有站点公告' : '还没有组织公告'
   const createLabel = isSite ? '新建站点公告' : '新建组织公告'
 
   return (
     <PageShell className="gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-semibold">{pageTitle}</h3>
-          <p className="text-sm text-muted-foreground">{pageDesc}</p>
-        </div>
-        <Button type="button" size="sm" onClick={openCreate}>
-          {createLabel}
-        </Button>
-      </div>
-
       <Card className="gap-0 overflow-hidden py-0">
         <CardHeader className="border-b px-4 py-3">
-          <CardTitle className="text-base">公告列表</CardTitle>
+          <CardTitle className="text-base">{pageTitle}</CardTitle>
+          <CardAction>
+            <Button type="button" size="sm" onClick={openCreate}>
+              {createLabel}
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
@@ -207,23 +200,22 @@ export function DashboardBulletinManage({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-14 hidden sm:table-cell">编号</TableHead>
                   <TableHead>标题</TableHead>
                   <TableHead>作者</TableHead>
-                  <TableHead>置顶</TableHead>
                   <TableHead className="hidden md:table-cell">更新</TableHead>
                   <TableHead className="text-right">操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {list.map((b) => (
-                    <TableRow key={b.id}>
-                      <TableCell className="hidden sm:table-cell">{b.id}</TableCell>
-                    <TableCell className="font-medium">{b.title}</TableCell>
-                    <TableCell>{b.authorName}</TableCell>
-                    <TableCell>
-                      {b.isPinned ? <Badge>置顶</Badge> : '-'}
+                  <TableRow key={b.id}>
+                    <TableCell className="font-medium">
+                      <span className="inline-flex flex-wrap items-center gap-1.5">
+                        <span>{b.title}</span>
+                        {b.isPinned ? <Badge>置顶</Badge> : null}
+                      </span>
                     </TableCell>
+                    <TableCell>{b.authorName}</TableCell>
                     <TableCell className="hidden md:table-cell text-xs text-muted-foreground">
                       {formatTime(b.updatedAt || b.createdAt)}
                     </TableCell>
@@ -264,7 +256,7 @@ export function DashboardBulletinManage({
                 ))}
                 {!list.length && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground">
+                    <TableCell colSpan={4} className="text-center text-muted-foreground">
                       {emptyText}
                     </TableCell>
                   </TableRow>
@@ -285,7 +277,10 @@ export function DashboardBulletinManage({
       />
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex! h-[min(92vh,820px)] max-h-[92vh] w-full max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+        <DialogContent
+          aria-describedby={undefined}
+          className="flex! h-[min(92vh,820px)] max-h-[92vh] w-full max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
+        >
           <DialogHeader className="shrink-0 border-b px-5 py-4">
             <DialogTitle>
               {editing
@@ -300,12 +295,20 @@ export function DashboardBulletinManage({
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5 py-4">
             <FieldGroup className="flex min-h-0 flex-1 flex-col gap-3">
               <Field className="shrink-0 gap-1.5">
-                <FieldLabel>标题</FieldLabel>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+                <FieldLabel htmlFor="bulletin-title">标题</FieldLabel>
+                <Input
+                  id="bulletin-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
               </Field>
               <Field className="shrink-0 flex-row items-center justify-between gap-3">
-                <FieldLabel>置顶</FieldLabel>
-                <Switch checked={pinned} onCheckedChange={setPinned} />
+                <FieldLabel htmlFor="bulletin-pinned">置顶</FieldLabel>
+                <Switch
+                  id="bulletin-pinned"
+                  checked={pinned}
+                  onCheckedChange={setPinned}
+                />
               </Field>
               <Field className="flex min-h-0 flex-1 flex-col gap-1.5">
                 <FieldLabel className="shrink-0">正文</FieldLabel>

@@ -12,7 +12,6 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -123,7 +122,7 @@ export function QaChat({ onOpenConversation }: QaChatProps) {
               <div className="max-w-md text-center">
                 <MessageSquareTextIcon className="mx-auto mb-3 size-8 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  描述一下你遇到的问题，我先帮你智能解答。
+                  输入问题开始咨询
                 </p>
               </div>
             </div>
@@ -174,6 +173,7 @@ export function QaChat({ onOpenConversation }: QaChatProps) {
             rows={3}
             maxLength={QUESTION_MAX}
             placeholder="输入你的问题…"
+            aria-label="输入你的问题"
             disabled={asking || handingOff}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -183,39 +183,32 @@ export function QaChat({ onOpenConversation }: QaChatProps) {
               }
             }}
           />
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-muted-foreground">
-              {handoffVisible
-                ? '问题仍无法解决？可以转人工客服'
-                : 'Ctrl/⌘ + Enter 提问'}
-            </span>
-            <div className="flex items-center gap-2">
-              {handoffVisible && (
-                <Button
-                  variant="outline"
-                  disabled={asking || handingOff}
-                  onClick={() => void handleHandoff()}
-                >
-                  {handingOff ? '转人工中…' : '人工服务'}
-                </Button>
-              )}
+          <div className="flex w-full items-center justify-end gap-2">
+            {handoffVisible && (
               <Button
                 size="sm"
-                disabled={asking || handingOff || !draft.trim()}
-                onClick={() => void handleAsk()}
+                variant="outline"
+                disabled={asking || handingOff}
+                onClick={() => void handleHandoff()}
               >
-                {asking ? '提问中…' : '提问'}
+                {handingOff ? '转人工中…' : '人工服务'}
               </Button>
-            </div>
+            )}
+            <Button
+              size="sm"
+              disabled={asking || handingOff || !draft.trim()}
+              onClick={() => void handleAsk()}
+            >
+              {asking ? '提问中…' : '提问'}
+            </Button>
           </div>
         </CardFooter>
       </Card>
 
       <Dialog open={openRef !== null} onOpenChange={(open) => !open && setOpenRef(null)}>
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{openRef?.title}</DialogTitle>
-            <DialogDescription />
           </DialogHeader>
           <div className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap text-sm text-muted-foreground">
             {openRef?.content}

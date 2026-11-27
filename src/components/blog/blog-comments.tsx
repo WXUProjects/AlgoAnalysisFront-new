@@ -255,56 +255,67 @@ export function BlogComments({
         ) : null}
       </h2>
 
-      <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-2">
-        {replyTo ? (
-          <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-            <span>
-              回复{' '}
-              <span className="font-medium text-foreground">
-                {replyTo.author?.name ||
-                  replyTo.author?.username ||
-                  `用户${replyTo.userId}`}
-              </span>
-            </span>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="h-6 px-2"
-              onClick={() => setReplyTo(null)}
-            >
-              取消
-            </Button>
-          </div>
-        ) : null}
-        <Textarea
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={
-            !isLogin
-              ? '登录后就能评论'
-              : replyTo
-                ? `回复 ${replyTo.author?.name || replyTo.author?.username || ''}…`
-                : '写下你的想法…'
-          }
-          rows={3}
-          disabled={!isLogin}
-        />
-        <div className="flex justify-end">
-          <Button type="submit" disabled={!isLogin || posting} size="sm">
-            {posting
-              ? '发送中…'
-              : replyTo
-                ? '发送回复'
-                : '发送评论'}
+      {!isLogin ? (
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={requireLogin}
+          >
+            登录后评论
           </Button>
         </div>
-      </form>
+      ) : (
+        <form onSubmit={(e) => void submit(e)} className="flex flex-col gap-2">
+          {replyTo ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+              <span>
+                回复{' '}
+                <span className="font-medium text-foreground">
+                  {replyTo.author?.name ||
+                    replyTo.author?.username ||
+                    `用户${replyTo.userId}`}
+                </span>
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-6 px-2"
+                onClick={() => setReplyTo(null)}
+              >
+                取消
+              </Button>
+            </div>
+          ) : null}
+          <Textarea
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            aria-label="评论内容"
+            placeholder={
+              replyTo
+                ? `回复 ${replyTo.author?.name || replyTo.author?.username || ''}…`
+                : '写下你的想法…'
+            }
+            rows={3}
+          />
+          <div className="flex justify-end">
+            <Button type="submit" disabled={posting} size="sm">
+              {posting
+                ? '发送中…'
+                : replyTo
+                  ? '发送回复'
+                  : '发送评论'}
+            </Button>
+          </div>
+        </form>
+      )}
 
       <ul className="divide-y">
         {comments.length === 0 ? (
           <li className="py-6 text-center text-sm text-muted-foreground">
-            还没有评论，来抢沙发吧
+            暂无评论
           </li>
         ) : (
           comments.map((c) => (
@@ -431,7 +442,7 @@ function BlogCommentNode({
             {canDelete ? (
               <ConfirmDialog
                 title="删除这条评论？"
-                description="删了就找不回来了，下面的回复也会一起没掉。"
+                description="删除后无法恢复，相关回复也会一并删除。"
                 confirmLabel="删除"
                 destructive
                 onConfirm={() => void onDelete(c.id)}

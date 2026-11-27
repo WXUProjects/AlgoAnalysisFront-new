@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -132,20 +131,14 @@ export function FeedEmptyState({
           <EmptyMedia variant="icon">
             <UsersIcon />
           </EmptyMedia>
-          <EmptyTitle>还没有动态</EmptyTitle>
-          <EmptyDescription>
-            {followingOnly
-              ? '关注他人后，这里会显示其提交与博客。'
-              : '还没有组织动态，可以关注些活跃用户。'}
-          </EmptyDescription>
+          <EmptyTitle>
+            {followingOnly ? '还没有关注动态' : '还没有动态'}
+          </EmptyTitle>
         </EmptyHeader>
       </Empty>
 
       <section className="rounded-xl border bg-card/50 px-4 py-4">
         <h3 className="text-sm font-semibold">推荐关注</h3>
-        <p className="mt-1 text-xs text-muted-foreground">
-          本周过题较多 · 关注后刷新列表
-        </p>
         <ul className="mt-3 flex flex-col divide-y">
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (

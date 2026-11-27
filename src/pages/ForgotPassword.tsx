@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -73,9 +72,8 @@ export function ForgotPassword() {
   return (
     <PageShell className="items-center justify-center" stagger={false}>
       <Card className="w-full max-w-sm gap-4 py-4 motion-lift">
-        <CardHeader className="gap-1 px-4">
+        <CardHeader className="px-4">
           <CardTitle>找回密码</CardTitle>
-          <CardDescription>验证注册邮箱后设新密码</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <CardContent className="px-4">
@@ -88,7 +86,6 @@ export function ForgotPassword() {
                   autoComplete="email"
                   value={form.email}
                   onChange={(e) => update('email', e.target.value)}
-                  placeholder="注册时用的邮箱"
                   disabled={pending}
                 />
               </Field>
@@ -130,7 +127,6 @@ export function ForgotPassword() {
                   autoComplete="new-password"
                   value={form.password}
                   onChange={(e) => update('password', e.target.value)}
-                  placeholder="新密码"
                   disabled={pending}
                 />
               </Field>
@@ -142,7 +138,6 @@ export function ForgotPassword() {
                   autoComplete="new-password"
                   value={form.passwordConfirm}
                   onChange={(e) => update('passwordConfirm', e.target.value)}
-                  placeholder="再输一遍新密码"
                   disabled={pending}
                 />
               </Field>
@@ -153,12 +148,9 @@ export function ForgotPassword() {
               {pending ? <Spinner data-icon="inline-start" /> : null}
               重置密码
             </Button>
-            <p className="text-sm text-muted-foreground">
-              想起密码了？{' '}
-              <Link to="/login" className="text-foreground underline-offset-4 hover:underline">
-                返回登录
-              </Link>
-            </p>
+            <Button asChild variant="ghost" className="w-full">
+              <Link to="/login">返回登录</Link>
+            </Button>
           </CardFooter>
         </form>
       </Card>

@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useOutletContext } from 'react-router-dom'
-import { PlusIcon, Trash2Icon } from 'lucide-react'
+import {
+  MonitorIcon,
+  MoonIcon,
+  PlusIcon,
+  SunIcon,
+  Trash2Icon,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import {
   getBlogActivationStatus,
@@ -9,11 +15,13 @@ import {
 } from '@/api/blog'
 import { useAuth } from '@/auth/AuthContext'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -30,8 +38,15 @@ import {
   COLOR_SCHEME_OPTIONS,
   type ColorSchemeMode,
 } from '@/lib/color-scheme'
+import { cn } from '@/lib/utils'
 import type { BlogOutletContext } from '@/layouts/BlogLayout'
 import type { BlogEmailNotifyStrategy } from '@shared/api'
+
+const COLOR_SCHEME_ICONS: Record<ColorSchemeMode, typeof SunIcon> = {
+  light: SunIcon,
+  dark: MoonIcon,
+  system: MonitorIcon,
+}
 
 /**
  * Owner-only: pick shell theme + default color + Chirpy/Mizuki social links.
@@ -146,276 +161,276 @@ export function BlogSettingsPage() {
     await refreshMeta()
   }
 
-  const cardClass =
-    theme.themeId === 'chirpy'
-      ? 'flex flex-col gap-6 rounded-[10px] bg-[var(--card-bg)] p-6 shadow-[var(--card-shadow)]'
-      : 'flex flex-col gap-6 rounded-xl border bg-card p-6 shadow-sm'
-
   return (
-    <form onSubmit={handleSave} className={cardClass}>
-      <div>
-        <h1 className="text-xl font-semibold tracking-tight">外观设置</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          选择布局主题和读者默认明暗。
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold tracking-tight">
+            外观设置
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSave} className="flex flex-col gap-6">
+            <Field>
+              <FieldLabel>主题</FieldLabel>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {(Object.keys(BLOG_THEME_META) as BlogThemeId[]).map((id) => {
+                  const meta = BLOG_THEME_META[id]
+                  const active = themeId === id
+                  return (
+                    <div
+                      key={id}
+                      className={cn(
+                        'flex flex-col rounded-xl border transition-colors',
+                        active
+                          ? 'border-2 border-primary bg-primary/5'
+                          : 'hover:bg-muted/50',
+                      )}
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setThemeId(id)}
+                        className="flex-1 p-4 text-left"
+                      >
+                        <div className="font-medium">{meta.label}</div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {meta.description}
+                        </p>
+                      </button>
+                      {meta.creditUrl ? (
+                        <div className="px-4 pb-3">
+                          <a
+                            href={meta.creditUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block text-[11px] text-primary hover:underline"
+                          >
+                            来源：{meta.credit || meta.creditUrl}
+                          </a>
+                        </div>
+                      ) : null}
+                    </div>
+                  )
+                })}
+              </div>
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label>主题</Label>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {(Object.keys(BLOG_THEME_META) as BlogThemeId[]).map((id) => {
-            const meta = BLOG_THEME_META[id]
-            const active = themeId === id
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setThemeId(id)}
-                className={
-                  active
-                    ? 'rounded-xl border-2 border-primary bg-primary/5 p-4 text-left'
-                    : 'rounded-xl border p-4 text-left hover:bg-muted/50'
-                }
-              >
-                <div className="font-medium">{meta.label}</div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {meta.description}
-                </p>
-                {id === 'mizuki' && (
-                  <span className="mt-2 inline-block text-[11px] text-primary">
-                    默认
-                  </span>
-                )}
-                {meta.creditUrl ? (
-                  <a
-                    href={meta.creditUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block text-[11px] text-primary hover:underline"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    来源：{meta.credit || meta.creditUrl}
-                  </a>
-                ) : null}
-              </button>
-            )
-          })}
-        </div>
-      </div>
+            <Field>
+              <FieldLabel>默认明暗</FieldLabel>
+              <div className="flex flex-wrap gap-2">
+                {COLOR_SCHEME_OPTIONS.map((opt) => {
+                  const active = colorScheme === opt.id
+                  const Icon = COLOR_SCHEME_ICONS[opt.id]
+                  return (
+                    <Button
+                      key={opt.id}
+                      type="button"
+                      variant={active ? 'default' : 'outline'}
+                      size="sm"
+                      aria-pressed={active}
+                      onClick={() => setColorScheme(opt.id)}
+                    >
+                      <Icon data-icon="inline-start" />
+                      {opt.label}
+                    </Button>
+                  )
+                })}
+              </div>
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label>默认明暗</Label>
-        <p className="text-xs text-muted-foreground">
-          读者第一次打开时的外观；选「跟随系统」则随对方设备。
-        </p>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {COLOR_SCHEME_OPTIONS.map((opt) => {
-            const active = colorScheme === opt.id
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setColorScheme(opt.id)}
-                className={
-                  active
-                    ? 'rounded-xl border-2 border-primary bg-primary/5 p-3 text-left'
-                    : 'rounded-xl border p-3 text-left hover:bg-muted/50'
-                }
-              >
-                <div className="font-medium">{opt.label}</div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {opt.description}
-                </p>
-                {opt.id === 'system' ? (
-                  <span className="mt-2 inline-block text-[11px] text-primary">
-                    推荐默认
-                  </span>
-                ) : null}
-              </button>
-            )
-          })}
-        </div>
-      </div>
+            <Field>
+              <FieldLabel htmlFor="blog-subtitle">副标题 / 简介</FieldLabel>
+              <Input
+                id="blog-subtitle"
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+                placeholder="一句话介绍你的博客"
+                maxLength={200}
+              />
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="blog-subtitle">副标题 / 简介</Label>
-        <Input
-          id="blog-subtitle"
-          value={subtitle}
-          onChange={(e) => setSubtitle(e.target.value)}
-          placeholder="一句话介绍你的博客（可选）"
-          maxLength={200}
-        />
-      </div>
+            <Field>
+              <FieldLabel htmlFor="blog-home-intro">首页介绍</FieldLabel>
+              <Textarea
+                id="blog-home-intro"
+                value={homeIntroMd}
+                onChange={(e) => setHomeIntroMd(e.target.value)}
+                rows={4}
+                placeholder="支持 Markdown，留空不显示"
+              />
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="blog-home-intro">首页介绍</Label>
-        <Textarea
-          id="blog-home-intro"
-          value={homeIntroMd}
-          onChange={(e) => setHomeIntroMd(e.target.value)}
-          rows={4}
-          placeholder="显示在文章列表上方（支持 Markdown，可选）"
-        />
-      </div>
+            <Field>
+              <FieldLabel htmlFor="blog-about-md">关于</FieldLabel>
+              <Textarea
+                id="blog-about-md"
+                value={aboutMd}
+                onChange={(e) => setAboutMd(e.target.value)}
+                rows={6}
+                placeholder="支持 Markdown，留空用默认"
+              />
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="blog-about-md">关于</Label>
-        <Textarea
-          id="blog-about-md"
-          value={aboutMd}
-          onChange={(e) => setAboutMd(e.target.value)}
-          rows={6}
-          placeholder="关于页内容（支持 Markdown，留空用默认）"
-        />
-      </div>
+            <Field>
+              <FieldLabel htmlFor="blog-friends-md">友链</FieldLabel>
+              <Textarea
+                id="blog-friends-md"
+                value={friendsMd}
+                onChange={(e) => setFriendsMd(e.target.value)}
+                rows={6}
+                placeholder="支持 Markdown，留空不显示入口"
+              />
+            </Field>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="blog-friends-md">友链</Label>
-        <Textarea
-          id="blog-friends-md"
-          value={friendsMd}
-          onChange={(e) => setFriendsMd(e.target.value)}
-          rows={6}
-          placeholder="友链页内容（支持 Markdown，留空不显示入口）"
-        />
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <Label>外链图标</Label>
-          <Button type="button" variant="outline" size="sm" onClick={addLink}>
-            <PlusIcon className="size-3.5" />
-            添加
-          </Button>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Chirpy 在左下角，Mizuki 在右侧资料卡；留空则不显示。
-        </p>
-        {links.length === 0 ? (
-          <div className="rounded-lg border border-dashed py-8 text-center text-sm text-muted-foreground">
-            还没有添加外链
-          </div>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {links.map((l, i) => (
-              <li
-                key={i}
-                className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[140px_1fr_1fr_auto]"
-              >
-                <Select
-                  value={l.type || 'custom'}
-                  onValueChange={(v) => updateLink(i, { type: v || 'custom' })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="类型" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SOCIAL_LINK_PRESETS.map((p) => (
-                      <SelectItem key={p.type} value={p.type}>
-                        {p.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Input
-                  value={l.url}
-                  onChange={(e) => updateLink(i, { url: e.target.value })}
-                  placeholder={
-                    SOCIAL_LINK_PRESETS.find((p) => p.type === l.type)
-                      ?.placeholder || 'https://…'
-                  }
-                />
-                <Input
-                  value={l.label || ''}
-                  onChange={(e) => updateLink(i, { label: e.target.value })}
-                  placeholder="显示名称（可选）"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  onClick={() => removeLink(i)}
-                  aria-label="删除"
-                >
-                  <Trash2Icon className="size-3.5" />
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <FieldLabel>外链图标</FieldLabel>
+                <Button type="button" variant="outline" size="sm" onClick={addLink}>
+                  <PlusIcon data-icon="inline-start" />
+                  添加
                 </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+              </div>
+              {links.length === 0 ? (
+                <div className="rounded-lg border border-dashed py-8 text-center text-sm text-muted-foreground">
+                  还没有添加外链
+                </div>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {links.map((l, i) => (
+                    <li
+                      key={i}
+                      className="grid gap-2 rounded-lg border p-3 sm:grid-cols-[140px_1fr_1fr_auto]"
+                    >
+                      <Select
+                        value={l.type || 'custom'}
+                        onValueChange={(v) =>
+                          updateLink(i, { type: v || 'custom' })
+                        }
+                      >
+                        <SelectTrigger aria-label="外链类型">
+                          <SelectValue placeholder="类型" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {SOCIAL_LINK_PRESETS.map((p) => (
+                              <SelectItem key={p.type} value={p.type}>
+                                {p.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        value={l.url}
+                        onChange={(e) => updateLink(i, { url: e.target.value })}
+                        aria-label="链接地址"
+                        placeholder={
+                          SOCIAL_LINK_PRESETS.find((p) => p.type === l.type)
+                            ?.placeholder || 'https://…'
+                        }
+                      />
+                      <Input
+                        value={l.label || ''}
+                        onChange={(e) =>
+                          updateLink(i, { label: e.target.value })
+                        }
+                        aria-label="显示名称"
+                        placeholder="显示名称"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => removeLink(i)}
+                        aria-label="删除"
+                      >
+                        <Trash2Icon />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
 
-      <div className="rounded-lg border p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <Button type="submit" disabled={saving}>
+                {saving ? '保存中…' : '保存外观'}
+              </Button>
+              <Button type="button" variant="outline" asChild>
+                <Link to={`/blog/${username}`}>打开博客</Link>
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">互动邮件通知</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <FieldLabel htmlFor="blog-email-on">点赞/评论邮件通知</FieldLabel>
+            <Switch
+              id="blog-email-on"
+              checked={emailOn}
+              onCheckedChange={(v) => {
+                setEmailOn(v)
+                if (v && emailStrategy === 'off') setEmailStrategy('immediate')
+                if (!v) setEmailStrategy('off')
+              }}
+            />
+          </div>
+          {emailOn ? (
+            <Field className="max-w-xs">
+              <FieldLabel htmlFor="blog-email-strategy">发送策略</FieldLabel>
+              <Select
+                value={emailStrategy === 'off' ? 'immediate' : emailStrategy}
+                onValueChange={(v) =>
+                  setEmailStrategy(
+                    (v || 'immediate') as BlogEmailNotifyStrategy,
+                  )
+                }
+              >
+                <SelectTrigger id="blog-email-strategy">
+                  <SelectValue placeholder="策略" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="immediate">立即发送</SelectItem>
+                    <SelectItem value="digest_daily">每日摘要</SelectItem>
+                    <SelectItem value="random">随机时段发送</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          ) : null}
           <div>
-            <Label htmlFor="blog-email-on">互动邮件通知</Label>
-            <p className="mt-1 text-xs text-muted-foreground">
-              有人点赞或评论时发邮件提醒。默认关闭；可选手动开启并选择发送策略。
-            </p>
-          </div>
-          <Switch
-            id="blog-email-on"
-            checked={emailOn}
-            onCheckedChange={(v) => {
-              setEmailOn(v)
-              if (v && emailStrategy === 'off') setEmailStrategy('immediate')
-              if (!v) setEmailStrategy('off')
-            }}
-          />
-        </div>
-        {emailOn ? (
-          <div className="mt-3 flex max-w-xs flex-col gap-2">
-            <Label>发送策略</Label>
-            <Select
-              value={emailStrategy === 'off' ? 'immediate' : emailStrategy}
-              onValueChange={(v) =>
-                setEmailStrategy((v || 'immediate') as BlogEmailNotifyStrategy)
-              }
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={savingNotify}
+              onClick={async () => {
+                setSavingNotify(true)
+                const res = await saveBlogNotifyPref({
+                  emailNotifyEnabled: emailOn,
+                  emailNotifyStrategy: emailOn ? emailStrategy : 'off',
+                })
+                setSavingNotify(false)
+                if (!res.success) {
+                  toast.error(res.message || '没保存上')
+                  return
+                }
+                toast.success('通知偏好已保存')
+              }}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="策略" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="immediate">立即发送</SelectItem>
-                <SelectItem value="digest_daily">每日摘要</SelectItem>
-                <SelectItem value="random">随机时段发送</SelectItem>
-              </SelectContent>
-            </Select>
+              {savingNotify ? '保存中…' : '保存通知偏好'}
+            </Button>
           </div>
-        ) : null}
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          className="mt-3"
-          disabled={savingNotify}
-          onClick={async () => {
-            setSavingNotify(true)
-            const res = await saveBlogNotifyPref({
-              emailNotifyEnabled: emailOn,
-              emailNotifyStrategy: emailOn ? emailStrategy : 'off',
-            })
-            setSavingNotify(false)
-            if (!res.success) {
-              toast.error(res.message || '没保存上')
-              return
-            }
-            toast.success('通知偏好已保存')
-          }}
-        >
-          {savingNotify ? '保存中…' : '保存通知偏好'}
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 pt-2">
-        <Button type="submit" disabled={saving}>
-          {saving ? '保存中…' : '保存外观'}
-        </Button>
-        <Button type="button" variant="outline" asChild>
-          <Link to={`/blog/${username}`}>打开博客</Link>
-        </Button>
-      </div>
-    </form>
+        </CardContent>
+      </Card>
+    </div>
   )
 }

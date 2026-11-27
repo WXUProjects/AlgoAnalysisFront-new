@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -186,40 +187,61 @@ export function Conversation({ ticketId }: { ticketId: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-      <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-3">
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 border-b px-4 py-3.5">
           <div className="min-w-0">
             <CardTitle className="flex flex-wrap items-center gap-2 text-base">
               {ticket?.ticketNumber ? (
-                <span className="text-muted-foreground">#{ticket.ticketNumber}</span>
+                <span className="tabular-nums text-muted-foreground">#{ticket.ticketNumber}</span>
               ) : null}
               <span className="truncate">{ticket?.title || '会话'}</span>
             </CardTitle>
             {ticket?.createdAt ? (
               <p className="mt-1 text-xs text-muted-foreground">
-                创建于 {formatTime(ticket.createdAt)}
+                {formatTime(ticket.createdAt)}
               </p>
             ) : null}
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             {ticket ? <TicketStatusBadge status={ticket.status} /> : null}
+            {canAct ? (
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={patchBusy}
+                  onClick={() => void handlePatchStatus('resolved')}
+                >
+                  已解决
+                </Button>
+                <ConfirmDialog
+                  open={closeOpen}
+                  onOpenChange={setCloseOpen}
+                  title="关闭会话"
+                  description="关闭后会话记录保留，仍可继续发消息。"
+                  confirmLabel="确认关闭"
+                  loading={patchBusy}
+                  onConfirm={() => void handlePatchStatus('closed')}
+                >
+                  <Button size="sm" variant="outline" disabled={patchBusy}>
+                    关闭会话
+                  </Button>
+                </ConfirmDialog>
+              </>
+            ) : null}
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               title="刷新"
+              aria-label="刷新"
               onClick={() => void queuedRefresh.current()}
             >
-              <RefreshCwIcon className="size-4" />
+              <RefreshCwIcon />
             </Button>
           </div>
         </CardHeader>
-      </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">对话</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent className="flex min-h-[40vh] flex-col gap-3 p-4">
           {loading ? (
             <>
               <Skeleton className="h-14 w-2/3 self-start" />
@@ -228,7 +250,7 @@ export function Conversation({ ticketId }: { ticketId: string }) {
             </>
           ) : messages.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              还没有消息，描述一下你的问题吧
+              暂无消息
             </p>
           ) : (
             messages.map((m) => {
@@ -264,45 +286,14 @@ export function Conversation({ ticketId }: { ticketId: string }) {
           )}
           <div ref={bottomRef} />
         </CardContent>
-      </Card>
 
-      {canAct && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">结束服务</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              disabled={patchBusy}
-              onClick={() => void handlePatchStatus('resolved')}
-            >
-              已解决
-            </Button>
-            <ConfirmDialog
-              open={closeOpen}
-              onOpenChange={setCloseOpen}
-              title="关闭服务"
-              description="关闭后会话仍保留，仍可继续发送消息。确定关闭吗？"
-              confirmLabel="确认关闭"
-              loading={patchBusy}
-              onConfirm={() => void handlePatchStatus('closed')}
-            >
-              <Button variant="outline" disabled={patchBusy}>
-                已关闭
-              </Button>
-            </ConfirmDialog>
-          </CardContent>
-        </Card>
-      )}
-
-      <Card>
-        <CardContent className="flex flex-col gap-2 p-3">
+        <CardFooter className="flex flex-col gap-2 border-t p-3">
           <Textarea
             value={draft}
             rows={3}
             maxLength={10000}
             placeholder="输入消息…"
+            aria-label="输入消息"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -311,13 +302,12 @@ export function Conversation({ ticketId }: { ticketId: string }) {
               }
             }}
           />
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Ctrl/⌘ + Enter 发送</span>
+          <div className="flex w-full justify-end">
             <Button size="sm" disabled={sending || !draft.trim()} onClick={() => void handleSend()}>
               {sending ? '发送中…' : '发送'}
             </Button>
           </div>
-        </CardContent>
+        </CardFooter>
       </Card>
     </div>
   )

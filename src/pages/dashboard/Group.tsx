@@ -303,7 +303,7 @@ export function DashboardGroup() {
     <PageShell className="flex flex-col gap-4">
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-[280px_1fr]">
       <Card className="gap-2 py-3">
-        <CardHeader className="flex flex-row items-center justify-between px-3 space-y-0">
+        <CardHeader className="flex flex-row items-center justify-between px-3">
           <CardTitle className="text-base">分组</CardTitle>
           {canManage ? (
             <Button type="button" size="sm" onClick={openCreate}>
@@ -327,9 +327,11 @@ export function DashboardGroup() {
                   )}
                 >
                   <span>{g.name}</span>
-                  <span className="text-xs text-muted-foreground truncate">
-                    {g.describe || '无描述'}
-                  </span>
+                  {g.describe ? (
+                    <span className="text-xs text-muted-foreground truncate">
+                      {g.describe}
+                    </span>
+                  ) : null}
                 </button>
               ))}
           <Pagination
@@ -343,63 +345,65 @@ export function DashboardGroup() {
         </CardContent>
       </Card>
 
-      <div className="flex flex-col gap-3">
-        <Card className="gap-2 py-3">
-          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 px-4 space-y-0">
-            <div>
-              <CardTitle className="text-base">
-                {detail?.name || '选择分组'}
-              </CardTitle>
-              <CardDescription>{detail?.describe}</CardDescription>
-            </div>
-            {canManage && selectedId !== null && selectedId !== 0 && (
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => detail && openEdit(detail)}
-                >
-                  编辑
-                </Button>
-                {detail?.name !== '默认分组' && (
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button type="button" size="sm" variant="destructive">
+      <Card className="gap-0 py-0 overflow-hidden">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+          <div className="min-w-0">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <span>{detail?.name || '选择分组'}</span>
+              {memberTotal > 0 ? (
+                <span className="text-sm font-normal text-muted-foreground tabular-nums">
+                  {memberTotal} 人
+                </span>
+              ) : null}
+            </CardTitle>
+            {detail?.describe ? (
+              <CardDescription>{detail.describe}</CardDescription>
+            ) : null}
+          </div>
+          {canManage && selectedId !== null && selectedId !== 0 && (
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => detail && openEdit(detail)}
+              >
+                编辑
+              </Button>
+              {detail?.name !== '默认分组' && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button type="button" size="sm" variant="destructive">
+                      删除
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>确认删除该分组？</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        成员将移至「默认分组」；组内分队会一并解散，该组组长与相关队长将解除对应职务。默认分组不可删除。
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>取消</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => void handleDelete(selectedId)}>
                         删除
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>确认删除该分组？</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          成员将移至「默认分组」；组内分队会一并解散，该组组长与相关队长将解除对应职务。默认分组不可删除。
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>取消</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => void handleDelete(selectedId)}>
-                          删除
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                )}
-              </div>
-            )}
-          </CardHeader>
-        </Card>
-
-        {canManage && selectedId !== null && selectedId !== 0 && (
-          <Card className="gap-2 py-3">
-            <CardHeader className="px-4">
-              <CardTitle className="text-sm font-medium">添加成员</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-2 px-4">
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+            </div>
+          )}
+        </CardHeader>
+        <CardContent className="flex flex-col gap-0 p-0">
+          {canManage && selectedId !== null && selectedId !== 0 && (
+            <div className="flex flex-col gap-2 border-b px-4 py-3">
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="按组织内名称或用户名搜索"
+                placeholder="搜索组织内名称或用户名以添加成员"
+                aria-label="添加成员"
               />
               {searching && (
                 <p className="text-xs text-muted-foreground">搜索中…</p>
@@ -431,46 +435,29 @@ export function DashboardGroup() {
                   没有找到可加入的成员
                 </p>
               ) : null}
-            </CardContent>
-          </Card>
-        )}
+            </div>
+          )}
 
-        <Card className="gap-0 py-0 overflow-hidden">
-          <CardHeader className="px-4 py-3 border-b">
-            <CardTitle className="text-base">
-              成员
-              {memberTotal > 0 ? (
-                <span className="ml-2 text-sm font-normal text-muted-foreground">
-                  共 {memberTotal} 人
-                </span>
-              ) : null}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-0 p-0">
-            {detailLoading ? (
-              <div className="p-4">
-                <Skeleton className="h-24 w-full" />
-              </div>
-            ) : (
-              <>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="hidden sm:table-cell">ID</TableHead>
-                      <TableHead>组织内名称</TableHead>
-                      <TableHead>最后提交</TableHead>
-                      <TableHead className="text-right">操作</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {members.map((m) => {
-                      const label = m.name || m.username || String(m.userId)
-                      const isLeader = leaderIds.has(m.userId)
-                      return (
+          {detailLoading ? (
+            <div className="p-4">
+              <Skeleton className="h-24 w-full" />
+            </div>
+          ) : (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>组织内名称</TableHead>
+                    <TableHead>最后提交</TableHead>
+                    <TableHead className="text-right">操作</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {members.map((m) => {
+                    const label = m.name || m.username || String(m.userId)
+                    const isLeader = leaderIds.has(m.userId)
+                    return (
                       <TableRow key={m.userId}>
-                        <TableCell className="hidden sm:table-cell">
-                          {m.userId}
-                        </TableCell>
                         <TableCell>
                           <span className="inline-flex flex-wrap items-center gap-1.5">
                             {label}
@@ -531,55 +518,63 @@ export function DashboardGroup() {
                           </div>
                         </TableCell>
                       </TableRow>
-                    )})}
-                    {!members.length && (
-                      <TableRow>
-                        <TableCell
-                          colSpan={4}
-                          className="text-center text-muted-foreground"
-                        >
-                          暂时还没有成员
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-                <div className="border-t px-3 py-2">
-                  <Pagination
-                    page={memberPage}
-                    total={memberTotal}
-                    pageSize={memberPageSize}
-                    onChange={setMemberPage}
-                    onPageSizeChange={(n) => {
-                      setMemberPageSize(n)
-                      setMemberPage(1)
-                    }}
-                    disabled={detailLoading}
-                  />
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                    )
+                  })}
+                  {!members.length && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={3}
+                        className="text-center text-muted-foreground"
+                      >
+                        暂时还没有成员
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+              <div className="border-t px-3 py-2">
+                <Pagination
+                  page={memberPage}
+                  total={memberTotal}
+                  pageSize={memberPageSize}
+                  onChange={setMemberPage}
+                  onPageSizeChange={(n) => {
+                    setMemberPageSize(n)
+                    setMemberPage(1)
+                  }}
+                  disabled={detailLoading}
+                />
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
 
       </div>
 
       <SquadPanel canWrite={canWriteSquad} />
 
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{editMode === 'create' ? '创建分组' : '编辑分组'}</DialogTitle>
           </DialogHeader>
           <FieldGroup className="gap-3">
             <Field className="gap-1.5">
-              <FieldLabel>名称</FieldLabel>
-              <Input value={formName} onChange={(e) => setFormName(e.target.value)} />
+              <FieldLabel htmlFor="group-name">名称</FieldLabel>
+              <Input
+                id="group-name"
+                value={formName}
+                onChange={(e) => setFormName(e.target.value)}
+              />
             </Field>
             <Field className="gap-1.5">
-              <FieldLabel>描述</FieldLabel>
-              <Input value={formDesc} onChange={(e) => setFormDesc(e.target.value)} />
+              <FieldLabel htmlFor="group-desc">描述</FieldLabel>
+              <Input
+                id="group-desc"
+                value={formDesc}
+                onChange={(e) => setFormDesc(e.target.value)}
+              />
             </Field>
           </FieldGroup>
           <DialogFooter>

@@ -30,7 +30,6 @@ import { Badge } from '@/components/ui/badge'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -42,37 +41,31 @@ import { formatTime, heatmapStartForUser, todayYmd } from '@/lib/format'
 const OJ_LINKS = [
   {
     label: '牛客竞赛',
-    desc: 'OJ 平台',
     href: 'https://ac.nowcoder.com/',
     icon: '/images/ac.nowcoder.webp',
   },
   {
     label: '牛客 Tracker',
-    desc: '每日刷题与进度追踪',
     href: 'https://www.nowcoder.com/problem/tracker#/daily',
     icon: '/images/www.nowcoder.webp',
   },
   {
     label: '洛谷',
-    desc: '国内算法学习社区',
     href: 'https://www.luogu.com.cn/',
     icon: 'https://fecdn.luogu.com.cn/columba/static.325908fec383795b.logo-single-color.svg',
   },
   {
     label: 'AtCoder',
-    desc: '日本算法竞赛平台',
     href: 'https://atcoder.jp/home',
     icon: 'https://img.atcoder.jp/assets/logo.png',
   },
   {
     label: 'Codeforces',
-    desc: '国际算法竞赛平台',
     href: 'https://codeforces.com/',
     icon: 'https://codeforces.com/codeforces.org/s/52348/android-icon-192x192.png',
   },
   {
     label: '力扣',
-    desc: '面试算法题库',
     href: 'https://leetcode.cn/',
     icon: 'https://assets.leetcode.cn/aliyun-lc-upload/uploaded_files/2021/03/73c9f099-abbe-4d94-853f-f8abffd459cd/leetcode.png',
   },
@@ -94,12 +87,10 @@ function trendOf(curr: number, prev: number) {
 function OjLink({
   href,
   label,
-  desc,
   icon,
 }: {
   href: string
   label: string
-  desc: string
   icon: string
 }) {
   const { ref, hoverHandlers } = useHoverLift<HTMLAnchorElement>()
@@ -109,11 +100,10 @@ function OjLink({
       href={href}
       target="_blank"
       rel="noreferrer"
-      title={desc}
-      className="group flex min-w-0 items-center gap-2 rounded-lg border px-2.5 py-2 transition-[border-color,background-color,box-shadow] duration-200 ease-out hover:border-primary/40 hover:bg-muted/40 hover:shadow-sm lg:gap-3 lg:px-3 lg:py-2.5"
+      className="group flex min-w-0 items-center gap-2 rounded-lg border px-2.5 py-2 transition-[border-color,background-color,box-shadow] duration-200 ease-out hover:border-primary/40 hover:bg-muted/40 hover:shadow-sm"
       {...hoverHandlers}
     >
-      <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-background p-1 lg:size-11">
+      <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-background p-1">
         <img
           src={icon}
           alt=""
@@ -122,27 +112,21 @@ function OjLink({
           referrerPolicy="no-referrer"
         />
       </div>
-      <div className="min-w-0">
-        <p className="truncate text-sm font-medium leading-tight">{label}</p>
-        {/* PC 竖排有空间展示说明；移动端两列只保留名称 */}
-        <p className="mt-0.5 hidden text-xs text-muted-foreground line-clamp-1 lg:block">
-          {desc}
-        </p>
-      </div>
+      <span className="min-w-0 truncate text-sm font-medium leading-tight">
+        {label}
+      </span>
     </a>
   )
 }
 
 function StatCard({
   label,
-  sub,
   value,
   unit,
   trend,
   loading,
 }: {
   label: string
-  sub: string
   value: string | number
   unit?: string
   trend?: { icon: string; text: string; up: boolean | null }
@@ -155,14 +139,9 @@ function StatCard({
       className="relative overflow-hidden rounded-xl border bg-card p-4 shadow-sm motion-lift hover:bg-muted/30"
       {...hoverHandlers}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className="text-[11px] font-semibold tracking-wide text-muted-foreground">
-            {label}
-          </p>
-          <p className="text-xs text-muted-foreground">{sub}</p>
-        </div>
-        <TrophyIcon className="size-4 text-muted-foreground/70" />
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+        <TrophyIcon className="size-4 text-muted-foreground/70" aria-hidden="true" />
       </div>
       {loading ? (
         <Skeleton className="mt-3 h-9 w-20" />
@@ -285,7 +264,6 @@ export function Home() {
   }, [loading, acHeatLoaded, isLogin, userId])
 
   const stats: PeriodItem | null = mode === 'ac' ? period?.ac ?? null : period?.submit ?? null
-  const modeLabel = mode === 'ac' ? 'AC' : '提交'
   /** 生涯 AC 次数：力扣模拟历史每题 1 次，有真实明细用实际次数（可 > 总题数） */
   const careerAcTimes = period
     ? (period.ac.totalRaw ?? period.ac.total)
@@ -311,18 +289,18 @@ export function Home() {
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
           <div className="flex items-center gap-2">
-            <ExternalLinkIcon className="size-4 text-muted-foreground" />
+            <ExternalLinkIcon className="size-4 text-muted-foreground" aria-hidden="true" />
             <CardTitle className="text-base">快捷入口</CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-2 px-4 lg:grid-cols-1">
+        <CardContent className="grid grid-cols-2 gap-2 px-4">
           {OJ_LINKS.map((o) => (
-            <OjLink key={o.href} href={o.href} label={o.label} desc={o.desc} icon={o.icon} />
+            <OjLink key={o.href} href={o.href} label={o.label} icon={o.icon} />
           ))}
           {isLogin && (
             <Link
               to="/change-profile?focus=oj"
-              className="col-span-2 flex items-center justify-center rounded-lg border border-dashed px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted/40 lg:col-span-1"
+              className="col-span-2 flex items-center justify-center rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/40"
             >
               绑定 OJ 账号
             </Link>
@@ -339,10 +317,10 @@ export function Home() {
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <ChartLineIcon className="size-4 text-muted-foreground" />
-            <h2 className="text-base font-semibold">
+            <ChartLineIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+            <h1 className="text-base font-semibold">
               {isLogin ? '我的' : '全站'}数据统计
-            </h2>
+            </h1>
           </div>
           <Tabs value={mode} onValueChange={(v) => setMode(v as 'submit' | 'ac')}>
             <TabsList>
@@ -354,8 +332,7 @@ export function Home() {
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           <StatCard
-            label="生涯"
-            sub={mode === 'ac' ? '累计 AC 次数' : '累计提交'}
+            label={mode === 'ac' ? '生涯 AC' : '生涯提交'}
             value={
               mode === 'ac'
                 ? (careerAcTimes ?? '-')
@@ -364,34 +341,29 @@ export function Home() {
             loading={loading}
           />
           <StatCard
-            label="总题数"
-            sub="累计通过题"
+            label="总通过题"
             value={totalProblems ?? '-'}
             loading={loading}
           />
           <StatCard
             label="今日"
-            sub={`今日${modeLabel}`}
             value={stats?.today ?? '-'}
             loading={loading}
           />
           <StatCard
             label="本年"
-            sub={`本年${modeLabel}`}
             value={stats?.thisYear ?? '-'}
             trend={yearTrend}
             loading={loading}
           />
           <StatCard
             label="本月"
-            sub={`本月${modeLabel}`}
             value={stats?.thisMonth ?? '-'}
             trend={monthTrend}
             loading={loading}
           />
           <StatCard
             label="本周"
-            sub={`本周${modeLabel}`}
             value={stats?.thisWeek ?? '-'}
             trend={weekTrend}
             loading={loading}
@@ -403,9 +375,9 @@ export function Home() {
       <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
         <div className="flex min-w-0 flex-col gap-4">
           <Card className="gap-3 py-4">
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 px-4 space-y-0">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 px-4">
               <div className="flex items-center gap-2">
-                <CalendarDaysIcon className="size-4 text-muted-foreground" />
+                <CalendarDaysIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 <CardTitle className="text-base">热力图</CardTitle>
               </div>
             </CardHeader>
@@ -440,12 +412,9 @@ export function Home() {
             <Card className="gap-3 py-4">
               <CardHeader className="px-4">
                 <div className="flex items-center gap-2">
-                  <SparklesIcon className="size-4 text-muted-foreground" />
+                  <SparklesIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                   <CardTitle className="text-base">刷题画像</CardTitle>
                 </div>
-                <CardDescription>
-                  根据你 AC 过的题和标签生成
-                </CardDescription>
               </CardHeader>
               <CardContent className="px-4">
                 {loading ? (
@@ -461,9 +430,9 @@ export function Home() {
         {/* 右：公告 → 快捷入口 */}
         <div className="flex min-w-0 flex-col gap-4">
           <Card className="gap-3 py-4">
-            <CardHeader className="flex flex-row items-center justify-between px-4 space-y-0">
+            <CardHeader className="flex flex-row items-center justify-between px-4">
               <div className="flex items-center gap-2">
-                <BookOpenIcon className="size-4 text-muted-foreground" />
+                <BookOpenIcon className="size-4 text-muted-foreground" aria-hidden="true" />
                 <CardTitle className="text-base">公告</CardTitle>
               </div>
               <Link
@@ -487,9 +456,7 @@ export function Home() {
                       className="flex items-start justify-between gap-2 rounded-md border px-3 py-2 text-sm transition-[background-color,box-shadow] duration-150 ease-out hover:bg-muted/40 hover:shadow-sm"
                     >
                       <span className="flex min-w-0 items-start gap-2">
-                        {isSite ? (
-                          <Badge className="shrink-0">站点</Badge>
-                        ) : (
+                        {!isSite && (
                           <Badge className="shrink-0" variant="secondary">
                             组织
                           </Badge>

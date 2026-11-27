@@ -16,7 +16,7 @@ export type ConfirmDialogProps = {
   open?: boolean
   onOpenChange?: (open: boolean) => void
   title: string
-  description: ReactNode
+  description?: ReactNode
   confirmLabel?: string
   cancelLabel?: string
   onConfirm: () => void
@@ -51,16 +51,20 @@ export function ConfirmDialog({
       {children != null ? (
         <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
       ) : null}
-      <AlertDialogContent>
+      <AlertDialogContent
+        {...(description == null ? { 'aria-describedby': undefined } : {})}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          {typeof description === 'string' ? (
-            <AlertDialogDescription>{description}</AlertDialogDescription>
-          ) : (
-            <AlertDialogDescription asChild>
-              <div className="text-sm text-muted-foreground">{description}</div>
-            </AlertDialogDescription>
-          )}
+          {description != null ? (
+            typeof description === 'string' ? (
+              <AlertDialogDescription>{description}</AlertDialogDescription>
+            ) : (
+              <AlertDialogDescription asChild>
+                <div className="text-sm text-muted-foreground">{description}</div>
+              </AlertDialogDescription>
+            )
+          ) : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={loading}>{cancelLabel}</AlertDialogCancel>

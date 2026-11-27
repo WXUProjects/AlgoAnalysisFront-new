@@ -14,12 +14,10 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -75,6 +73,8 @@ function BgSwatch({
       ref={ref}
       type="button"
       title={bg}
+      aria-label={`选择背景 ${bg}`}
+      aria-pressed={active}
       className="size-7 rounded-md border border-border shadow-xs ring-offset-background will-change-transform focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[active=true]:ring-2 data-[active=true]:ring-primary"
       style={{ background: bg }}
       data-active={active}
@@ -196,22 +196,14 @@ export function CodeToImage() {
   return (
     <PageShell className="mx-auto w-full max-w-6xl gap-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" asChild className="-ml-2">
-              <Link to="/tools">
-                <ArrowLeftIcon className="size-4" />
-                工具
-              </Link>
-            </Button>
-          </div>
-          <h1 className="mt-1 text-lg font-semibold">代码转图片</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Carbon 风格导出，支持语法高亮与语言自动识别。
-            {settings.language === 'auto' && detectedLanguage
-              ? ` 当前识别：${languageLabel(detectedLanguage)}`
-              : null}
-          </p>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" asChild className="-ml-2">
+            <Link to="/tools">
+              <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
+              工具
+            </Link>
+          </Button>
+          <h1 className="text-lg font-semibold">代码转图片</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -219,11 +211,11 @@ export function CodeToImage() {
             onClick={() => void handleCopy()}
             disabled={exporting}
           >
-            <CopyIcon className="size-4" />
+            <CopyIcon data-icon="inline-start" aria-hidden="true" />
             复制图片
           </Button>
           <Button onClick={() => void handleExport()} disabled={exporting}>
-            <DownloadIcon className="size-4" />
+            <DownloadIcon data-icon="inline-start" aria-hidden="true" />
             {exporting ? '导出中…' : '下载 PNG'}
           </Button>
         </div>
@@ -234,7 +226,6 @@ export function CodeToImage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">代码</CardTitle>
-              <CardDescription>粘贴或编辑代码后，下方会实时预览。</CardDescription>
             </CardHeader>
             <CardContent>
               <Textarea
@@ -243,6 +234,7 @@ export function CodeToImage() {
                 className="min-h-40 font-mono text-sm"
                 spellCheck={false}
                 placeholder="在此粘贴代码"
+                aria-label="代码内容"
               />
             </CardContent>
           </Card>
@@ -250,7 +242,7 @@ export function CodeToImage() {
           <Card className="overflow-hidden">
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-base">
-                <ImageIcon className="size-4" />
+                <ImageIcon className="size-4" aria-hidden="true" />
                 预览
               </CardTitle>
             </CardHeader>
@@ -405,17 +397,23 @@ export function CodeToImage() {
         <Card className="h-fit lg:sticky lg:top-4">
           <CardHeader className="pb-3">
             <CardTitle className="text-base">外观</CardTitle>
-            <CardDescription>调整主题、字体和导出参数。</CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup className="gap-4">
               <Field>
-                <FieldLabel>语言</FieldLabel>
+                <div className="flex items-center justify-between gap-2">
+                  <FieldLabel htmlFor="carbon-language">语言</FieldLabel>
+                  {settings.language === 'auto' && detectedLanguage ? (
+                    <span className="text-xs text-muted-foreground">
+                      {languageLabel(detectedLanguage)}
+                    </span>
+                  ) : null}
+                </div>
                 <Select
                   value={settings.language}
                   onValueChange={(v) => patch({ language: v })}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="carbon-language" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -429,12 +427,12 @@ export function CodeToImage() {
               </Field>
 
               <Field>
-                <FieldLabel>主题</FieldLabel>
+                <FieldLabel htmlFor="carbon-theme">主题</FieldLabel>
                 <Select
                   value={settings.theme}
                   onValueChange={(v) => patch({ theme: v })}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="carbon-theme" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -448,12 +446,12 @@ export function CodeToImage() {
               </Field>
 
               <Field>
-                <FieldLabel>字体</FieldLabel>
+                <FieldLabel htmlFor="carbon-font">字体</FieldLabel>
                 <Select
                   value={settings.fontFamily}
                   onValueChange={(v) => patch({ fontFamily: v })}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="carbon-font" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -467,7 +465,7 @@ export function CodeToImage() {
               </Field>
 
               <Field>
-                <FieldLabel>背景色</FieldLabel>
+                <FieldLabel htmlFor="carbon-bg-color">背景色</FieldLabel>
                 <div className="flex flex-wrap gap-2">
                   {BG_PRESETS.map((bg) => (
                     <BgSwatch
@@ -479,6 +477,7 @@ export function CodeToImage() {
                   ))}
                 </div>
                 <input
+                  id="carbon-bg-color"
                   type="color"
                   className="mt-2 h-9 w-full cursor-pointer rounded-md border border-input bg-transparent"
                   value={
@@ -493,13 +492,19 @@ export function CodeToImage() {
               </Field>
 
               <Field>
-                <FieldLabel>
+                <span className="text-sm font-medium leading-snug">
                   内边距 {settings.paddingVertical} /{' '}
                   {settings.paddingHorizontal}
-                </FieldLabel>
+                </span>
                 <div className="grid gap-2">
-                  <Label className="text-xs text-muted-foreground">垂直</Label>
+                  <FieldLabel
+                    htmlFor="carbon-pad-v"
+                    className="text-xs font-normal text-muted-foreground"
+                  >
+                    垂直
+                  </FieldLabel>
                   <input
+                    id="carbon-pad-v"
                     type="range"
                     min={0}
                     max={120}
@@ -509,8 +514,14 @@ export function CodeToImage() {
                     }
                     className="w-full accent-primary"
                   />
-                  <Label className="text-xs text-muted-foreground">水平</Label>
+                  <FieldLabel
+                    htmlFor="carbon-pad-h"
+                    className="text-xs font-normal text-muted-foreground"
+                  >
+                    水平
+                  </FieldLabel>
                   <input
+                    id="carbon-pad-h"
                     type="range"
                     min={0}
                     max={120}
@@ -524,8 +535,11 @@ export function CodeToImage() {
               </Field>
 
               <Field>
-                <FieldLabel>字号 {settings.fontSize}px</FieldLabel>
+                <FieldLabel htmlFor="carbon-font-size">
+                  字号 {settings.fontSize}px
+                </FieldLabel>
                 <input
+                  id="carbon-font-size"
                   type="range"
                   min={10}
                   max={24}
@@ -538,14 +552,14 @@ export function CodeToImage() {
               </Field>
 
               <Field>
-                <FieldLabel>导出倍率</FieldLabel>
+                <FieldLabel htmlFor="carbon-scale">导出倍率</FieldLabel>
                 <Select
                   value={String(settings.exportScale)}
                   onValueChange={(v) =>
                     patch({ exportScale: Number(v) as 1 | 2 | 4 })
                   }
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger id="carbon-scale" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -556,32 +570,30 @@ export function CodeToImage() {
                 </Select>
               </Field>
 
-              <div className="flex flex-col gap-3 pt-1">
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="wc">窗口按钮</Label>
-                  <Switch
-                    id="wc"
-                    checked={settings.windowControls}
-                    onCheckedChange={(v) => patch({ windowControls: v })}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="ds">阴影</Label>
-                  <Switch
-                    id="ds"
-                    checked={settings.dropShadow}
-                    onCheckedChange={(v) => patch({ dropShadow: v })}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="ln">行号</Label>
-                  <Switch
-                    id="ln"
-                    checked={settings.lineNumbers}
-                    onCheckedChange={(v) => patch({ lineNumbers: v })}
-                  />
-                </div>
-              </div>
+              <Field orientation="horizontal" className="items-center justify-between gap-3">
+                <FieldLabel htmlFor="wc">窗口按钮</FieldLabel>
+                <Switch
+                  id="wc"
+                  checked={settings.windowControls}
+                  onCheckedChange={(v) => patch({ windowControls: v })}
+                />
+              </Field>
+              <Field orientation="horizontal" className="items-center justify-between gap-3">
+                <FieldLabel htmlFor="ds">阴影</FieldLabel>
+                <Switch
+                  id="ds"
+                  checked={settings.dropShadow}
+                  onCheckedChange={(v) => patch({ dropShadow: v })}
+                />
+              </Field>
+              <Field orientation="horizontal" className="items-center justify-between gap-3">
+                <FieldLabel htmlFor="ln">行号</FieldLabel>
+                <Switch
+                  id="ln"
+                  checked={settings.lineNumbers}
+                  onCheckedChange={(v) => patch({ lineNumbers: v })}
+                />
+              </Field>
             </FieldGroup>
           </CardContent>
         </Card>

@@ -138,17 +138,15 @@ export function FeedStream({
 
   return (
     <Card data-discover-feed-stream="" className="gap-0 overflow-hidden py-0">
-      <CardHeader className="border-b px-4 py-3">
-        {hideTitle ? null : (
+      {hideTitle ? null : (
+        <CardHeader className="border-b px-4 py-3">
           <CardTitle className="flex items-center gap-2 text-base">
             <ActivityIcon className="size-4 text-muted-foreground" />
             提交动态
           </CardTitle>
-        )}
-        <CardDescription className={hideTitle ? 'text-sm' : undefined}>
-          {description}
-        </CardDescription>
-      </CardHeader>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+      )}
       <CardContent className="flex flex-col divide-y p-0">
         {initialLoading &&
           !items.length &&
@@ -167,23 +165,18 @@ export function FeedStream({
           <SubmitLogRow key={`${item.id}-${item.submitId}`} item={item} />
         ))}
       </CardContent>
-      {(hasMore || items.length > 0) &&
-      !(initialLoading && !items.length) ? (
+      {hasMore && !(initialLoading && !items.length) ? (
         <CardFooter className="justify-center border-t py-3">
-          {hasMore ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={loading}
-              onClick={() => void loadMore(false)}
-            >
-              {loading ? <Spinner data-icon="inline-start" /> : null}
-              加载更多
-            </Button>
-          ) : items.length > 0 ? (
-            <p className="text-sm text-muted-foreground">已经到底了</p>
-          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={loading}
+            onClick={() => void loadMore(false)}
+          >
+            {loading ? <Spinner data-icon="inline-start" /> : null}
+            加载更多
+          </Button>
         </CardFooter>
       ) : null}
     </Card>

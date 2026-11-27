@@ -61,13 +61,13 @@ import {
 } from '@/components/ui/dialog'
 import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -76,6 +76,7 @@ import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Table,
   TableBody,
@@ -608,6 +609,8 @@ function UserListPage({ scope }: { scope: UserScope }) {
     setDetailUser(u)
     setSpiderIntervalDraft(String(u.spiderIntervalMin ?? 60))
     setRefreshQuotaDraft(String(u.dailyRefreshQuota ?? 2))
+    setSubTierDraft(u.subTier || '')
+    setSubDaysDraft('30')
     void loadDetailRefreshStatus(u.userId)
   }
 
@@ -867,24 +870,13 @@ function UserListPage({ scope }: { scope: UserScope }) {
   }
 
   const canToggleEmail = can(Perm.OrgMemberEmail)
-  const title = isSite
-    ? '站点用户'
-    : currentOrg?.name
-      ? `${currentOrg.name} · 成员`
-      : '组织成员'
-  const desc = isSite
-    ? '管理全站用户与所属组织。站管可暂停任意用户的自动同步（不按组织约定跳过），也可禁用账号使其无法登录。'
-    : '当前组织成员。长期未登录会暂停自动同步；组织「强制同步」或个人「始终同步」的成员不受自动暂停影响。'
 
   return (
     <PageShell className="gap-3">
-      <div>
-        <h3 className="font-semibold">{title}</h3>
-        <p className="text-sm text-muted-foreground">{desc}</p>
-      </div>
+      {isSite ? <h3 className="font-semibold">站点用户</h3> : null}
 
       <Card className="gap-0 py-0 overflow-hidden">
-        <CardHeader className="px-4 py-3 border-b space-y-3">
+        <CardHeader className="flex flex-col gap-3 border-b px-4 py-3">
           <CardTitle className="text-base">{isSite ? '用户列表' : '成员列表'}</CardTitle>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap">
             <Input
@@ -929,9 +921,11 @@ function UserListPage({ scope }: { scope: UserScope }) {
                 <SelectValue placeholder="全部用户" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">全部用户</SelectItem>
-                <SelectItem value="dormant">已暂停同步</SelectItem>
-                <SelectItem value="inactive">最近未登录</SelectItem>
+                <SelectGroup>
+                  <SelectItem value="all">全部用户</SelectItem>
+                  <SelectItem value="dormant">已暂停同步</SelectItem>
+                  <SelectItem value="inactive">最近未登录</SelectItem>
+                </SelectGroup>
               </SelectContent>
             </Select>
             {inactiveDaysParam > 0 && (
@@ -1226,14 +1220,6 @@ function UserListPage({ scope }: { scope: UserScope }) {
                             >
                               已暂停同步
                             </Badge>
-                          ) : !u.lastLoginAt ? (
-                            <Badge
-                              variant="outline"
-                              className="text-[10px]"
-                              title="还没记录最近活跃时间，筛选「最近未登录」时会列出"
-                            >
-                              未记录活跃
-                            </Badge>
                           ) : null}
                           {u.syncExempt && !u.disabled && !u.dormant && (
                             <Badge variant="secondary" className="text-[10px]">
@@ -1321,11 +1307,6 @@ function UserListPage({ scope }: { scope: UserScope }) {
                                 {weeklyOn ? '接收中' : '已关闭'}
                               </Badge>
                             )}
-                            {!weeklyCanOpen && !weeklyOn ? (
-                              <span className="text-[10px] text-muted-foreground">
-                                需教练角色
-                              </span>
-                            ) : null}
                           </div>
                         </div>
                       </TableCell>
@@ -1404,7 +1385,7 @@ function UserListPage({ scope }: { scope: UserScope }) {
       />
 
       <Dialog open={!!editUser} onOpenChange={(o) => !o && setEditUser(null)}>
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>修改分组 · {editUser?.name}</DialogTitle>
           </DialogHeader>
@@ -1413,11 +1394,13 @@ function UserListPage({ scope }: { scope: UserScope }) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {groups.map((g) => (
-                <SelectItem key={g.id} value={String(g.id)}>
-                  {g.name}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                {groups.map((g) => (
+                  <SelectItem key={g.id} value={String(g.id)}>
+                    {g.name}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
           <DialogFooter>
@@ -1441,14 +1424,13 @@ function UserListPage({ scope }: { scope: UserScope }) {
           }
         }}
       >
-        <DialogContent className="flex max-h-[min(90vh,40rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
+        <DialogContent className="flex max-h-[min(90vh,44rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
           <DialogHeader className="shrink-0 border-b px-6 py-4 pr-12">
             <DialogTitle>
-              用户详情 · {detailUser?.name || detailUser?.username}
+              {detailUser?.name || detailUser?.username}
             </DialogTitle>
             <DialogDescription>
-              站点级操作与题面自动识别开关。默认仅非公共域组织成员会同步题面与
-              AI 标签；可对个人强制开/关。
+              {detailUser ? `@${detailUser.username}` : ''}
             </DialogDescription>
           </DialogHeader>
           {detailUser ? (
@@ -1465,11 +1447,8 @@ function UserListPage({ scope }: { scope: UserScope }) {
                 </Avatar>
                 <div className="min-w-0 flex flex-col gap-0.5">
                   <UserBadgeRows u={detailUser} />
-                  <span className="text-sm text-muted-foreground truncate">
-                    @{detailUser.username}
-                  </span>
                   <span className="text-xs text-muted-foreground">
-                    注册时间：
+                    注册：
                     {detailUser.createdAt
                       ? new Date(detailUser.createdAt * 1000).toLocaleString(
                           'zh-CN',
@@ -1482,10 +1461,8 @@ function UserListPage({ scope }: { scope: UserScope }) {
                             minute: '2-digit',
                           },
                         )
-                      : '还没有记录'}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    最近活跃：
+                      : '—'}
+                    {' · '}最近活跃：
                     {detailUser.lastLoginAt
                       ? new Date(detailUser.lastLoginAt * 1000).toLocaleString(
                           'zh-CN',
@@ -1498,69 +1475,143 @@ function UserListPage({ scope }: { scope: UserScope }) {
                             minute: '2-digit',
                           },
                         )
-                      : '还没有记录'}
+                      : '—'}
                   </span>
                 </div>
               </div>
 
-              <div className="flex max-w-full flex-wrap gap-1">
-                {(detailUser.orgs || []).map((o) => (
-                  <Badge
-                    key={o.orgId}
-                    variant="secondary"
-                    className="font-normal"
-                  >
-                    {o.name}
-                    {o.role && o.role !== 'member' ? (
-                      <span className="ml-1 text-muted-foreground">
-                        · {orgRoleName(o.role)}
-                      </span>
-                    ) : null}
-                  </Badge>
-                ))}
-                {!(detailUser.orgs || []).length && (
-                  <span className="text-xs text-muted-foreground">暂时还没有组织信息</span>
-                )}
-              </div>
+              {(detailUser.orgs || []).length > 0 ? (
+                <div className="flex max-w-full flex-wrap gap-1">
+                  {(detailUser.orgs || []).map((o) => (
+                    <Badge
+                      key={o.orgId}
+                      variant="secondary"
+                      className="font-normal"
+                    >
+                      {o.name}
+                      {o.role && o.role !== 'member' ? (
+                        <span className="ml-1 text-muted-foreground">
+                          · {orgRoleName(o.role)}
+                        </span>
+                      ) : null}
+                    </Badge>
+                  ))}
+                </div>
+              ) : null}
 
-              {(canSiteSync || canSiteDisable || isAdmin) && (
-              <>
-              <Separator />
+              <Tabs defaultValue="account" className="flex flex-col gap-3">
+                <TabsList>
+                  <TabsTrigger value="account">账号与同步</TabsTrigger>
+                  {canSiteSync ? (
+                    <TabsTrigger value="quota">配额与会员</TabsTrigger>
+                  ) : null}
+                  {canAppointAdmin || canSiteRoles ? (
+                    <TabsTrigger value="roles">站点角色</TabsTrigger>
+                  ) : null}
+                </TabsList>
 
-              <FieldGroup className="gap-4">
-                {canSiteSync && (
-                  <Field orientation="horizontal">
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <FieldLabel htmlFor="sync-exempt">始终同步</FieldLabel>
-                      <FieldDescription>
-                        即使长时间未登录，也继续自动同步
-                      </FieldDescription>
-                    </div>
-                    <Switch
-                      id="sync-exempt"
-                      checked={!!detailUser.syncExempt}
-                      disabled={
-                        togglingKey === `${detailUser.userId}:sync-exempt`
-                      }
-                      onCheckedChange={() =>
-                        setSyncExemptConfirmUser(detailUser)
-                      }
-                    />
-                  </Field>
-                )}
-                {canSiteSync && (detailUser.dormant || !detailUser.lastLoginAt) && (
-                  <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-                    <div className="flex flex-col gap-1">
-                      <p className="text-sm font-medium">恢复同步</p>
-                      <p className="text-xs text-muted-foreground">
-                        把最近活跃刷新为现在，同步会恢复。只解除这一次，之后长时间未登录仍会再次暂停。
-                      </p>
-                    </div>
-                    <div>
+                <TabsContent value="account" className="flex flex-col gap-4">
+                  {(canSiteSync || isAdmin) && (
+                    <FieldGroup className="gap-3">
+                      {canSiteSync && (
+                        <Field orientation="horizontal" className="justify-between">
+                          <FieldLabel htmlFor="sync-exempt">始终同步</FieldLabel>
+                          <Switch
+                            id="sync-exempt"
+                            checked={!!detailUser.syncExempt}
+                            disabled={
+                              togglingKey === `${detailUser.userId}:sync-exempt`
+                            }
+                            onCheckedChange={() =>
+                              setSyncExemptConfirmUser(detailUser)
+                            }
+                          />
+                        </Field>
+                      )}
+                      {isAdmin && (
+                        <>
+                          <Field orientation="horizontal" className="justify-between">
+                            <FieldLabel htmlFor="pipeline-fetch">抓取题面</FieldLabel>
+                            <Switch
+                              id="pipeline-fetch"
+                              checked={!!detailUser.problemFetchEnabled}
+                              disabled={
+                                togglingKey === `${detailUser.userId}:pipeline:fetch`
+                              }
+                              onCheckedChange={(v) =>
+                                void handlePipelineToggle(detailUser, 'fetch', v)
+                              }
+                            />
+                          </Field>
+                          <Field orientation="horizontal" className="justify-between">
+                            <FieldLabel htmlFor="pipeline-ai">AI 分析题面</FieldLabel>
+                            <Switch
+                              id="pipeline-ai"
+                              checked={!!detailUser.problemAiEnabled}
+                              disabled={
+                                togglingKey === `${detailUser.userId}:pipeline:ai`
+                              }
+                              onCheckedChange={(v) =>
+                                void handlePipelineToggle(detailUser, 'ai', v)
+                              }
+                            />
+                          </Field>
+                        </>
+                      )}
+                    </FieldGroup>
+                  )}
+
+                  <Separator />
+
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" size="sm" variant="outline" asChild>
+                      <Link
+                        to={
+                          detailUser.username
+                            ? `/profile/${detailUser.username}`
+                            : `/profile?id=${detailUser.userId}`
+                        }
+                      >
+                        打开资料
+                      </Link>
+                    </Button>
+                    {canSiteSync && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={syncingId === detailUser.userId}
+                          >
+                            同步 OJ
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>
+                              同步「{detailUser.name || detailUser.username}」的 OJ 数据？
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                              将从该用户已绑定的各平台重新同步提交与比赛记录，可能需要一些时间。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>取消</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => void handleSyncOj(detailUser.userId)}
+                            >
+                              确认同步
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
+                    )}
+                    {canSiteSync && (detailUser.dormant || !detailUser.lastLoginAt) && (
                       <ConfirmDialog
                         title="恢复同步？"
-                        description={`确定恢复「${detailUser.name || detailUser.username}」的同步？之后若长时间未登录仍可能再次暂停。`}
-                        confirmLabel="立即解除"
+                        description={`确定恢复「${detailUser.name || detailUser.username}」的同步？`}
+                        confirmLabel="恢复同步"
                         loading={clearingDormant}
                         onConfirm={() =>
                           void handleClearDormant([detailUser.userId])
@@ -1572,24 +1623,14 @@ function UserListPage({ scope }: { scope: UserScope }) {
                           variant="secondary"
                           disabled={clearingDormant}
                         >
-                          {clearingDormant ? '处理中…' : '立即解除'}
+                          {clearingDormant ? '处理中…' : '恢复同步'}
                         </Button>
                       </ConfirmDialog>
-                    </div>
-                  </div>
-                )}
-                {canSiteSync && !detailUser.dormant && (
-                  <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-                    <div className="flex flex-col gap-1">
-                      <p className="text-sm font-medium">暂停自动同步</p>
-                      <p className="text-xs text-muted-foreground">
-                        暂停此人的自动同步，不按组织约定或「始终同步」跳过。对方再次登录或你手动恢复后会继续同步。
-                      </p>
-                    </div>
-                    <div>
+                    )}
+                    {canSiteSync && !detailUser.dormant && (
                       <ConfirmDialog
                         title="暂停自动同步？"
-                        description={`确定暂停「${detailUser.name || detailUser.username}」的自动同步？对方再次登录或你手动恢复后会继续同步。`}
+                        description={`确定暂停「${detailUser.name || detailUser.username}」的自动同步？`}
                         confirmLabel="确认暂停"
                         loading={freezingDormant}
                         onConfirm={() =>
@@ -1604,35 +1645,19 @@ function UserListPage({ scope }: { scope: UserScope }) {
                           variant="outline"
                           disabled={freezingDormant}
                         >
-                          {freezingDormant ? '处理中…' : '立即暂停同步'}
+                          {freezingDormant ? '处理中…' : '暂停同步'}
                         </Button>
                       </ConfirmDialog>
-                    </div>
-                  </div>
-                )}
-                {canSiteDisable && !detailUser.isSiteAdmin && (
-                  <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-                    <div className="flex flex-col gap-1">
-                      <p className="text-sm font-medium">
-                        {detailUser.disabled ? '启用账号' : '禁用账号'}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {detailUser.disabled
-                          ? '启用后对方可重新登录。若此前已暂停同步，仍可按规则恢复。'
-                          : '禁用后对方无法登录，自动同步也会暂停。可随时在此重新启用。'}
-                      </p>
-                    </div>
-                    <div>
+                    )}
+                    {canSiteDisable && !detailUser.isSiteAdmin && (
                       <ConfirmDialog
                         title={
-                          detailUser.disabled
-                            ? '启用该账号？'
-                            : '禁用该账号？'
+                          detailUser.disabled ? '启用该账号？' : '禁用该账号？'
                         }
                         description={
                           detailUser.disabled
-                            ? `确定启用「${detailUser.name || detailUser.username}」？对方将可以重新登录。`
-                            : `确定禁用「${detailUser.name || detailUser.username}」？对方将无法登录，直到你重新启用。`
+                            ? `确定启用「${detailUser.name || detailUser.username}」？`
+                            : `确定禁用「${detailUser.name || detailUser.username}」？对方将无法登录。`
                         }
                         confirmLabel={
                           detailUser.disabled ? '确认启用' : '确认禁用'
@@ -1657,281 +1682,235 @@ function UserListPage({ scope }: { scope: UserScope }) {
                           {togglingDisabled
                             ? '处理中…'
                             : detailUser.disabled
-                              ? '立即启用'
-                              : '立即禁用'}
+                              ? '启用账号'
+                              : '禁用账号'}
                         </Button>
                       </ConfirmDialog>
-                    </div>
-                  </div>
-                )}
-                {isAdmin && (
-                  <>
-                    <Field orientation="horizontal">
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <FieldLabel htmlFor="pipeline-fetch">抓取题面</FieldLabel>
-                        <FieldDescription>
-                          开启后，该用户近窗提交可触发抓取题面
-                        </FieldDescription>
-                      </div>
-                      <Switch
-                        id="pipeline-fetch"
-                        checked={!!detailUser.problemFetchEnabled}
-                        disabled={
-                          togglingKey === `${detailUser.userId}:pipeline:fetch`
-                        }
-                        onCheckedChange={(v) =>
-                          void handlePipelineToggle(detailUser, 'fetch', v)
-                        }
-                      />
-                    </Field>
-                    <Field orientation="horizontal">
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <FieldLabel htmlFor="pipeline-ai">AI 分析题面</FieldLabel>
-                        <FieldDescription>
-                          开启后，该用户近窗提交可触发题面 AI（与爬取独立）
-                        </FieldDescription>
-                      </div>
-                      <Switch
-                        id="pipeline-ai"
-                        checked={!!detailUser.problemAiEnabled}
-                        disabled={
-                          togglingKey === `${detailUser.userId}:pipeline:ai`
-                        }
-                        onCheckedChange={(v) =>
-                          void handlePipelineToggle(detailUser, 'ai', v)
-                        }
-                      />
-                    </Field>
-                  </>
-                )}
-              </FieldGroup>
-              </>
-              )}
-
-              {canSiteSync && (
-              <>
-              <Separator />
-
-              <FieldGroup className="gap-3">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">个人同步间隔</p>
-                  <p className="text-xs text-muted-foreground">
-                    站点管理员指定后优先于组织设置；清除后回落组织最短间隔
-                  </p>
-                </div>
-                {refreshStatusLoading ? (
-                  <Skeleton className="h-10 w-full" />
-                ) : detailRefreshStatus ? (
-                  <div className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
-                    <span className="text-muted-foreground">当前真实生效间隔</span>
-                    <span className="font-medium text-foreground">
-                      {detailRefreshStatus.syncIntervalMin || '—'} 分钟
-                    </span>
-                  </div>
-                ) : null}
-                <Field>
-                  <FieldLabel htmlFor="spider-interval">
-                    数据同步间隔（分钟）
-                    {detailUser.spiderIntervalOverridden ? (
-                      <Badge variant="secondary" className="ml-2 font-normal">
-                        站管指定
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="ml-2 font-normal">
-                        组织默认
-                      </Badge>
                     )}
-                  </FieldLabel>
-                  <Input
-                    id="spider-interval"
-                    type="number"
-                    min={5}
-                    max={10080}
-                    value={spiderIntervalDraft}
-                    onChange={(e) => setSpiderIntervalDraft(e.target.value)}
-                    disabled={savingIntervals}
-                  />
-                </Field>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={savingIntervals}
-                    onClick={() => void saveSyncIntervals('save')}
-                  >
-                    {savingIntervals ? '保存中…' : '保存间隔'}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={savingIntervals || !detailUser.spiderIntervalOverridden}
-                    onClick={() => void saveSyncIntervals('clearSpider')}
-                  >
-                    清除同步覆盖
-                  </Button>
-                </div>
-              </FieldGroup>
-
-              <Separator />
-
-              <FieldGroup className="gap-3">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">每日刷新配额</p>
-                  <p className="text-xs text-muted-foreground">
-                    用户手动刷新 OJ 做题记录的次数上限（次/日）。站管指定后优先于全局默认；0 = 禁止手动刷新
-                  </p>
-                </div>
-                {refreshStatusLoading ? (
-                  <Skeleton className="h-24 w-full" />
-                ) : detailRefreshStatus ? (
-                  <div className="space-y-1.5 rounded-lg border border-border p-3 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">当前生效配额</span>
-                      <span className="font-medium text-foreground">
-                        {detailRefreshStatus.limit} 次/日
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">今日已用 / 剩余</span>
-                      <span className="font-medium text-foreground">
-                        {Math.max(0, detailRefreshStatus.limit - detailRefreshStatus.remaining)}{' '}
-                        / {detailRefreshStatus.remaining} 次
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">下次可刷新</span>
-                      <span className="font-medium text-foreground">
-                        {detailRefreshStatus.nextAvailableAt > 0
-                          ? formatTime(detailRefreshStatus.nextAvailableAt)
-                          : '现在即可'}
-                      </span>
-                    </div>
-                  </div>
-                ) : null}
-                <Field>
-                  <FieldLabel htmlFor="refresh-quota">
-                    每日手动刷新次数
-                    {detailUser.dailyRefreshQuotaOverridden ? (
-                      <Badge variant="secondary" className="ml-2 font-normal">
-                        站管指定
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="ml-2 font-normal">
-                        全局默认
-                      </Badge>
+                    {canSiteDelete && (
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button type="button" size="sm" variant="destructive">
+                            删除用户
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>确认彻底删除该用户？</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              确认删除用户「{detailUser.username}」？将清空其组织关系、粘贴板、OJ
+                              绑定、提交与比赛记录，且无法恢复。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>取消</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => {
+                                void handleDelete(detailUser.userId)
+                                setDetailUser(null)
+                                setDetailRefreshStatus(null)
+                              }}
+                            >
+                              确认删除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     )}
-                  </FieldLabel>
-                  <Input
-                    id="refresh-quota"
-                    type="number"
-                    min={0}
-                    max={100}
-                    value={refreshQuotaDraft}
-                    onChange={(e) => setRefreshQuotaDraft(e.target.value)}
-                    disabled={savingQuota}
-                  />
-                </Field>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={savingQuota}
-                    onClick={() => void saveRefreshQuota('save')}
-                  >
-                    {savingQuota ? '保存中…' : '保存配额'}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={savingQuota || !detailUser.dailyRefreshQuotaOverridden}
-                    onClick={() => void saveRefreshQuota('clear')}
-                  >
-                    清除配额覆盖
-                  </Button>
-                </div>
-              </FieldGroup>
+                  </div>
+                </TabsContent>
 
-              <Separator />
+                {canSiteSync && (
+                  <TabsContent value="quota" className="flex flex-col gap-4">
+                    <FieldGroup className="gap-3">
+                      <h4 className="text-sm font-medium">个人同步间隔</h4>
+                      {refreshStatusLoading ? (
+                        <Skeleton className="h-10 w-full" />
+                      ) : detailRefreshStatus ? (
+                        <div className="flex items-center justify-between rounded-lg border border-border p-3 text-xs">
+                          <span className="text-muted-foreground">当前生效间隔</span>
+                          <span className="font-medium text-foreground">
+                            {detailRefreshStatus.syncIntervalMin || '—'} 分钟
+                          </span>
+                        </div>
+                      ) : null}
+                      <Field>
+                        <FieldLabel htmlFor="spider-interval">
+                          数据同步间隔（分钟）
+                          {detailUser.spiderIntervalOverridden ? (
+                            <Badge variant="secondary" className="ml-2 font-normal">
+                              站管指定
+                            </Badge>
+                          ) : null}
+                        </FieldLabel>
+                        <Input
+                          id="spider-interval"
+                          type="number"
+                          min={5}
+                          max={10080}
+                          value={spiderIntervalDraft}
+                          onChange={(e) => setSpiderIntervalDraft(e.target.value)}
+                          disabled={savingIntervals}
+                        />
+                      </Field>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={savingIntervals}
+                          onClick={() => void saveSyncIntervals('save')}
+                        >
+                          {savingIntervals ? '保存中…' : '保存间隔'}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={savingIntervals || !detailUser.spiderIntervalOverridden}
+                          onClick={() => void saveSyncIntervals('clearSpider')}
+                        >
+                          清除覆盖
+                        </Button>
+                      </div>
+                    </FieldGroup>
 
-              <FieldGroup className="gap-3">
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">会员（C 端订阅）</p>
-                  <p className="text-xs text-muted-foreground">
-                    人工赋予/更新 Plus/Pro 会员：从当前到期时间起叠加天数（已过期从今天起算）；
-                    取消订阅立即回落免费。赞助入口在个人资料页（赞助支持）
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-end gap-3">
-                  <Field>
-                    <FieldLabel htmlFor="sub-tier-select">会员档位</FieldLabel>
-                    <Select
-                      value={subTierDraft}
-                      onValueChange={setSubTierDraft}
-                    >
-                      <SelectTrigger id="sub-tier-select" className="w-40">
-                        <SelectValue placeholder="无 / Plus / Pro" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">无（取消订阅）</SelectItem>
-                        <SelectItem value="plus">Plus 会员（2 元/月）</SelectItem>
-                        <SelectItem value="pro">Pro 会员（7 元/月）</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="sub-days">天数（1–365）</FieldLabel>
-                    <Input
-                      id="sub-days"
-                      type="number"
-                      min={1}
-                      max={365}
-                      value={subDaysDraft}
-                      onChange={(e) => setSubDaysDraft(e.target.value)}
-                      disabled={savingSub}
-                    />
-                  </Field>
-                </div>
-                {detailUser.subTier ? (
-                  <p className="text-xs text-muted-foreground">
-                    当前：{detailUser.subTier === 'pro' ? 'Pro 会员' : 'Plus 会员'}
-                    {detailUser.subExpireAt ? ` · 到期 ${new Date(detailUser.subExpireAt * 1000).toLocaleDateString('zh-CN')}` : ''}
-                  </p>
-                ) : null}
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={savingSub || !subTierDraft}
-                    onClick={() => void handleGrantSub()}
-                  >
-                    {savingSub ? '处理中…' : detailUser.subTier ? '续期 / 更新' : '赋予会员'}
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={savingSub || !detailUser.subTier}
-                    onClick={() => void handleRevokeSub()}
-                  >
-                    取消订阅
-                  </Button>
-                </div>
-              </FieldGroup>
-              </>
-              )}
+                    <Separator />
 
-              {(canAppointAdmin || canSiteRoles) && (
-                <>
-                  <Separator />
-                  <div className="flex flex-col gap-2">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium">站点角色</p>
-                      <p className="text-xs text-muted-foreground">
-                        点选可为该用户添加或移除站点角色，按权限从大到小排列，对方重新进入后生效。
-                      </p>
-                    </div>
+                    <FieldGroup className="gap-3">
+                      <h4 className="text-sm font-medium">每日刷新配额</h4>
+                      {refreshStatusLoading ? (
+                        <Skeleton className="h-24 w-full" />
+                      ) : detailRefreshStatus ? (
+                        <div className="flex flex-col gap-1.5 rounded-lg border border-border p-3 text-xs">
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">当前生效配额</span>
+                            <span className="font-medium text-foreground">
+                              {detailRefreshStatus.limit} 次/日
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">今日已用 / 剩余</span>
+                            <span className="font-medium text-foreground">
+                              {Math.max(0, detailRefreshStatus.limit - detailRefreshStatus.remaining)}{' '}
+                              / {detailRefreshStatus.remaining} 次
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">下次可刷新</span>
+                            <span className="font-medium text-foreground">
+                              {detailRefreshStatus.nextAvailableAt > 0
+                                ? formatTime(detailRefreshStatus.nextAvailableAt)
+                                : '现在即可'}
+                            </span>
+                          </div>
+                        </div>
+                      ) : null}
+                      <Field>
+                        <FieldLabel htmlFor="refresh-quota">
+                          每日手动刷新次数
+                          {detailUser.dailyRefreshQuotaOverridden ? (
+                            <Badge variant="secondary" className="ml-2 font-normal">
+                              站管指定
+                            </Badge>
+                          ) : null}
+                        </FieldLabel>
+                        <Input
+                          id="refresh-quota"
+                          type="number"
+                          min={0}
+                          max={100}
+                          value={refreshQuotaDraft}
+                          onChange={(e) => setRefreshQuotaDraft(e.target.value)}
+                          disabled={savingQuota}
+                        />
+                      </Field>
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={savingQuota}
+                          onClick={() => void saveRefreshQuota('save')}
+                        >
+                          {savingQuota ? '保存中…' : '保存配额'}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={savingQuota || !detailUser.dailyRefreshQuotaOverridden}
+                          onClick={() => void saveRefreshQuota('clear')}
+                        >
+                          清除覆盖
+                        </Button>
+                      </div>
+                    </FieldGroup>
+
+                    <Separator />
+
+                    <FieldGroup className="gap-3">
+                      <h4 className="text-sm font-medium">会员订阅</h4>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Field>
+                          <FieldLabel htmlFor="sub-tier-select">会员档位</FieldLabel>
+                          <Select
+                            value={subTierDraft}
+                            onValueChange={setSubTierDraft}
+                          >
+                            <SelectTrigger id="sub-tier-select" className="w-full">
+                              <SelectValue placeholder="选择档位" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectGroup>
+                                <SelectItem value="plus">Plus 会员（2 元/月）</SelectItem>
+                                <SelectItem value="pro">Pro 会员（7 元/月）</SelectItem>
+                              </SelectGroup>
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="sub-days">天数（1–365）</FieldLabel>
+                          <Input
+                            id="sub-days"
+                            type="number"
+                            min={1}
+                            max={365}
+                            value={subDaysDraft}
+                            onChange={(e) => setSubDaysDraft(e.target.value)}
+                            disabled={savingSub}
+                          />
+                        </Field>
+                      </div>
+                      {detailUser.subTier ? (
+                        <p className="text-xs text-muted-foreground">
+                          当前：{detailUser.subTier === 'pro' ? 'Pro 会员' : 'Plus 会员'}
+                          {detailUser.subExpireAt ? ` · 到期 ${new Date(detailUser.subExpireAt * 1000).toLocaleDateString('zh-CN')}` : ''}
+                        </p>
+                      ) : null}
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={savingSub || !subTierDraft}
+                          onClick={() => void handleGrantSub()}
+                        >
+                          {savingSub ? '处理中…' : detailUser.subTier ? '续期 / 更新' : '赋予会员'}
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={savingSub || !detailUser.subTier}
+                          onClick={() => void handleRevokeSub()}
+                        >
+                          取消订阅
+                        </Button>
+                      </div>
+                    </FieldGroup>
+                  </TabsContent>
+                )}
+
+                {(canAppointAdmin || canSiteRoles) && (
+                  <TabsContent value="roles" className="flex flex-col gap-3">
                     {siteRolesLoading ? (
                       <p className="text-xs text-muted-foreground">加载中…</p>
                     ) : (
@@ -1990,90 +1969,12 @@ function UserListPage({ scope }: { scope: UserScope }) {
                     )}
                     {canSiteRoles && !siteRolesLoading && siteRoles.length === 0 ? (
                       <p className="text-xs text-muted-foreground">
-                        还没有自建的站点角色，可到「角色与权限」页新建。
+                        暂无自定义站点角色
                       </p>
                     ) : null}
-                  </div>
-                </>
-              )}
-
-              <Separator />
-
-              <div className="flex flex-wrap gap-2">
-                <Button type="button" size="sm" variant="ghost" asChild>
-                  <Link
-                    to={
-                      detailUser.username
-                        ? `/profile/${detailUser.username}`
-                        : `/profile?id=${detailUser.userId}`
-                    }
-                  >
-                    打开资料
-                  </Link>
-                </Button>
-                {canSiteSync && (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={syncingId === detailUser.userId}
-                    >
-                      同步 OJ
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>
-                        同步「{detailUser.name || detailUser.username}」的 OJ 数据？
-                      </AlertDialogTitle>
-                      <AlertDialogDescription>
-                        将从该用户已绑定的各平台重新同步提交与比赛记录，可能需要一些时间。
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>取消</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => void handleSyncOj(detailUser.userId)}
-                      >
-                        确认同步
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                  </TabsContent>
                 )}
-                {canSiteDelete && (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button type="button" size="sm" variant="destructive">
-                      删除用户
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>确认彻底删除该用户？</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        确认删除用户「{detailUser.username}」？将清空其组织关系、粘贴板、OJ
-                        绑定、提交与比赛记录，且无法恢复。
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>取消</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => {
-                          void handleDelete(detailUser.userId)
-                          setDetailUser(null)
-                          setDetailRefreshStatus(null)
-                        }}
-                      >
-                        确认删除
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-                )}
-              </div>
+              </Tabs>
             </div>
           ) : null}
           <DialogFooter className="shrink-0 border-t px-6 py-4">
@@ -2181,12 +2082,10 @@ function UserListPage({ scope }: { scope: UserScope }) {
                 type="number"
                 min={1}
                 max={365}
+                placeholder="1–365"
                 value={freezeDaysDraft}
                 onChange={(e) => setFreezeDaysDraft(e.target.value)}
               />
-              <FieldDescription>
-                范围 1–365。可先用上方筛选预览名单，再在此一键暂停；也可勾选后点「暂停同步」。
-              </FieldDescription>
             </Field>
           </FieldGroup>
           <DialogFooter>
@@ -2286,17 +2185,6 @@ function UserBadgeRows({ u }: { u: UserListItem }) {
         title="已暂停自动同步"
       >
         已暂停同步
-      </Badge>,
-    )
-  } else if (!u.lastLoginAt) {
-    badges.push(
-      <Badge
-        key="no-active"
-        variant="outline"
-        className="text-[10px]"
-        title="还没记录最近活跃时间"
-      >
-        未记录活跃
       </Badge>,
     )
   }

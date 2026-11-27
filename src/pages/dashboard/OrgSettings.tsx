@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Link2Icon, Share2Icon } from 'lucide-react'
+import { Link2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthContext'
 import {
@@ -16,25 +16,20 @@ import { uploadImage } from '@/api/upload'
 import type { OrgInviteInfo, UserProfile } from '@shared/api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ImageUploadTile } from '@/components/image-upload-tile'
+import { PageShell } from '@/components/page-shell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { buildDomainShareUrl } from '@/lib/domain-hint'
 import { buildOrgInviteUrl } from '@/lib/org-invite'
@@ -69,8 +64,6 @@ export function DashboardOrgSettings() {
   const [addSearching, setAddSearching] = useState(false)
   const [sentInvites, setSentInvites] = useState<OrgInviteInfo[]>([])
   const [invitesLoading, setInvitesLoading] = useState(false)
-  /** 本域入口链接弹窗（非邀请） */
-  const [domainShareOpen, setDomainShareOpen] = useState(false)
 
   const domainShareKey = useMemo(() => {
     const slug = (currentOrg?.slug || '').trim()
@@ -200,94 +193,110 @@ export function DashboardOrgSettings() {
     canEditOrg || canAddMember || canReviewJoin || canViewInvite
   if (!hasOrgAdminAccess) {
     return (
-      <div className="p-6 text-sm text-muted-foreground">
-        你还没有本组织的设置权限。训练报告去「组织数据」看；要改品牌或邀请的话，找团队管理员开通。
-      </div>
+      <PageShell>
+        <p className="text-sm text-muted-foreground">
+          你还没有本组织的设置权限。训练报告去「组织数据」看；要改品牌或邀请的话，找团队管理员开通。
+        </p>
+      </PageShell>
     )
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <PageShell className="mx-auto w-full max-w-3xl gap-6">
       {canEditOrg ? (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">组织品牌与加入方式</CardTitle>
-          <CardDescription>{currentOrg?.name || '当前组织'}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {canEditInfo && (
-            <>
-              <div className="space-y-2">
-                <Label>组织名称（显示在侧栏）</Label>
-                <Input value={brandTitle} onChange={(e) => setBrandTitle(e.target.value)} />
-              </div>
-              <ImageUploadTile
-                label="组织 Logo"
-                value={brandLogo}
-                uploading={logoUploading}
-                sizeClass="size-28"
-                onFile={(file) => void onLogoUpload(file)}
-              />
-              <div className="space-y-2">
-                <Label>加入方式</Label>
-                <Select
-                  value={joinMode}
-                  onValueChange={setJoinMode}
-                >
-                  <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="auto">邀请码自动通过</SelectItem>
-                    <SelectItem value="review">需管理员审批</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </>
-          )}
-          {canTogglePolicy && (
-            <>
-              <div className="flex items-center justify-between">
-                <Label>周报邮件</Label>
-                <Switch
-                  checked={enableAiWeeklyEmail}
-                  onCheckedChange={setEnableAiWeeklyEmail}
+        <CardContent className="flex flex-col gap-4">
+          <FieldGroup className="gap-4">
+            {canEditInfo && (
+              <>
+                <Field>
+                  <FieldLabel htmlFor="org-brand-title">组织名称</FieldLabel>
+                  <Input
+                    id="org-brand-title"
+                    value={brandTitle}
+                    onChange={(e) => setBrandTitle(e.target.value)}
+                  />
+                </Field>
+                <ImageUploadTile
+                  label="组织 Logo"
+                  value={brandLogo}
+                  uploading={logoUploading}
+                  sizeClass="size-28"
+                  onFile={(file) => void onLogoUpload(file)}
                 />
-              </div>
-              <div className="flex items-center justify-between">
-                <Label>定时同步</Label>
-                <Switch checked={enableSpider} onCheckedChange={setEnableSpider} />
-              </div>
-            </>
-          )}
-          {canSitePolicy && (
-            <>
-              <div className="space-y-2">
-                <Label>数据同步间隔（分钟）</Label>
-                <Input
-                  type="number"
-                  value={spiderInterval}
-                  onChange={(e) => setSpiderInterval(Number(e.target.value))}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>日报发送时间</Label>
-                <Input
-                  value={emailSchedule}
-                  onChange={(e) => setEmailSchedule(e.target.value)}
-                  placeholder="例如 30 7 * * *，表示每天 7:30"
-                />
-                <p className="text-xs text-muted-foreground">
-                  例如每天 7:30 写作 30 7 * * *
-                </p>
-              </div>
-            </>
-          )}
+                <Field>
+                  <FieldLabel htmlFor="org-join-mode">加入方式</FieldLabel>
+                  <Select value={joinMode} onValueChange={setJoinMode}>
+                    <SelectTrigger id="org-join-mode" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="auto">邀请码自动通过</SelectItem>
+                        <SelectItem value="review">需管理员审批</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+              </>
+            )}
+            {canTogglePolicy && (
+              <>
+                <Field orientation="horizontal" className="justify-between">
+                  <FieldLabel htmlFor="org-weekly-email">周报邮件</FieldLabel>
+                  <Switch
+                    id="org-weekly-email"
+                    checked={enableAiWeeklyEmail}
+                    onCheckedChange={setEnableAiWeeklyEmail}
+                  />
+                </Field>
+                <Field orientation="horizontal" className="justify-between">
+                  <FieldLabel htmlFor="org-spider">定时同步</FieldLabel>
+                  <Switch
+                    id="org-spider"
+                    checked={enableSpider}
+                    onCheckedChange={setEnableSpider}
+                  />
+                </Field>
+              </>
+            )}
+            {canSitePolicy && (
+              <>
+                <Field>
+                  <FieldLabel htmlFor="org-spider-interval">
+                    数据同步间隔（分钟）
+                  </FieldLabel>
+                  <Input
+                    id="org-spider-interval"
+                    type="number"
+                    value={spiderInterval}
+                    onChange={(e) => setSpiderInterval(Number(e.target.value))}
+                  />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="org-email-schedule">日报发送时间</FieldLabel>
+                  <Input
+                    id="org-email-schedule"
+                    value={emailSchedule}
+                    onChange={(e) => setEmailSchedule(e.target.value)}
+                    placeholder="例如 30 7 * * *（每天 7:30）"
+                  />
+                </Field>
+              </>
+            )}
+          </FieldGroup>
           {!canSitePolicy && (
             <p className="text-xs text-muted-foreground">
-              由站点管理员配置：数据同步每 {spiderInterval} 分钟 · 日报发送：
+              数据同步每 {spiderInterval} 分钟 · 日报发送：
               {emailSchedule || '—'}
             </p>
           )}
-          <Button onClick={() => void save()}>保存设置</Button>
+          <div>
+            <Button onClick={() => void save()}>保存设置</Button>
+          </div>
         </CardContent>
       </Card>
       ) : null}
@@ -296,9 +305,6 @@ export function DashboardOrgSettings() {
       <Card id="org-invite" className="scroll-mt-20">
         <CardHeader>
           <CardTitle className="text-base">邀请加入</CardTitle>
-          <CardDescription>
-            复制邀请链接或邀请码发给队员。
-          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -321,7 +327,7 @@ export function DashboardOrgSettings() {
             {canRotateInvite ? (
               <ConfirmDialog
                 title="更换团队邀请码？"
-                description="更换后旧邀请码与旧邀请链接立即失效。确定继续？"
+                description="更换后旧邀请码与旧邀请链接立即失效。"
                 confirmLabel="更换"
                 onConfirm={() =>
                   void rotateInvite(orgId).then((r) => {
@@ -362,86 +368,42 @@ export function DashboardOrgSettings() {
       ) : null}
 
       {canEditOrg ? (
-      <>
       <Card>
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <CardTitle className="text-base">本域入口</CardTitle>
-            <CardDescription>
-              发给本组织成员，打开后会切到本域；不能用来邀请新人。
-            </CardDescription>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!domainShareKey}
-            onClick={() => setDomainShareOpen(true)}
-          >
-            <Share2Icon data-icon="inline-start" />
-            分享本域链接
-          </Button>
+        <CardHeader>
+          <CardTitle className="text-base">本域入口</CardTitle>
+          <CardDescription>
+            仅供现有成员直达本组织，不可用于邀请新人
+          </CardDescription>
         </CardHeader>
-      </Card>
-
-      <Dialog open={domainShareOpen} onOpenChange={setDomainShareOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>分享本域链接</DialogTitle>
-            <DialogDescription asChild>
-              <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-                <p className="font-medium text-foreground">
-                  这不是邀请链接，不会把任何人拉进组织。
-                </p>
-                <p>
-                  已经加入「{currentOrg?.name || '本组织'}」的成员打开后，会默认切到本域（网站各处都会生效），直到对方自己换组织。
-                </p>
-                <p>
-                  还没加入的人打开后，只会留在公共域或自己原来的组织，不会自动成为成员。要加人请用上方的邀请链接或邀请码。
-                </p>
-              </div>
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="domain-share-url">链接</Label>
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Input
-                id="domain-share-url"
-                readOnly
-                value={domainShareUrl}
-                className="font-mono text-xs sm:text-sm"
-                onFocus={(e) => e.target.select()}
-              />
-              <Button
-                type="button"
-                className="shrink-0"
-                disabled={!domainShareUrl}
-                onClick={copyDomainShareUrl}
-              >
-                <Link2Icon data-icon="inline-start" />
-                复制链接
-              </Button>
-            </div>
-          </div>
-          <DialogFooter>
+        <CardContent>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Input
+              id="domain-share-url"
+              aria-label="本域入口链接"
+              readOnly
+              value={domainShareUrl}
+              className="font-mono text-xs sm:text-sm"
+              onFocus={(e) => e.target.select()}
+            />
             <Button
               type="button"
               variant="outline"
-              onClick={() => setDomainShareOpen(false)}
+              className="shrink-0"
+              disabled={!domainShareUrl}
+              onClick={copyDomainShareUrl}
             >
-              关闭
+              <Link2Icon data-icon="inline-start" />
+              复制链接
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      </>
+          </div>
+        </CardContent>
+      </Card>
       ) : null}
 
       {canReviewJoin ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">加入审批</CardTitle>
-            <CardDescription>审核通过邀请码提交的加入申请</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild size="sm" variant="outline">
@@ -452,92 +414,87 @@ export function DashboardOrgSettings() {
       ) : null}
 
       {canAddMember ? (
-      <>
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">邀请加入本组织</CardTitle>
-          <CardDescription>按昵称或用户名搜索，发送加入邀请；对方同意后才成为成员。</CardDescription>
+          <CardTitle className="text-base">邀请成员</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
-          <Input
-            placeholder="站内昵称或用户名"
-            value={addSearch}
-            onChange={(e) => setAddSearch(e.target.value)}
-          />
-          {addSearching && (
-            <p className="text-xs text-muted-foreground">搜索中…</p>
-          )}
-          {addCandidates.map((c) => (
-            <div
-              key={c.userId}
-              className="flex items-center justify-between rounded border px-3 py-2 text-sm"
-            >
-              <span>
-                {c.name}
-                {c.username ? (
-                  <span className="ml-1 text-muted-foreground">@{c.username}</span>
-                ) : null}
-              </span>
-              <Button
-                size="sm"
-                onClick={() =>
-                  void inviteOrgMember({ orgId, userId: c.userId }).then((r) => {
-                    if (r.success) {
-                      toast.success(r.message || '已发送邀请')
-                      setAddSearch('')
-                      setAddCandidates([])
-                      void refreshSentInvites()
-                    } else toast.error(r.message)
-                  })
-                }
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Input
+              aria-label="搜索站内昵称或用户名"
+              placeholder="搜索站内昵称或用户名"
+              value={addSearch}
+              onChange={(e) => setAddSearch(e.target.value)}
+            />
+            {addSearching && (
+              <p className="text-xs text-muted-foreground">搜索中…</p>
+            )}
+            {addCandidates.map((c) => (
+              <div
+                key={c.userId}
+                className="flex items-center justify-between rounded border px-3 py-2 text-sm"
               >
-                邀请
-              </Button>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">发出的邀请</CardTitle>
-          <CardDescription>等待对方同意的邀请；不需要了可以撤回。</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {invitesLoading && (
-            <p className="text-sm text-muted-foreground">加载中…</p>
-          )}
-          {!invitesLoading && sentInvites.length === 0 && (
-            <p className="text-sm text-muted-foreground">还没有待同意的邀请</p>
-          )}
-          {sentInvites.map((inv) => (
-            <div
-              key={inv.id}
-              className="flex items-center justify-between rounded border px-3 py-2 text-sm"
-            >
-              <span className="min-w-0 truncate">
-                {inv.name || inv.username}
-                {inv.username ? (
-                  <span className="ml-1 text-muted-foreground">@{inv.username}</span>
-                ) : null}
-              </span>
-              <ConfirmDialog
-                title="撤回这条邀请？"
-                description="对方将收不到这条邀请，之后需要可以重新邀请。"
-                confirmLabel="撤回"
-                onConfirm={() => void onCancelInvite(inv.id)}
-              >
-                <Button variant="outline" size="sm">
-                  撤回
+                <span>
+                  {c.name}
+                  {c.username ? (
+                    <span className="ml-1 text-muted-foreground">@{c.username}</span>
+                  ) : null}
+                </span>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    void inviteOrgMember({ orgId, userId: c.userId }).then((r) => {
+                      if (r.success) {
+                        toast.success(r.message || '已发送邀请')
+                        setAddSearch('')
+                        setAddCandidates([])
+                        void refreshSentInvites()
+                      } else toast.error(r.message)
+                    })
+                  }
+                >
+                  邀请
                 </Button>
-              </ConfirmDialog>
-            </div>
-          ))}
+              </div>
+            ))}
+          </div>
+
+          <Separator />
+
+          <div className="flex flex-col gap-2">
+            <h4 className="text-sm font-medium">已发出</h4>
+            {invitesLoading && (
+              <p className="text-sm text-muted-foreground">加载中…</p>
+            )}
+            {!invitesLoading && sentInvites.length === 0 && (
+              <p className="text-sm text-muted-foreground">暂无待同意的邀请</p>
+            )}
+            {sentInvites.map((inv) => (
+              <div
+                key={inv.id}
+                className="flex items-center justify-between rounded border px-3 py-2 text-sm"
+              >
+                <span className="min-w-0 truncate">
+                  {inv.name || inv.username}
+                  {inv.username ? (
+                    <span className="ml-1 text-muted-foreground">@{inv.username}</span>
+                  ) : null}
+                </span>
+                <ConfirmDialog
+                  title="撤回这条邀请？"
+                  confirmLabel="撤回"
+                  onConfirm={() => void onCancelInvite(inv.id)}
+                >
+                  <Button variant="outline" size="sm">
+                    撤回
+                  </Button>
+                </ConfirmDialog>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
-      </>
       ) : null}
-
-    </div>
+    </PageShell>
   )
 }

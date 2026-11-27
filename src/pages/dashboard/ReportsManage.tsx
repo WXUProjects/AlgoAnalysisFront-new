@@ -16,9 +16,11 @@ import { useListQueryState } from '@/hooks/use-list-query-state'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -191,7 +193,7 @@ export function DashboardReportsManage() {
 
   const emptyText = useMemo(() => {
     const tabLabel = SOURCE_TABS.find((t) => t.value === tab)?.label ?? ''
-    if (status === 'pending') return `没有待处理的${tabLabel}举报，太棒了`
+    if (status === 'pending') return `没有待处理的${tabLabel}举报`
     return `没有符合筛选条件的${tabLabel}举报`
   }, [tab, status])
 
@@ -207,14 +209,7 @@ export function DashboardReportsManage() {
 
   return (
     <PageShell className="gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-semibold">用户举报</h3>
-          <p className="text-sm text-muted-foreground">
-            处理对博客、题解与评论的举报。
-          </p>
-        </div>
-      </div>
+      <h3 className="font-semibold">用户举报</h3>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs
@@ -241,11 +236,13 @@ export function DashboardReportsManage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {STATUS_OPTIONS.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
+            <SelectGroup>
+              {STATUS_OPTIONS.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
           </SelectContent>
         </Select>
       </div>
@@ -257,11 +254,11 @@ export function DashboardReportsManage() {
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
-            {emptyText}
-          </CardContent>
-        </Card>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>{emptyText}</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       ) : (
         <div className="flex flex-col gap-2">
           {rows.map((r) => (

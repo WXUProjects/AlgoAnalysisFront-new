@@ -28,7 +28,7 @@ export function BlogSubsiteBar({
   const loginHref = `/login?redirect=${encodeURIComponent(returnPath || `/blog/${username}`)}`
 
   return (
-    <div
+    <nav
       className={cn(
         'blog-subsite-bar flex h-8 shrink-0 items-center justify-between gap-2 border-b px-3 text-[11px] leading-none sm:px-4 sm:text-xs',
         variant === 'default' &&
@@ -39,8 +39,7 @@ export function BlogSubsiteBar({
           'border-[var(--mz-border)] bg-[var(--mz-card)]/70 text-[var(--mz-text-50)]',
         className,
       )}
-      role="region"
-      aria-label="主站分站提示"
+      aria-label="主站导航"
     >
       <p className="min-w-0 truncate">
         <span
@@ -51,19 +50,16 @@ export function BlogSubsiteBar({
             variant === 'mizuki' && 'text-[var(--mz-text)]',
           )}
         >
-          {siteTitle} 分站
+          {siteTitle}
         </span>
       </p>
       <div className="flex min-w-0 shrink-0 items-center gap-2.5">
-        <span className="hidden max-w-[12rem] truncate opacity-80 sm:inline sm:max-w-none">
-          登录后可开通个人博客
-        </span>
         <Link
           to="/"
           className="inline-flex items-center gap-0.5 font-medium underline-offset-2 hover:underline"
           title={`返回 ${siteTitle}`}
         >
-          <ArrowLeftIcon className="size-3 opacity-70" />
+          <ArrowLeftIcon className="size-3 opacity-70" aria-hidden />
           主站
         </Link>
         {ready && !isLogin ? (
@@ -71,11 +67,11 @@ export function BlogSubsiteBar({
             to={loginHref}
             className="inline-flex items-center gap-0.5 font-medium underline-offset-2 hover:underline"
           >
-            <LogInIcon className="size-3 opacity-70" />
+            <LogInIcon className="size-3 opacity-70" aria-hidden />
             登录
           </Link>
         ) : null}
       </div>
-    </div>
+    </nav>
   )
 }

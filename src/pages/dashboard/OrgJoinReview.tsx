@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -105,30 +104,18 @@ export function DashboardOrgJoinReview() {
 
   return (
     <PageShell className="gap-3">
-      <div>
-        <h3 className="font-semibold">加入审批</h3>
-        <p className="text-sm text-muted-foreground">
-          审核通过邀请码或公开入口提交的加入申请。通过后对方成为本组织成员。
-        </p>
-      </div>
-
       <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="space-y-1 border-b px-4 py-3">
+        <CardHeader className="border-b px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="text-base">待审批</CardTitle>
+            <CardTitle className="text-base">加入审批</CardTitle>
             {list.length > 0 ? (
               <Badge variant="destructive">{list.length}</Badge>
             ) : null}
           </div>
-          <CardDescription>
-            {currentOrg?.name
-              ? `当前组织：${currentOrg.name}`
-              : '当前组织待审申请'}
-          </CardDescription>
         </CardHeader>
         <CardContent className="px-0 py-0">
           {loading ? (
-            <div className="space-y-2 p-4">
+            <div className="flex flex-col gap-2 p-4">
               <Skeleton className="h-12 w-full" />
               <Skeleton className="h-12 w-full" />
             </div>

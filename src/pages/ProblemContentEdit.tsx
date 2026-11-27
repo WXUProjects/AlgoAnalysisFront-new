@@ -16,7 +16,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -25,6 +24,7 @@ import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -209,6 +209,7 @@ export function ProblemContentEdit() {
             value={titleInput}
             onChange={(e) => setTitleInput(e.target.value)}
             placeholder="题目标题（可选，不填则不改）"
+            aria-label="题目标题"
             className="max-w-xl"
             disabled={saving}
           />
@@ -228,48 +229,44 @@ export function ProblemContentEdit() {
           <CardTitle className="text-base">
             {canReview ? '编辑题目' : '建议修改题目'}
           </CardTitle>
-          <CardDescription>
-            {canReview
-              ? '可改题面、标签与难度，保存后立即生效。'
-              : '可改题面、标签与难度，提交后要管理员审核通过才展示。'}
-          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 px-4 pt-1">
-          <Field>
-            <FieldLabel htmlFor="edit-content-difficulty">难度</FieldLabel>
-            <Select
-              value={difficultyInput || DIFFICULTY_NONE}
-              onValueChange={(v) =>
-                setDifficultyInput(v === DIFFICULTY_NONE ? '' : v)
-              }
-              disabled={saving}
-            >
-              <SelectTrigger id="edit-content-difficulty" className="max-w-xs">
-                <SelectValue placeholder="选择难度" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={DIFFICULTY_NONE}>未设置</SelectItem>
-                {DIFFICULTY_OPTIONS.map((d) => (
-                  <SelectItem key={d} value={d}>
-                    {d}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="edit-content-tags">标签</FieldLabel>
-            <TagInput
-              id="edit-content-tags"
-              value={selectedTags}
-              onChange={setSelectedTags}
-              suggestions={allTags}
-              disabled={saving}
-            />
-            <p className="text-xs text-muted-foreground">
-              点选已有标签，或输入后回车新建。也能在详情页单独改标签。
-            </p>
-          </Field>
+          <div className="grid gap-3 sm:grid-cols-[12rem_1fr]">
+            <Field>
+              <FieldLabel htmlFor="edit-content-difficulty">难度</FieldLabel>
+              <Select
+                value={difficultyInput || DIFFICULTY_NONE}
+                onValueChange={(v) =>
+                  setDifficultyInput(v === DIFFICULTY_NONE ? '' : v)
+                }
+                disabled={saving}
+              >
+                <SelectTrigger id="edit-content-difficulty">
+                  <SelectValue placeholder="选择难度" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value={DIFFICULTY_NONE}>未设置</SelectItem>
+                    {DIFFICULTY_OPTIONS.map((d) => (
+                      <SelectItem key={d} value={d}>
+                        {d}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="edit-content-tags">标签</FieldLabel>
+              <TagInput
+                id="edit-content-tags"
+                value={selectedTags}
+                onChange={setSelectedTags}
+                suggestions={allTags}
+                disabled={saving}
+              />
+            </Field>
+          </div>
           {!canReview && (
             <Field>
               <FieldLabel htmlFor="edit-content-note">说明（可选）</FieldLabel>

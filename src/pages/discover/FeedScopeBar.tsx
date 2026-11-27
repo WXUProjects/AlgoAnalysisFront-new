@@ -32,12 +32,15 @@ export function FeedScopeBar({
       <div
         data-discover-feed-scope=""
         data-variant="rail"
+        role="group"
+        aria-label="提交范围"
         className={cn('flex flex-col gap-0.5', className)}
       >
         {options.map(({ key, label }) => (
           <button
             key={key}
             type="button"
+            aria-pressed={feedScope === key}
             onClick={() => onFeedScope(key)}
             className={cn(
               'rounded-md px-2.5 py-1.5 text-left text-sm transition-colors',
@@ -59,11 +62,11 @@ export function FeedScopeBar({
       data-variant="chips"
       className={cn('flex flex-col gap-1.5', className)}
     >
-      <p className="text-xs font-medium text-muted-foreground">提交范围</p>
       <ToggleGroup
         type="single"
         variant="outline"
         size="sm"
+        aria-label="提交范围"
         value={feedScope}
         onValueChange={(v) => {
           if (v === 'org' || v === 'following' || v === 'mine') {

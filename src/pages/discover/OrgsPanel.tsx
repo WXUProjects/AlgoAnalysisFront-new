@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { Building2Icon, SearchIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { discoverOrgs, joinOrg } from '@/api/org'
@@ -10,7 +11,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -20,20 +20,18 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
 import {
   Empty,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 
@@ -129,31 +127,28 @@ export function OrgsPanel({
   return (
     <>
       <Card data-discover-orgs-panel="" className="gap-0 overflow-hidden py-0">
-        <CardHeader className="border-b px-4 py-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Building2Icon className="size-4 text-muted-foreground" />
-            发现组织
-          </CardTitle>
-          <CardDescription>
-            浏览可加入的团队；加入需团队邀请码
-          </CardDescription>
-          <CardAction>
-            <form
-              className="flex flex-wrap items-center gap-2"
-              onSubmit={runOrgSearch}
-            >
-              <Input
-                className="w-40 sm:w-48"
-                value={qInput}
-                onChange={(e) => setQInput(e.target.value)}
-                placeholder="筛选组织名称"
-              />
-              <Button type="submit" size="sm" variant="outline">
-                <SearchIcon data-icon="inline-start" />
-                筛选
-              </Button>
-            </form>
-          </CardAction>
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
+          <form
+            className="flex flex-1 flex-wrap items-center gap-2"
+            onSubmit={runOrgSearch}
+          >
+            <Input
+              className="w-40 sm:w-52"
+              value={qInput}
+              onChange={(e) => setQInput(e.target.value)}
+              placeholder="筛选组织名称"
+              aria-label="筛选组织名称"
+            />
+            <Button type="submit" size="sm" variant="outline">
+              <SearchIcon data-icon="inline-start" />
+              筛选
+            </Button>
+          </form>
+          {!isLogin ? (
+            <Button asChild size="sm">
+              <Link to="/login">登录</Link>
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent className="p-4">
           {/* 中栏固定宽度内最多两列，避免撑破三栏布局 */}
@@ -177,58 +172,52 @@ export function OrgsPanel({
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
-                      <CardTitle className="truncate text-base">
-                        {o.name}
-                      </CardTitle>
+                      <div className="flex items-center gap-1.5">
+                        <CardTitle className="truncate text-base">
+                          {o.name}
+                        </CardTitle>
+                        {o.isCurrent ? (
+                          <Badge variant="default" className="shrink-0">
+                            当前
+                          </Badge>
+                        ) : null}
+                      </div>
                       <CardDescription className="mt-1">
                         {o.memberCount} 人
                       </CardDescription>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {o.isSystem ? (
-                          <Badge variant="secondary">系统组织</Badge>
-                        ) : null}
-                        {o.isCurrent ? (
-                          <Badge variant="default">当前</Badge>
-                        ) : null}
-                        {o.isMember && !o.isCurrent ? (
-                          <Badge variant="outline">已加入</Badge>
-                        ) : null}
-                      </div>
                     </div>
                   </CardHeader>
-                  <CardFooter className="px-4">
-                    {!isLogin ? (
-                      <p className="text-xs text-muted-foreground">
-                        登录后可加入或切换组织
-                      </p>
-                    ) : o.isMember ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={o.isCurrent ? 'secondary' : 'default'}
-                        disabled={o.isCurrent || switching === o.id}
-                        onClick={() => void handleSwitch(o)}
-                      >
-                        {switching === o.id ? (
-                          <Spinner data-icon="inline-start" />
-                        ) : null}
-                        {o.isCurrent ? '当前组织' : '切换到此组织'}
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setJoinTarget(o)
-                          setInviteCode('')
-                          setDisplayName('')
-                        }}
-                      >
-                        加入
-                      </Button>
-                    )}
-                  </CardFooter>
+                  {isLogin ? (
+                    <CardFooter className="px-4">
+                      {o.isMember ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={o.isCurrent ? 'secondary' : 'default'}
+                          disabled={o.isCurrent || switching === o.id}
+                          onClick={() => void handleSwitch(o)}
+                        >
+                          {switching === o.id ? (
+                            <Spinner data-icon="inline-start" />
+                          ) : null}
+                          {o.isCurrent ? '当前组织' : '切换到此组织'}
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setJoinTarget(o)
+                            setInviteCode('')
+                            setDisplayName('')
+                          }}
+                        >
+                          加入
+                        </Button>
+                      )}
+                    </CardFooter>
+                  ) : null}
                 </Card>
               ))}
             {!loading && !list.length && (
@@ -238,10 +227,9 @@ export function OrgsPanel({
                     <EmptyMedia variant="icon">
                       <Building2Icon />
                     </EmptyMedia>
-                    <EmptyTitle>暂时还没有组织</EmptyTitle>
-                    <EmptyDescription>
-                      {q ? '没有匹配的组织名称' : '暂时还没有可展示的组织'}
-                    </EmptyDescription>
+                    <EmptyTitle>
+                      {q ? '没有匹配的组织' : '暂时还没有组织'}
+                    </EmptyTitle>
                   </EmptyHeader>
                 </Empty>
               </div>
@@ -268,32 +256,30 @@ export function OrgsPanel({
           if (!open) setJoinTarget(null)
         }}
       >
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>加入「{joinTarget?.name}」</DialogTitle>
-            <DialogDescription>
-              请输入该组织的团队邀请码，并填写你在组织内的名称。
-            </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="join-code">团队邀请码</Label>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="join-code">团队邀请码</FieldLabel>
               <Input
                 id="join-code"
                 value={inviteCode}
                 onChange={(e) => setInviteCode(e.target.value)}
                 placeholder="邀请码"
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="join-name">组织内名称</Label>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="join-name">组织内名称</FieldLabel>
               <Input
                 id="join-name"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="在组织里显示的名字"
-              />            </div>
-          </div>
+              />
+            </Field>
+          </FieldGroup>
           <DialogFooter>
             <Button
               type="button"

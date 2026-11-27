@@ -8,13 +8,12 @@ import { useAuth } from '@/auth/AuthContext'
 import { mergeCursorPage, sortByTimeDesc } from '@/lib/discover-feed'
 import {
   Empty,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
 import { Button } from '@/components/ui/button'
-import { CompassIcon, NewspaperIcon } from 'lucide-react'
+import { CompassIcon } from 'lucide-react'
 import { FeedPreviewSheet } from './FeedPreviewSheet'
 import {
   mapActivityToStreamItem,
@@ -29,8 +28,6 @@ import type { DiscoverStreamItem, PreviewTarget } from './types'
  */
 export function RecommendStream() {
   const { currentOrg } = useAuth()
-  const isPublicOrg =
-    !currentOrg || Boolean(currentOrg.isSystem) || currentOrg.slug === 'public'
   const [items, setItems] = useState<DiscoverStreamItem[]>([])
   const [hasMore, setHasMore] = useState(true)
   const [loading, setLoading] = useState(false)
@@ -129,30 +126,6 @@ export function RecommendStream() {
   return (
     <>
       <div data-discover-recommend-stream="" className="flex min-w-0 flex-col">
-        <div className="mb-1 flex flex-wrap items-start justify-between gap-2 px-0.5">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-sm font-medium">
-              <CompassIcon className="size-3.5 text-muted-foreground" />
-              推荐
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {isPublicOrg
-                ? '全站博客、讨论与精选文章'
-                : '本组织博客、讨论与精选文章'}
-            </p>
-          </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 gap-1 px-2 text-xs text-muted-foreground"
-            asChild
-          >
-            <Link to="/blog-plaza">
-              <NewspaperIcon className="size-3.5" />
-              博客广场
-            </Link>
-          </Button>
-        </div>
         <VirtualFeedList
           items={items}
           hasMore={hasMore}
@@ -167,11 +140,6 @@ export function RecommendStream() {
                   <CompassIcon />
                 </EmptyMedia>
                 <EmptyTitle>还没有可推荐的内容</EmptyTitle>
-                <EmptyDescription>
-                  {isPublicOrg
-                    ? '全站有新的博客或讨论，会出现在这里。也可以切到「提交动态」看时间线。'
-                    : '本组织有新的博客或讨论，会出现在这里。也可以切到「提交动态」看时间线。'}
-                </EmptyDescription>
               </EmptyHeader>
               <Button variant="outline" size="sm" className="mt-2" asChild>
                 <Link to="/blog-plaza">逛博客广场</Link>

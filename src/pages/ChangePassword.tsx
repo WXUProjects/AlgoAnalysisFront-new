@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -45,11 +44,8 @@ export function ChangePassword() {
   return (
     <PageShell className="items-center justify-center" stagger={false}>
       <Card className="w-full max-w-sm gap-4 py-4 motion-lift">
-        <CardHeader className="gap-1 px-4">
+        <CardHeader className="px-4">
           <CardTitle>修改密码</CardTitle>
-          <CardDescription>
-            验证当前密码后设新密码。若忘了当前密码，可在登录页用邮箱找回。
-          </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <CardContent className="px-4">

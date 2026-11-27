@@ -131,7 +131,7 @@ export function PasteView() {
   return (
     <PageShell className="mx-auto w-full max-w-4xl gap-4 p-6">
       <Card className="gap-3">
-        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <CardTitle className="text-lg">
               {data.title || '未命名粘贴'}
@@ -141,7 +141,8 @@ export function PasteView() {
               {data.createdAt ? ` · ${formatTime(String(data.createdAt))}` : ''}
               {data.expireAt
                 ? ` · 将于 ${formatTime(String(data.expireAt))} 失效`
-                : ' · 不过期'}            </CardDescription>
+                : ' · 不过期'}
+            </CardDescription>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" size="sm" variant="outline" onClick={() => void copyLink()}>
@@ -149,15 +150,16 @@ export function PasteView() {
             </Button>
             <Button type="button" size="sm" variant="secondary" onClick={() => void copyContent()}>
               {copied ? (
-                <CheckIcon className="size-4" />
+                <CheckIcon data-icon="inline-start" aria-hidden="true" />
               ) : (
-                <CopyIcon className="size-4" />
+                <CopyIcon data-icon="inline-start" aria-hidden="true" />
               )}
               复制全文
             </Button>
             <Button type="button" size="sm" asChild>
               <Link to="/tools/paste">再发一条</Link>
-            </Button>          </div>
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           <CodeHighlight code={data.content || ''} language={data.language} />

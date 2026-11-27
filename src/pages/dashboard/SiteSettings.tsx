@@ -19,14 +19,15 @@ import {
   CardContent,
   CardFooter,
 } from '@/components/ui/card'
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { Perm } from '@/lib/permissions'
 import { formatTime } from '@/lib/format'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Copy } from 'lucide-react'
 import {
   buildSectionPayload,
   sectionDirty,
@@ -752,7 +753,7 @@ export function DashboardSiteSettings() {
           </FieldGroup>
         </CollapsibleCard>
 
-        <CollapsibleCard title="邮件" description="验证码、找回密码、日报/周报、审核提醒" footer={<CardSaveButton section="email" />}>
+        <CollapsibleCard title="邮件" footer={<CardSaveButton section="email" />}>
           <FieldGroup className="gap-3">
             <div className="flex items-center gap-1.5 text-xs">
               <span
@@ -774,33 +775,25 @@ export function DashboardSiteSettings() {
               <FieldLabel htmlFor="admin-notify-emails">
                 审核 / 举报邮件接收人
               </FieldLabel>
-              <textarea
+              <Textarea
                 id="admin-notify-emails"
                 value={adminNotifyEmails}
                 onChange={(e) => { setAdminNotifyEmails(e.target.value); bump('email') }}
-                placeholder={'admin@example.com\nops@example.com'}
+                placeholder={'每行或逗号分隔，留空发给全部站管'}
                 rows={2}
-                className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex w-full min-w-0 rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
               />
-              <p className="text-xs text-muted-foreground">
-                每行或逗号分隔；留空则发给全部站点管理员
-              </p>
             </Field>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="ops-notify-emails">
                 运维告警邮件接收人
               </FieldLabel>
-              <textarea
+              <Textarea
                 id="ops-notify-emails"
                 value={opsNotifyEmails}
                 onChange={(e) => { setOpsNotifyEmails(e.target.value); bump('email') }}
-                placeholder={'ops@example.com\nops2@example.com'}
+                placeholder={'每行或逗号分隔，留空不发告警'}
                 rows={2}
-                className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex w-full min-w-0 rounded-md border px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
               />
-              <p className="text-xs text-muted-foreground">
-                每行或逗号分隔；留空则运维告警不发邮件
-              </p>
             </Field>
             <Field className="gap-1.5">
               <FieldLabel htmlFor="data-disk-path">运维磁盘统计目录</FieldLabel>
@@ -811,9 +804,6 @@ export function DashboardSiteSettings() {
                 placeholder="/data"
                 autoComplete="off"
               />
-              <p className="text-xs text-muted-foreground">
-                数据盘挂载点，运维页磁盘使用率按它统计；留空默认 /data（未挂载回退系统盘 /）
-              </p>
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field className="gap-1.5">
@@ -909,7 +899,7 @@ export function DashboardSiteSettings() {
           </FieldGroup>
         </CollapsibleCard>
 
-        <CollapsibleCard title="AI 服务" description="日报/周报模型 + 题库分析" footer={<CardSaveButton section="ai" />}>
+        <CollapsibleCard title="AI 服务" footer={<CardSaveButton section="ai" />}>
           <FieldGroup className="gap-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
               <span className="inline-flex items-center gap-1.5">
@@ -1044,7 +1034,7 @@ export function DashboardSiteSettings() {
           </FieldGroup>
         </CollapsibleCard>
 
-        <CollapsibleCard title="又拍云图床" description="博客与题解图片上传" footer={<CardSaveButton section="upyun" />}>
+        <CollapsibleCard title="又拍云图床" footer={<CardSaveButton section="upyun" />}>
           <FieldGroup className="gap-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field className="gap-1.5">
@@ -1123,18 +1113,49 @@ export function DashboardSiteSettings() {
 
         <CollapsibleCard
           title="OJ 爬虫账号"
-          description="同步用户提交记录"
           footer={<CardSaveButton section="oj" />}
         >
           <div className="mb-3 grid gap-2 sm:grid-cols-2">
             <Field className="gap-1">
               <FieldLabel htmlFor="oj-proxy-base-url">Cloudflare 代理地址</FieldLabel>
-              <Input id="oj-proxy-base-url" value={ojProxyBaseUrl} onChange={(e) => { setOjProxyBaseUrl(e.target.value); bump('oj') }} placeholder="https://proxy.example.workers.dev" autoComplete="off" />
+              <div className="flex gap-2">
+                <Input
+                  id="oj-proxy-base-url"
+                  className="flex-1"
+                  value={ojProxyBaseUrl}
+                  onChange={(e) => { setOjProxyBaseUrl(e.target.value); bump('oj') }}
+                  placeholder="https://proxy.example.workers.dev"
+                  autoComplete="off"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  disabled={testingOjProxy || !ojProxyBaseUrl.trim()}
+                  onClick={async () => {
+                    setTestingOjProxy(true)
+                    const r = await testOjProxy(ojProxyBaseUrl.trim())
+                    setTestingOjProxy(false)
+                    if (r.success) toast.success('代理连接正常')
+                    else toast.error(r.message || '代理连接失败')
+                  }}
+                >
+                  {testingOjProxy ? <Spinner data-icon="inline-start" /> : null}
+                  检测链接
+                </Button>
+              </div>
             </Field>
             <Field className="gap-1">
               <FieldLabel htmlFor="oj-proxy-secret">代理密钥</FieldLabel>
-              <Input id="oj-proxy-secret" type="password" value={ojProxySecret} onChange={(e) => { setOjProxySecret(e.target.value); setClearOjProxySecret(false); bump('oj') }} placeholder={ojProxySecretSet ? '已保存；留空表示不修改' : '代理密钥'} autoComplete="new-password" />
-              <Button type="button" variant="outline" size="sm" disabled={testingOjProxy || !ojProxyBaseUrl.trim()} onClick={async () => { setTestingOjProxy(true); const r = await testOjProxy(ojProxyBaseUrl.trim()); setTestingOjProxy(false); r.success ? toast.success('代理连接正常') : toast.error(r.message || '代理连接失败') }}>检测链接</Button>
+              <Input
+                id="oj-proxy-secret"
+                type="password"
+                value={ojProxySecret}
+                onChange={(e) => { setOjProxySecret(e.target.value); setClearOjProxySecret(false); bump('oj') }}
+                placeholder={ojProxySecretSet ? '已保存；留空不修改' : '代理密钥'}
+                autoComplete="new-password"
+              />
             </Field>
           </div>
           <FieldGroup className="gap-2">
@@ -1188,7 +1209,7 @@ export function DashboardSiteSettings() {
                   </CollapsibleTrigger>
                 </div>
                 <CollapsibleContent>
-                  <div className="space-y-2 border-x border-b px-3 py-3">
+                  <div className="flex flex-col gap-2 border-x border-b px-3 py-3">
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Field className="gap-1">
                         <FieldLabel htmlFor={`oj-${oj.key}-username`}>用户名</FieldLabel>
@@ -1249,11 +1270,6 @@ export function DashboardSiteSettings() {
                         </div>
                       </Field>
                     </div>
-                    {oj.key === 'qoj' ? (
-                      <p className="text-xs text-muted-foreground">
-                        QOJ 密码和登录验证不是必填。用户提交由浏览器插件同步，Cloudflare 拦住服务端登录时也可以保存。
-                      </p>
-                    ) : null}
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
@@ -1286,7 +1302,6 @@ export function DashboardSiteSettings() {
 
         <CollapsibleCard
           title="支付FM（在线支付）"
-          description="用户赞助：跳转支付FM完成赞助；赞助费用用于维持基本运维与 AI 需求。未配置完整时「赞助支持」入口不展示"
           defaultOpen={!payfmSecretSet}
           footer={<CardSaveButton section="payment" />}
         >
@@ -1331,9 +1346,9 @@ export function DashboardSiteSettings() {
               />
               支付状态：
               {siteConfig.payfmConfigured
-                ? '已配置（赞助入口已开放）'
+                ? '已配置'
                 : payfmApiBase || payfmMerchantNo || payfmSecretSet
-                  ? '未配置完整（接口根地址 + 商户号 + 接入密钥 缺一不可）'
+                  ? '未配置完整'
                   : '未配置'}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -1343,7 +1358,7 @@ export function DashboardSiteSettings() {
                   id="payfm-api-base"
                   value={payfmApiBase}
                   onChange={(e) => { setPayfmApiBase(e.target.value); bump('payment') }}
-                  placeholder="https://…（支付FM后台「用户中心-API开发信息」查看）"
+                  placeholder="https://..."
                   autoComplete="off"
                 />
               </Field>
@@ -1353,7 +1368,7 @@ export function DashboardSiteSettings() {
                   id="payfm-merchant-no"
                   value={payfmMerchantNo}
                   onChange={(e) => { setPayfmMerchantNo(e.target.value); bump('payment') }}
-                  placeholder="支付FM商户号（用户中心查看）"
+                  placeholder="商户号"
                   autoComplete="off"
                 />
               </Field>
@@ -1361,7 +1376,7 @@ export function DashboardSiteSettings() {
             <Field className="gap-1.5">
               <FieldLabel htmlFor="payfm-secret">接入密钥</FieldLabel>
               <div className="flex flex-col gap-1.5">
-                <textarea
+                <Textarea
                   id="payfm-secret"
                   value={payfmSecret}
                   onChange={(e) => {
@@ -1369,9 +1384,9 @@ export function DashboardSiteSettings() {
                     if (clearPayfmSecret) setClearPayfmSecret(false)
                     bump('payment')
                   }}
-                  placeholder={payfmSecretSet ? '已保存；留空表示不修改' : '支付FM接入密钥（用户中心查看）'}
+                  placeholder={payfmSecretSet ? '已保存；留空不修改' : '接入密钥'}
                   rows={3}
-                  className="border-input bg-background placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 flex w-full min-w-0 rounded-md border px-3 py-2 font-mono text-xs shadow-xs outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="font-mono text-xs"
                   autoComplete="off"
                 />
                 {payfmSecretSet && (
@@ -1393,25 +1408,44 @@ export function DashboardSiteSettings() {
                 id="payfm-pay-type"
                 value={payfmPayType}
                 onChange={(e) => { setPayfmPayType(e.target.value); bump('payment') }}
-                placeholder="aloop（默认：支付宝轮循池）；可按文档传值，如 alipay / wechat / alipaysign"
+                placeholder="如 aloop / alipay / wechat"
                 autoComplete="off"
               />
             </Field>
-            <p className="text-xs text-muted-foreground">
-              密钥加密存储，仅显示脱敏占位；支付回调固定为
-              <span className="font-medium text-foreground">
-                {payfmNotifyUrl || 'https://algo.zhiyuansofts.cn/v1/payment/notify'}
-              </span>
-              （在支付FM创建订单时作为 notifyUrl 传入）。接口根地址 + 商户号 + 接入密钥
-              三者齐全后，个人资料页才显示「赞助支持」入口。
-            </p>
+            <Field className="gap-1.5">
+              <FieldLabel htmlFor="payfm-notify-url">回调地址</FieldLabel>
+              <div className="flex gap-2">
+                <Input
+                  id="payfm-notify-url"
+                  readOnly
+                  value={payfmNotifyUrl || 'https://algo.zhiyuansofts.cn/v1/payment/notify'}
+                  className="flex-1 font-mono text-xs"
+                  onFocus={(e) => e.target.select()}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0"
+                  onClick={() => {
+                    const url = payfmNotifyUrl || 'https://algo.zhiyuansofts.cn/v1/payment/notify'
+                    void navigator.clipboard.writeText(url).then(
+                      () => toast.success('已复制回调地址'),
+                      () => toast.error('复制失败'),
+                    )
+                  }}
+                >
+                  <Copy data-icon="inline-start" />
+                  复制
+                </Button>
+              </div>
+            </Field>
           </FieldGroup>
         </CollapsibleCard>
         </fieldset>
 
         <CollapsibleCard
           title="自动灾备"
-          description="定时创建整实例加密归档"
           footer={<CardSaveButton section="backup" />}
         >
           <FieldGroup>
@@ -1445,9 +1479,6 @@ export function DashboardSiteSettings() {
                 placeholder="如 goalgo/backup"
                 onChange={(event) => { setBackupPrefix(event.target.value); bump('backup') }}
               />
-              <FieldDescription>
-                归档会保存为目录下的 bak_时间.algobak，仅保留最新一份
-              </FieldDescription>
             </Field>
           </FieldGroup>
         </CollapsibleCard>

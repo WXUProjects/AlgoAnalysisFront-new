@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Switch } from '@/components/ui/switch'
 import { Spinner } from '@/components/ui/spinner'
 
@@ -77,19 +77,16 @@ export function PrivacySetupDialog() {
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle>设置公共域隐私</DialogTitle>
+          <DialogTitle>公共域隐私</DialogTitle>
           <DialogDescription>
-            请先确认你在公共域的展示方式。加入校队后，这些设置不会限制队内成员查看。
+            仅作用于公共域，不影响组织内成员查看。
           </DialogDescription>
         </DialogHeader>
-        <FieldGroup className="gap-4">
+        <FieldGroup className="gap-3">
           <Field orientation="horizontal">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <FieldLabel htmlFor="privacy-profile">允许他人查看个人资料</FieldLabel>
-              <FieldDescription>
-                关闭后，公共域中的其他人将无法打开你的资料页。
-              </FieldDescription>
-            </div>
+            <FieldLabel htmlFor="privacy-profile" className="flex-1">
+              允许他人查看个人资料
+            </FieldLabel>
             <Switch
               id="privacy-profile"
               checked={allowPublicProfile}
@@ -97,12 +94,9 @@ export function PrivacySetupDialog() {
             />
           </Field>
           <Field orientation="horizontal">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <FieldLabel htmlFor="privacy-feed">出现在公共域动态</FieldLabel>
-              <FieldDescription>
-                关闭后，公共域动态里不会再出现你的提交。
-              </FieldDescription>
-            </div>
+            <FieldLabel htmlFor="privacy-feed" className="flex-1">
+              出现在公共域动态
+            </FieldLabel>
             <Switch
               id="privacy-feed"
               checked={allowPublicFeed}

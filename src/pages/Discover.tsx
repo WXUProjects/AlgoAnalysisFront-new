@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   ActivityIcon,
   Building2Icon,
   CompassIcon,
+  NewspaperIcon,
   SearchIcon,
   XIcon,
 } from 'lucide-react'
@@ -263,12 +264,9 @@ export function Discover() {
       </div>
 
       <section className="flex flex-wrap items-center justify-between gap-3">
-        {/* 标题/副标题：仅桌面显示，移动端由全局 Header 提供页面标题 */}
+        {/* 标题：仅桌面显示，移动端由全局 Header 提供页面标题 */}
         <div className="hidden min-w-0 lg:block">
           <h2 className="text-lg font-semibold tracking-tight">发现</h2>
-          <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-            逛逛推荐内容、提交动态和组织
-          </p>
         </div>
         {/* 搜人：桌面始终显示；移动端仅在「发现」流 */}
         <form
@@ -418,20 +416,33 @@ function DiscoverFeedLayout({
           onValueChange={(v) => setTab(normalizeDiscoverTab(v))}
         >
           {!otherUserMode && (
-            <TabsList className="mb-2.5 h-8 w-full max-w-full justify-start overflow-x-auto sm:w-auto">
-              <TabsTrigger value="recommend" className="text-xs sm:text-sm">
-                <CompassIcon data-icon="inline-start" />
-                推荐
-              </TabsTrigger>
-              <TabsTrigger value="feed" className="text-xs sm:text-sm">
-                <ActivityIcon data-icon="inline-start" />
-                提交动态
-              </TabsTrigger>
-              <TabsTrigger value="orgs" className="text-xs sm:text-sm">
-                <Building2Icon data-icon="inline-start" />
-                组织
-              </TabsTrigger>
-            </TabsList>
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <TabsList className="h-8 w-full max-w-full justify-start overflow-x-auto sm:w-auto">
+                <TabsTrigger value="recommend" className="text-xs sm:text-sm">
+                  <CompassIcon data-icon="inline-start" />
+                  推荐
+                </TabsTrigger>
+                <TabsTrigger value="feed" className="text-xs sm:text-sm">
+                  <ActivityIcon data-icon="inline-start" />
+                  提交动态
+                </TabsTrigger>
+                <TabsTrigger value="orgs" className="text-xs sm:text-sm">
+                  <Building2Icon data-icon="inline-start" />
+                  组织
+                </TabsTrigger>
+              </TabsList>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 text-xs text-muted-foreground"
+                asChild
+              >
+                <Link to="/blog-plaza">
+                  <NewspaperIcon data-icon="inline-start" />
+                  博客广场
+                </Link>
+              </Button>
+            </div>
           )}
 
           <TabsContent value="recommend" className="mt-0 flex flex-col gap-1.5">
@@ -456,6 +467,7 @@ function DiscoverFeedLayout({
               followingOnly={followingOnly && !mineScope}
               feedScope={feedScope}
               selfUserId={selfUserId}
+              hideTitle={!otherUserMode}
             />
           </TabsContent>
 

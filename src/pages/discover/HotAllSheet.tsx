@@ -99,8 +99,7 @@ export function HotAllSheet({ open, onOpenChange }: Props) {
             全站热题
           </SheetTitle>
           <SheetDescription>
-            近 {days} 天按提交、做题人数与 AC 综合排序
-            {total > 0 ? ` · 共 ${total} 题` : ''}
+            近 {days} 天{total > 0 ? ` · ${total} 题` : ''}
           </SheetDescription>
         </SheetHeader>
 

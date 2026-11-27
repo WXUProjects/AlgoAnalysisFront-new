@@ -25,17 +25,23 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { formatCompactNumber, formatTime } from '@/lib/format'
 import { formatSyncAge, spiderPlatformLabel } from '@/lib/spider-health'
 import {
@@ -138,8 +144,6 @@ function SpiderMonitorCard({
           <span className="truncate text-sm font-semibold">
             {spiderPlatformLabel(stat.platform)}
           </span>
-          {stat.submitPaused && <Badge variant="outline">提交已暂停</Badge>}
-          {stat.problemPaused && <Badge variant="outline">题面同步已暂停</Badge>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className={cn('text-xs font-medium', TONE_TEXT[overall])}>
@@ -147,15 +151,20 @@ function SpiderMonitorCard({
           </span>
         </div>
       </div>
-      <div className="mt-2 flex items-center justify-between rounded-lg border px-2.5 py-2 text-sm">
-        <span>代理</span>
-        <Switch checked={stat.proxyEnabled} disabled={togglingSubmit || togglingProblem} onCheckedChange={(enabled) => onToggle?.('proxy', enabled)} aria-label={`${spiderPlatformLabel(stat.platform)}代理`} />
-      </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg border p-2.5 text-sm sm:grid-cols-2">
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <span>提交记录</span>
-          {canToggleSubmit ? (
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg border px-2.5 py-2 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground">代理</span>
+          <Switch
+            checked={stat.proxyEnabled}
+            disabled={togglingSubmit || togglingProblem}
+            onCheckedChange={(enabled) => onToggle?.('proxy', enabled)}
+            aria-label={`${spiderPlatformLabel(stat.platform)}代理`}
+          />
+        </div>
+        {canToggleSubmit ? (
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground">提交</span>
             <Switch
               className="shrink-0"
               checked={submitAccountReady && !stat.submitPaused}
@@ -163,18 +172,20 @@ function SpiderMonitorCard({
               onCheckedChange={(enabled) => handleSwitchChange('submit', enabled)}
               aria-label={`${spiderPlatformLabel(stat.platform)}提交记录同步`}
             />
-          ) : null}
-        </div>
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
-            <span>题面</span>
-            {canToggleProblem ? (
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <Switch className="shrink-0" checked={!stat.problemPaused} disabled={togglingProblem} onCheckedChange={(enabled) => handleSwitchChange('problem', enabled)} aria-label={`${spiderPlatformLabel(stat.platform)}题面同步`} />
-              </div>
-            ) : null}
           </div>
-        </div>
+        ) : null}
+        {canToggleProblem ? (
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground">题面</span>
+            <Switch
+              className="shrink-0"
+              checked={!stat.problemPaused}
+              disabled={togglingProblem}
+              onCheckedChange={(enabled) => handleSwitchChange('problem', enabled)}
+              aria-label={`${spiderPlatformLabel(stat.platform)}题面同步`}
+            />
+          </div>
+        ) : null}
       </div>
 
       <AlertDialog
@@ -419,14 +430,8 @@ function SpiderMonitorSectionInner() {
 
   return (
     <Card>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 space-y-0">
-        <div>
-          <CardTitle className="text-base">爬虫监控</CardTitle>
-          <p className="mt-1 text-xs text-muted-foreground">
-            各 OJ 的提交 / 题库 / 比赛 / 账号模块状态
-            {' · '}每 60 秒自动刷新
-          </p>
-        </div>
+      <CardHeader>
+        <CardTitle className="text-base">爬虫监控</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -434,9 +439,9 @@ function SpiderMonitorSectionInner() {
             <SpiderMonitorCard
               key={s.platform}
               stat={s}
-                onToggle={(module, enabled) => void handleToggle(s, module, enabled)}
-                togglingSubmit={toggling.has(`${s.platform}:submit`)}
-                togglingProblem={toggling.has(`${s.platform}:problem`)}
+              onToggle={(module, enabled) => void handleToggle(s, module, enabled)}
+              togglingSubmit={toggling.has(`${s.platform}:submit`)}
+              togglingProblem={toggling.has(`${s.platform}:problem`)}
               canToggleSubmit={canToggleSubmit}
               canToggleProblem={canToggleProblem}
               onViewUsers={canViewUsers ? (platform) => void openUsers(platform) : undefined}
@@ -448,14 +453,11 @@ function SpiderMonitorSectionInner() {
       </CardContent>
 
       <Dialog open={usersOpen} onOpenChange={setUsersOpen}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
               {spiderPlatformLabel(usersPlatform)} · 绑定用户（{usersTotal}）
             </DialogTitle>
-            <DialogDescription>
-              绑定该 OJ 的站内用户与 OJ 账号
-            </DialogDescription>
           </DialogHeader>
           {usersLoading ? (
             <div className="flex flex-col gap-2 py-2">
@@ -469,30 +471,30 @@ function SpiderMonitorSectionInner() {
             </p>
           ) : (
             <div className="max-h-96 overflow-auto rounded-lg border">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-muted/60 text-left text-xs text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2">用户</th>
-                    <th className="px-3 py-2">OJ 账号</th>
-                    <th className="px-3 py-2 text-right">Rating</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader className="sticky top-0 bg-muted/60">
+                  <TableRow>
+                    <TableHead>用户</TableHead>
+                    <TableHead>OJ 账号</TableHead>
+                    <TableHead className="text-right">Rating</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {users.map((u) => (
-                    <tr key={u.userId} className="border-t">
-                      <td className="px-3 py-2 font-medium">
+                    <TableRow key={u.userId}>
+                      <TableCell className="font-medium">
                         {u.name || u.username || `用户${u.userId}`}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs">
+                      </TableCell>
+                      <TableCell className="font-mono text-xs">
                         {u.ojUsername || '—'}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
                         {u.hasRating && u.rating != null ? u.rating : '—'}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </DialogContent>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { BookOpenIcon, ChevronRightIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { listBulletins } from '@/api/bulletin'
 import type { BulletinInfo } from '@shared/api'
@@ -14,6 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -85,11 +87,14 @@ export function Bulletin() {
             <Skeleton key={i} className="h-24 w-full" />
           ))}
         {!loading && !list.length && (
-          <Card className="py-4">
-            <CardHeader className="px-4">
-              <CardDescription>还没有公告</CardDescription>
-            </CardHeader>
-          </Card>
+          <Empty className="rounded-xl border py-10">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BookOpenIcon />
+              </EmptyMedia>
+              <EmptyTitle>暂无公告</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
         )}
         {list.map((item) => {
           const site = isSiteBulletin(item)
@@ -110,20 +115,25 @@ export function Bulletin() {
                 }
               }}
             >
-              <CardHeader className="gap-1 px-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  {site ? (
-                    <Badge>站点公告</Badge>
-                  ) : (
-                    <Badge variant="secondary">组织公告</Badge>
-                  )}
-                  {item.isPinned && <Badge variant="outline">置顶</Badge>}
-                  <CardTitle className="text-base">{item.title}</CardTitle>
+              <CardHeader className="flex flex-row items-center justify-between gap-3 px-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {site ? (
+                      <Badge>站点公告</Badge>
+                    ) : (
+                      <Badge variant="secondary">组织公告</Badge>
+                    )}
+                    {item.isPinned && <Badge variant="outline">置顶</Badge>}
+                    <CardTitle className="text-base">{item.title}</CardTitle>
+                  </div>
+                  <CardDescription>
+                    {item.authorName || '匿名'} · {formatTime(item.createdAt)}
+                  </CardDescription>
                 </div>
-                <CardDescription>
-                  {item.authorName || '匿名'} · {formatTime(item.createdAt)}
-                  <span className="ml-2 text-muted-foreground/80">点击查看全文</span>
-                </CardDescription>
+                <ChevronRightIcon
+                  className="size-4 shrink-0 text-muted-foreground/60"
+                  aria-hidden="true"
+                />
               </CardHeader>
             </Card>
           )

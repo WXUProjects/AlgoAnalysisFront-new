@@ -21,13 +21,11 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
 import {
   Empty,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
@@ -147,8 +145,7 @@ export function BlogPinnedPage() {
     return (
       <Empty className="border">
         <EmptyHeader>
-          <EmptyTitle>无法管理这个博客</EmptyTitle>
-          <EmptyDescription>只有博客主人可以调整置顶文章。</EmptyDescription>
+          <EmptyTitle>只有博客主人可以调整置顶文章</EmptyTitle>
         </EmptyHeader>
       </Empty>
     )
@@ -191,19 +188,17 @@ export function BlogPinnedPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">文章置顶</h1>
-          <p className="text-sm text-muted-foreground">拖动文章调整博客首页顺序</p>
-        </div>
-        <Badge variant="secondary">已置顶 {pinned.length} 篇</Badge>
-      </div>
+      <h1 className="text-xl font-semibold">文章置顶</h1>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,.75fr)]">
         <Card>
           <CardHeader>
-            <CardTitle>置顶文章</CardTitle>
-            <CardDescription>拖放或使用箭头调整，修改后自动保存。</CardDescription>
+            <CardTitle className="flex items-center gap-2">
+              置顶文章
+              <Badge variant="secondary" className="tabular-nums">
+                {pinned.length}
+              </Badge>
+            </CardTitle>
           </CardHeader>
           <CardContent className="px-0">
             {loadingPinned ? (
@@ -217,7 +212,6 @@ export function BlogPinnedPage() {
                 <EmptyMedia variant="icon"><PinIcon /></EmptyMedia>
                 <EmptyHeader>
                   <EmptyTitle>还没有置顶文章</EmptyTitle>
-                  <EmptyDescription>从文章列表中选择要放在博客首页前面的文章。</EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
@@ -250,8 +244,11 @@ export function BlogPinnedPage() {
                       dragOver === index && 'bg-muted',
                     )}
                   >
-                    <span className="flex size-8 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing">
-                      <GripVerticalIcon />
+                    <span
+                      className="flex size-8 shrink-0 cursor-grab items-center justify-center text-muted-foreground active:cursor-grabbing"
+                      aria-hidden
+                    >
+                      <GripVerticalIcon aria-hidden />
                     </span>
                     <span className="w-6 shrink-0 text-center text-xs tabular-nums text-muted-foreground">
                       {index + 1}
@@ -296,7 +293,6 @@ export function BlogPinnedPage() {
         <Card>
           <CardHeader>
             <CardTitle>添加文章</CardTitle>
-            <CardDescription>公开和密码文章可以置顶。</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <form
@@ -311,6 +307,7 @@ export function BlogPinnedPage() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="搜索文章…"
+                aria-label="搜索文章"
               />
               <Button type="submit" variant="secondary">搜索</Button>
             </form>
@@ -338,13 +335,13 @@ export function BlogPinnedPage() {
                         <p className="truncate font-medium">{article.title}</p>
                         <div className="mt-1 flex items-center gap-2">
                           <Badge variant="outline">{visibilityLabel[article.visibility] || article.visibility}</Badge>
-                          {!eligible ? <span className="text-xs text-muted-foreground">不可置顶</span> : null}
                         </div>
                       </div>
                       <Button
                         size="sm"
                         variant="outline"
                         disabled={!eligible || isPinned || pendingId !== null || reordering}
+                        title={!eligible ? '仅公开和密码文章可置顶' : undefined}
                         onClick={() => void togglePinned(article, true)}
                       >
                         <PinIcon data-icon="inline-start" />

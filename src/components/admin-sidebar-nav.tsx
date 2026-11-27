@@ -57,13 +57,12 @@ function SubSectionLabel({ children }: { children: string }) {
     <li
       className={cn(
         'px-2 pt-2 pb-0.5 first:pt-0.5',
-        'text-[10px] font-medium uppercase tracking-wide',
+        'text-[10px] font-medium tracking-wide',
         'text-sidebar-foreground/50',
         'group-data-[collapsible=icon]:hidden',
         'list-none',
       )}
-      aria-hidden={false}
-      role="presentation"
+      aria-hidden="true"
     >
       {children}
     </li>
@@ -125,20 +124,23 @@ export function AdminSidebarNavGroups() {
                       'data-[state=open]:animate-in',
                     )}
                   >
-                    {SECTION_ORDER.map((section) => {
-                      const sectionItems = items.filter(
-                        (i) => i.section === section,
-                      )
-                      if (sectionItems.length === 0) return null
-                      return (
+                    {(() => {
+                      const visibleSections = SECTION_ORDER.map((section) => ({
+                        section,
+                        sectionItems: items.filter((i) => i.section === section),
+                      })).filter((g) => g.sectionItems.length > 0)
+                      const showHeaders = visibleSections.length > 1
+                      return visibleSections.map(({ section, sectionItems }) => (
                         <Fragment key={section}>
-                          <SubSectionLabel>
-                            {ADMIN_SECTION_TITLES[section]}
-                          </SubSectionLabel>
+                          {showHeaders ? (
+                            <SubSectionLabel>
+                              {ADMIN_SECTION_TITLES[section]}
+                            </SubSectionLabel>
+                          ) : null}
                           <SubNavItems items={sectionItems} />
                         </Fragment>
-                      )
-                    })}
+                      ))
+                    })()}
                   </SidebarMenuSub>
                 </CollapsibleContent>
               </SidebarMenuItem>

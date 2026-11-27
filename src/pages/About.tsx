@@ -2,16 +2,15 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { HeartHandshakeIcon } from 'lucide-react'
 import { getSponsorSettings } from '@/api/sponsor'
+import { useAuth } from '@/auth/AuthContext'
 import { PageShell } from '@/components/page-shell'
 import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
 import {
   Tooltip,
   TooltipContent,
@@ -64,6 +63,7 @@ const personLinkClass =
   'font-medium text-foreground underline-offset-4 hover:underline'
 
 export function About() {
+  const { isLogin } = useAuth()
   const [sponsorEnabled, setSponsorEnabled] = useState(false)
 
   useEffect(() => {
@@ -80,23 +80,17 @@ export function About() {
 
   return (
     <PageShell className="mx-auto max-w-2xl gap-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight">关于我们</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          GoAlgo · 校队训练数据与管理平台
-        </p>
-        <p className="mt-2 text-sm text-foreground">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-xl font-semibold tracking-tight">关于我们</h1>
+        <p className="text-sm text-muted-foreground">
           用户交流群 QQ{' '}
-          <span className="font-medium tabular-nums">925338346</span>
+          <span className="font-medium text-foreground tabular-nums">925338346</span>
         </p>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">项目背景</CardTitle>
-          <CardDescription>
-            由无锡学院算法协会内部平台发展而来
-          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
           <p>
@@ -173,17 +167,16 @@ export function About() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">功能概览</CardTitle>
-          <CardDescription>个人进度与队内管理</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <ul className="flex flex-col gap-3">
+        <CardContent>
+          <ul className="grid gap-3 sm:grid-cols-2">
             {features.map((f) => (
               <li
                 key={f.title}
                 className={
                   f.highlight
                     ? 'rounded-lg border border-primary/25 bg-primary/5 px-3 py-2.5 text-sm'
-                    : 'text-sm'
+                    : 'rounded-lg border px-3 py-2.5 text-sm'
                 }
               >
                 <p
@@ -200,7 +193,7 @@ export function About() {
                     </span>
                   ) : null}
                 </p>
-                <p className="mt-0.5 leading-relaxed text-muted-foreground">
+                <p className="mt-1 leading-relaxed text-muted-foreground">
                   {f.desc}
                 </p>
               </li>
@@ -212,9 +205,6 @@ export function About() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">院校合作</CardTitle>
-          <CardDescription>
-            可为校队开通独立空间
-          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
           <p>
@@ -223,7 +213,7 @@ export function About() {
           </p>
           <div>
             <p className="font-medium text-foreground">合作内容</p>
-            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5">
               <li>
                 <span className="text-foreground">独立组织空间</span>
                 ：成员、分组、公告与队内统计，都和本校绑定
@@ -242,12 +232,12 @@ export function About() {
               </li>
             </ul>
           </div>
-          <div className="rounded-lg border bg-muted/40 px-4 py-3 text-foreground">
+          <div className="flex flex-col gap-2 rounded-lg border bg-muted/40 px-4 py-3 text-foreground">
             <p>
               <span className="text-muted-foreground">微信</span>
               <span className="ml-3 font-medium tabular-nums">srcenchen</span>
             </p>
-            <p className="mt-2">
+            <p>
               <span className="text-muted-foreground">邮箱</span>
               <a
                 href="mailto:srcenchen@gmail.com"
@@ -259,14 +249,14 @@ export function About() {
           </div>
           <p>
             联系时请注明学校或团队名称、人数与主要需求。
-          </p>        </CardContent>
+          </p>
+        </CardContent>
       </Card>
 
       {sponsorEnabled ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">赞助支持</CardTitle>
-            <CardDescription>支持服务器与开发费用</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
             <p>
@@ -304,34 +294,16 @@ export function About() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">关于「公共域」</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm text-muted-foreground">
-          <p>
-            现在默认在公共空间。有校队邀请码就去「我的组织」加入；新组织由站点管理员创建和管理。
-          </p>
-          <Separator className="my-2" />
-          <p>
-            加入校队请前往{' '}
-            <Link
-              to="/org"
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              我的组织
-            </Link>
-            ；还没登录就先{' '}
-            <Link
-              to="/login"
-              className="text-primary underline-offset-4 hover:underline"
-            >
-              登录
-            </Link>
-            。
-          </p>
-        </CardContent>
-      </Card>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" asChild>
+          <Link to="/org">我的组织</Link>
+        </Button>
+        {!isLogin ? (
+          <Button asChild>
+            <Link to="/login">登录</Link>
+          </Button>
+        ) : null}
+      </div>
     </PageShell>
   )
 }

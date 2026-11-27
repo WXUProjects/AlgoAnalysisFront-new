@@ -18,7 +18,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -149,7 +148,6 @@ export function OpsBackupCard({
     <Card>
       <CardHeader>
         <CardTitle className="text-base">数据备份</CardTitle>
-        <CardDescription>查看最近一次备份并按需立即备份</CardDescription>
         <CardAction>
           {status ? (
             <Badge variant={statusVariant(status.status)}>
@@ -168,7 +166,6 @@ export function OpsBackupCard({
           </div>
         ) : status ? (
           <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <BackupDetail label="备份功能" value={status.enabled ? '已启用' : '未启用'} />
             <BackupDetail label="触发方式" value={triggerLabels[status.trigger]} />
             <BackupDetail label="开始时间" value={formatTime(status.startedAt)} />
             <BackupDetail label="完成时间" value={formatTime(status.finishedAt)} />

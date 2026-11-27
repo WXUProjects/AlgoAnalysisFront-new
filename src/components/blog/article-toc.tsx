@@ -122,42 +122,40 @@ export function ArticleToc({ toc, getBody, variant = 'chirpy' }: Props) {
 
   if (variant === 'mizuki') {
     return (
-      <div className="mz-widget" id="toc-wrapper" aria-label="文章内容">
+      <div className="mz-widget" id="toc-wrapper">
         <h2 className="mz-widget-title">文章内容</h2>
-        <ul className="mz-panel-list">
-          {toc.map((item) => (
-            <li
-              key={item.id}
-              style={{
-                paddingLeft: `${Math.max(0, item.level - 1) * 0.55}rem`,
-              }}
-            >
-              <a
-                href={item.id === 'article-top' ? '#' : `#${item.id}`}
-                data-toc-id={item.id}
-                className={cn(activeId === item.id && 'is-active')}
-                onClick={(e) => {
-                  e.preventDefault()
-                  scrollTo(item)
+        <nav aria-label="文章目录">
+          <ul className="mz-panel-list">
+            {toc.map((item) => (
+              <li
+                key={item.id}
+                style={{
+                  paddingLeft: `${Math.max(0, item.level - 1) * 0.55}rem`,
                 }}
               >
-                {item.text}
-              </a>
-            </li>
-          ))}
-        </ul>
+                <a
+                  href={item.id === 'article-top' ? '#' : `#${item.id}`}
+                  data-toc-id={item.id}
+                  className={cn(activeId === item.id && 'is-active')}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    scrollTo(item)
+                  }}
+                >
+                  {item.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     )
   }
 
   return (
-    <section
-      className="mb-6 chirpy-toc"
-      id="toc-wrapper"
-      aria-label="文章内容"
-    >
+    <section className="mb-6 chirpy-toc" id="toc-wrapper">
       <h2 className="chirpy-panel-heading">文章内容</h2>
-      <nav className="mt-2">
+      <nav aria-label="文章目录" className="mt-2">
         <ul className="chirpy-toc-list">
           {toc.map((item) => (
             <li

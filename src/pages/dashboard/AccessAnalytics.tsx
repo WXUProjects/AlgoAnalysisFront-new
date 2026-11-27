@@ -33,6 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { formatCompactNumber } from '@/lib/format'
 import { Perm } from '@/lib/permissions'
 
@@ -80,7 +81,8 @@ function fmtTime(ts?: number) {
 
 type MetricCard = {
   label: string
-  value: number | undefined
+  value?: number
+  displayValue?: string
   hint?: string
   delta?: number | null
 }
@@ -103,17 +105,18 @@ function MetricGrid({
               <CardHeader className="px-3 py-0">
                 <CardDescription>{c.label}</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-0.5 px-3">
+              <CardContent className="flex flex-col gap-0.5 px-3">
                 <div className="flex items-end gap-2">
                   <span
                     className="text-2xl font-semibold tabular-nums tracking-tight"
                     title={
-                      c.value !== undefined && c.value !== null
+                      c.displayValue ??
+                      (c.value !== undefined && c.value !== null
                         ? String(c.value)
-                        : undefined
+                        : undefined)
                     }
                   >
-                    {fmtNum(c.value)}
+                    {c.displayValue ?? fmtNum(c.value)}
                   </span>
                   {c.delta !== undefined && <DeltaText value={c.delta ?? null} />}
                 </div>
@@ -219,34 +222,28 @@ export function DashboardAccessAnalytics() {
     {
       label: '注册用户',
       value: data?.registeredUsers,
-      hint: '当前账号总数',
     },
     {
       label: '今日新增注册',
       value: registerToday,
       delta: delta(registerToday, registerYesterday),
-      hint: '当日新注册账号',
     },
     {
       label: '今日活跃 DAU',
       value: t?.dau,
       delta: delta(t?.dau, y?.dau),
-      hint: '当日登录并访问的用户',
     },
     {
       label: '月活跃 MAU',
       value: data?.mau,
-      hint: '当月登录访问去重',
     },
     {
       label: '昨日活跃',
       value: y?.dau,
-      hint: y?.date || '昨日日活',
     },
     {
       label: `近 ${days} 日新增`,
       value: data ? registerSum : undefined,
-      hint: '区间内新注册合计',
     },
   ]
 
@@ -255,24 +252,21 @@ export function DashboardAccessAnalytics() {
       label: '今日 PV',
       value: t?.pv,
       delta: delta(t?.pv, y?.pv),
-      hint: '页面浏览量',
     },
     {
       label: '今日 UV',
       value: t?.uv,
       delta: delta(t?.uv, y?.uv),
-      hint: '独立访客',
     },
     {
       label: '今日独立 IP',
       value: t?.uniqueIp,
       delta: delta(t?.uniqueIp, y?.uniqueIp),
-      hint: data?.clientIpAvailable ? '已解析访客 IP' : '访客 IP 可能不准',
+      hint: data && !data.clientIpAvailable ? '访客 IP 可能不准' : undefined,
     },
     {
       label: `近 ${days} 日 PV`,
       value: data?.totalPv,
-      hint: '区间合计',
     },
   ]
 
@@ -280,73 +274,52 @@ export function DashboardAccessAnalytics() {
     {
       label: '今日接口访问',
       value: data?.apiRequestsToday,
-      hint: '今日合计',
     },
     {
       label: '并发峰值',
       value: data?.apiPeakConcurrent,
-      hint: '今日最高同时处理数',
     },
     {
       label: '当前并发',
       value: data?.apiInflight,
-      hint: '当前进行中的请求',
     },
     {
       label: '同步任务次数',
       value: data?.spiderEnqueuedToday,
-      hint: '今日安排的数据同步',
     },
     {
       label: '同步成功 / 失败',
-      value: undefined,
-      hint:
+      displayValue:
         data != null
           ? `${fmtNum(data.spiderOkToday)} / ${fmtNum(data.spiderFailToday)}`
-          : undefined,
+          : '-',
     },
     {
       label: '新同步提交',
       value: data?.spiderRowsToday,
-      hint: '今日新写入',
     },
   ]
 
-  // 成功/失败用自定义展示
-  const techCardsFixed: MetricCard[] = techCards.map((c) => {
-    if (c.label === '同步成功 / 失败') {
-      return {
-        ...c,
-        value: data ? data.spiderOkToday : undefined,
-        hint: data
-          ? `成功 ${fmtNum(data.spiderOkToday)} · 失败 ${fmtNum(data.spiderFailToday)}`
-          : '今日任务结果',
-      }
-    }
-    return c
-  })
-
   return (
     <PageShell>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-semibold tracking-tight">访问统计</h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            用户量、页面流量与数据同步概况
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="text-lg font-semibold tracking-tight">访问统计</h3>
         <div className="flex flex-wrap items-center gap-2">
-          {[7, 14, 30].map((d) => (
-            <Button
-              key={d}
-              type="button"
-              size="sm"
-              variant={days === d ? 'default' : 'outline'}
-              onClick={() => setDays(d)}
-            >
-              {d} 日
-            </Button>
-          ))}
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            value={String(days)}
+            onValueChange={(v) => {
+              if (v) setDays(Number(v))
+            }}
+          >
+            {[7, 14, 30].map((d) => (
+              <ToggleGroupItem key={d} value={String(d)}>
+                {d} 日
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
           <Button
             type="button"
             size="sm"
@@ -360,25 +333,24 @@ export function DashboardAccessAnalytics() {
         </div>
       </div>
 
-      <section className="space-y-2">
+      <section className="flex flex-col gap-2">
         <h4 className="text-sm font-medium">用户量</h4>
         <MetricGrid items={userCards} loading={loading} />
       </section>
 
-      <section className="space-y-2">
+      <section className="flex flex-col gap-2">
         <h4 className="text-sm font-medium">访问流量</h4>
         <MetricGrid items={trafficCards} loading={loading} />
       </section>
 
-      <section className="space-y-2">
+      <section className="flex flex-col gap-2">
         <h4 className="text-sm font-medium">同步与请求</h4>
-        <MetricGrid items={techCardsFixed} loading={loading} />
+        <MetricGrid items={techCards} loading={loading} />
       </section>
 
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
           <CardTitle className="text-base">访问趋势</CardTitle>
-          <CardDescription>近 {days} 日浏览量、日活与访客</CardDescription>
         </CardHeader>
         <CardContent className="px-2">
           {loading ? (
@@ -418,10 +390,7 @@ export function DashboardAccessAnalytics() {
 
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
-          <CardTitle className="text-base">趋势：每日新增注册</CardTitle>
-          <CardDescription>
-            近 {days} 日每日新增注册（按自然日）
-          </CardDescription>
+          <CardTitle className="text-base">每日新增注册</CardTitle>
         </CardHeader>
         <CardContent className="px-2">
           {loading ? (
@@ -468,8 +437,7 @@ export function DashboardAccessAnalytics() {
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
-            <CardTitle className="text-base">功能使用分布</CardTitle>
-            <CardDescription>今天访客使用过的功能（按页面归类）</CardDescription>
+            <CardTitle className="text-base">今日功能分布</CardTitle>
           </CardHeader>
           <CardContent className="px-2">
             {loading ? (
@@ -509,12 +477,11 @@ export function DashboardAccessAnalytics() {
 
         <Card className="gap-3 py-4">
           <CardHeader className="px-4">
-            <CardTitle className="text-base">热门页面</CardTitle>
-            <CardDescription>今天访问最多的页面</CardDescription>
+            <CardTitle className="text-base">今日热门页面</CardTitle>
           </CardHeader>
           <CardContent className="px-0">
             {loading ? (
-              <div className="space-y-2 px-4">
+              <div className="flex flex-col gap-2 px-4">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Skeleton key={i} className="h-8 w-full" />
                 ))}
@@ -556,21 +523,16 @@ export function DashboardAccessAnalytics() {
       <Card className="gap-3 py-4">
         <CardHeader className="px-4">
           <CardTitle className="text-base">独立 IP 明细</CardTitle>
-          <CardDescription>
-            今日访问 IP 列表（真实 IP：Cloudflare / 反代头；按 PV 降序，最多 200 条）
-          </CardDescription>
         </CardHeader>
         <CardContent className="px-0">
           {loading ? (
-            <div className="space-y-2 px-4">
+            <div className="flex flex-col gap-2 px-4">
               {Array.from({ length: 6 }).map((_, i) => (
                 <Skeleton key={i} className="h-8 w-full" />
               ))}
             </div>
           ) : !data?.ips?.length ? (
-            <p className="px-4 text-sm text-muted-foreground">
-              还没有 IP 记录。确认前置 Nginx/Cloudflare 已传递 CF-Connecting-IP 或 X-Real-IP。
-            </p>
+            <p className="px-4 text-sm text-muted-foreground">暂无今日 IP 记录</p>
           ) : (
             <div className="max-h-96 overflow-auto">
               <Table>

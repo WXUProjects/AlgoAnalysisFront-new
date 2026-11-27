@@ -44,6 +44,7 @@ import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -230,7 +231,7 @@ export function DashboardSubscriptions() {
             </Button>
           </form>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="flex flex-col gap-4">
           {loading ? (
             <Skeleton className="h-40 w-full" />
           ) : (
@@ -315,27 +316,24 @@ export function DashboardSubscriptions() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">套餐配置</CardTitle>
-              <p className="text-xs text-muted-foreground">
-                调整各档位价格与配额（即时生效）。免费档价格必须为 0；手动刷新 0–100；
-                同步间隔 5–10080 分钟；AI 分析 0–10000 题/月。
-              </p>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-col gap-4">
               {planDrafts.length === 0 ? (
                 <Skeleton className="h-40 w-full" />
               ) : (
                 planDrafts.map((p) => (
-                  <div key={p.plan} className="space-y-2 rounded-lg border p-3">
+                  <div key={p.plan} className="flex flex-col gap-2 rounded-lg border p-3">
                     <p className="text-sm font-medium">
                       {p.plan === 'free' ? '免费' : p.plan === 'plus' ? 'Plus' : 'Pro'}
                       <Badge variant="outline" className="ml-2 font-normal">
                         {p.enabled ? '上架' : '下架'}
                       </Badge>
                     </p>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                       <Field>
-                        <FieldLabel>价格（分）</FieldLabel>
+                        <FieldLabel htmlFor={`sub-plan-${p.plan}-price`}>价格（分）</FieldLabel>
                         <Input
+                          id={`sub-plan-${p.plan}-price`}
                           type="number"
                           min={0}
                           value={p.priceCents}
@@ -344,8 +342,9 @@ export function DashboardSubscriptions() {
                         />
                       </Field>
                       <Field>
-                        <FieldLabel>手动刷新（次/日）</FieldLabel>
+                        <FieldLabel htmlFor={`sub-plan-${p.plan}-refresh`}>手动刷新（次/日）</FieldLabel>
                         <Input
+                          id={`sub-plan-${p.plan}-refresh`}
                           type="number"
                           min={0}
                           max={100}
@@ -356,8 +355,9 @@ export function DashboardSubscriptions() {
                         />
                       </Field>
                       <Field>
-                        <FieldLabel>同步间隔（分钟）</FieldLabel>
+                        <FieldLabel htmlFor={`sub-plan-${p.plan}-interval`}>同步间隔（分钟）</FieldLabel>
                         <Input
+                          id={`sub-plan-${p.plan}-interval`}
                           type="number"
                           min={5}
                           max={10080}
@@ -368,8 +368,9 @@ export function DashboardSubscriptions() {
                         />
                       </Field>
                       <Field>
-                        <FieldLabel>AI 分析（题/月）</FieldLabel>
+                        <FieldLabel htmlFor={`sub-plan-${p.plan}-ai`}>AI 分析（题/月）</FieldLabel>
                         <Input
+                          id={`sub-plan-${p.plan}-ai`}
                           type="number"
                           min={0}
                           max={10000}
@@ -384,7 +385,6 @@ export function DashboardSubscriptions() {
                       能力开关：爬题面 {p.enableFetchProblem ? '开' : '关'} · AI 分析{' '}
                       {p.enableAiAnalyze ? '开' : '关'} · AI 日报 {p.enableAiDaily ? '开' : '关'} ·{' '}
                       常规日报 {p.enableRegularDaily ? '开' : '关'} · 时长 {p.days} 天
-                      （能力开关与时长建议保持默认，仅在有明确调整需求时修改）
                     </FieldDescription>
                   </div>
                 ))
@@ -424,11 +424,9 @@ export function DashboardSubscriptions() {
               <Separator />
 
               <FieldGroup className="gap-3">
-                <div className="space-y-1">
+                <div className="flex flex-col gap-1">
                   <p className="text-sm font-medium">会员编辑</p>
-                  <p className="text-xs text-muted-foreground">
-                    赋予/更新会员：从当前到期时间起叠加天数（已过期从今天起算）；取消订阅立即回落免费
-                  </p>
+                  <p className="text-xs text-muted-foreground">从当前到期日顺延</p>
                 </div>
                 <Field>
                   <FieldLabel htmlFor="sub-tier-select">会员档位</FieldLabel>
@@ -437,8 +435,10 @@ export function DashboardSubscriptions() {
                       <SelectValue placeholder="选择档位" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="plus">Plus 会员（2 元/月）</SelectItem>
-                      <SelectItem value="pro">Pro 会员（7 元/月）</SelectItem>
+                      <SelectGroup>
+                        <SelectItem value="plus">Plus 会员（2 元/月）</SelectItem>
+                        <SelectItem value="pro">Pro 会员（7 元/月）</SelectItem>
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
                 </Field>

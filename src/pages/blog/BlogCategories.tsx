@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useOutletContext } from 'react-router-dom'
+import { Navigate, useOutletContext } from 'react-router-dom'
 import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -19,17 +19,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Spinner } from '@/components/ui/spinner'
 import type { BlogOutletContext } from '@/layouts/BlogLayout'
 import type { BlogCategory } from '@shared/api'
@@ -132,20 +132,16 @@ export function BlogCategoriesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">分类管理</h1>
-        <p className="text-sm text-muted-foreground">
-          给文章分个类，访客浏览更方便。主站博客会自动进「默认」分类。
-        </p>
-      </div>
+      <h1 className="text-xl font-semibold">分类管理</h1>
 
       <form onSubmit={handleCreate} className="flex max-w-md gap-2">
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="新分类名称"
+          aria-label="新分类名称"
         />
-        <Button type="submit" disabled={creating} className="gap-1.5">
+        <Button type="submit" disabled={creating}>
           <PlusIcon data-icon="inline-start" />
           添加
         </Button>
@@ -170,14 +166,11 @@ export function BlogCategoriesPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium">{c.name}</span>
                   {c.isDefault ? (
-                    <span className="text-xs font-normal text-muted-foreground">
-                      默认
-                    </span>
+                    <Badge variant="secondary">默认</Badge>
                   ) : null}
                 </div>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs tabular-nums text-muted-foreground">
                   {c.articleCount ?? 0} 篇
-                  {c.isDefault ? ' · 删不掉' : ''}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -207,23 +200,18 @@ export function BlogCategoriesPage() {
         </ul>
       )}
 
-      <Button variant="outline" asChild>
-        <Link to={`/blog/${username}/manage`}>返回管理</Link>
-      </Button>
-
       <Dialog
         open={!!renameTarget}
         onOpenChange={(open) => {
           if (!open && !renaming) setRenameTarget(null)
         }}
       >
-        <DialogContent>
+        <DialogContent aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>修改分类名称</DialogTitle>
-            <DialogDescription>当前：{renameTarget?.name}</DialogDescription>
           </DialogHeader>
-          <div className="space-y-2">
-            <Label htmlFor="rename-cat">新名称</Label>
+          <Field>
+            <FieldLabel htmlFor="rename-cat">新名称</FieldLabel>
             <Input
               id="rename-cat"
               value={renameValue}
@@ -232,7 +220,7 @@ export function BlogCategoriesPage() {
                 if (e.key === 'Enter') void confirmRename()
               }}
             />
-          </div>
+          </Field>
           <DialogFooter>
             <Button
               variant="outline"
@@ -264,6 +252,7 @@ export function BlogCategoriesPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>取消</AlertDialogCancel>
             <AlertDialogAction
+              variant="destructive"
               disabled={deleting}
               onClick={(e) => {
                 e.preventDefault()

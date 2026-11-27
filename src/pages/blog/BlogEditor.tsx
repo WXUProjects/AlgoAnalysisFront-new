@@ -6,7 +6,7 @@ import {
   useOutletContext,
   useParams,
 } from 'react-router-dom'
-import { ChevronDownIcon, Maximize2Icon, Minimize2Icon, XIcon } from 'lucide-react'
+import { CircleHelpIcon, Maximize2Icon, Minimize2Icon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   createBlogArticle,
@@ -29,10 +29,12 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from '@/components/ui/collapsible'
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import {
@@ -45,7 +47,6 @@ import {
 } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import {
-  BLOG_IMAGE_UPLOAD_ENABLED_HINT,
   BLOG_IMAGE_UPLOAD_HINT,
   applyBlogCoverInput,
   buildBlogArticleWriteRequest,
@@ -380,12 +381,9 @@ export function BlogEditor() {
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-background">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">
-              {title.trim() || (isNew ? '写文章' : '编辑文章')}
-            </p>
-            <p className="text-xs text-muted-foreground">按 Esc 退出全屏</p>
-          </div>
+          <p className="min-w-0 truncate text-sm font-medium">
+            {title.trim() || (isNew ? '写文章' : '编辑文章')}
+          </p>
           <div className="flex shrink-0 gap-2">
             <Button
               type="button"
@@ -419,12 +417,34 @@ export function BlogEditor() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">
-            {isNew ? '写文章' : '编辑文章'}
-          </h1>
-        </div>
+        <h1 className="text-xl font-semibold">
+          {isNew ? '写文章' : '编辑文章'}
+        </h1>
         <div className="flex flex-wrap gap-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button type="button" variant="ghost">
+                <CircleHelpIcon data-icon="inline-start" />
+                写作提示
+              </Button>
+            </DialogTrigger>
+            <DialogContent aria-describedby={undefined} className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>写作提示</DialogTitle>
+              </DialogHeader>
+              <ul className="flex list-disc flex-col gap-1.5 pl-4 text-sm text-muted-foreground">
+                <li>工具栏可插入标题、列表、代码、表格与公式</li>
+                <li>快捷键：粗体 ⌘B · 斜体 ⌘I · 链接 ⌘K · 撤销 ⌘Z</li>
+                <li>
+                  {imageUploadEnabled
+                    ? '可直接粘贴或上传图片，在预览图上调整大小和对齐'
+                    : '图片支持外链；开通上传权限后可直接粘贴图片'}
+                </li>
+                <li>选中文字后粘贴网址会自动转为链接</li>
+                <li>按 Esc 可退出全屏模式</li>
+              </ul>
+            </DialogContent>
+          </Dialog>
           <Button
             type="button"
             variant="outline"
@@ -442,59 +462,34 @@ export function BlogEditor() {
         </div>
       </div>
 
-      <Collapsible className="group/tips rounded-lg border bg-muted/20">
-        <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <span>写作提示</span>
-            <ChevronDownIcon className="size-4 shrink-0 transition-transform group-data-[state=open]/tips:rotate-180" />
-          </button>
-        </CollapsibleTrigger>
-        <CollapsibleContent>
-          <ul className="flex flex-col gap-1.5 border-t px-3 py-2.5 text-sm text-muted-foreground">
-            <li>工具栏可插入标题、列表、代码、表格与公式</li>
-            <li>
-              快捷键：粗体 ⌘B · 斜体 ⌘I · 链接 ⌘K · 撤销 ⌘Z
-            </li>
-            <li>
-              {imageUploadEnabled
-                ? '可以粘贴或上传图片；在预览图上能调整大小和对齐'
-                : '图片可以插外链；开通上传后能直接粘贴图片'}
-            </li>
-            <li>选中文字后粘贴网址，会自动变成链接</li>
-            <li>需要专注时点「全屏」</li>
-          </ul>
-        </CollapsibleContent>
-      </Collapsible>
-
       <FieldGroup className="grid gap-4 sm:grid-cols-2">
         <Field className="sm:col-span-2">
-          <FieldLabel>标题</FieldLabel>
+          <FieldLabel htmlFor="blog-title">标题</FieldLabel>
           <Input
+            id="blog-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="文章标题"
           />
         </Field>
         <Field>
-          <FieldLabel>链接名{isNew ? '（可选）' : ''}</FieldLabel>
+          <FieldLabel htmlFor="blog-slug">链接名</FieldLabel>
           <Input
+            id="blog-slug"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
-            placeholder={isNew ? '不填则按标题生成' : ''}
+            placeholder={isNew ? '留空则按标题生成' : ''}
             disabled={!isNew}
             readOnly={!isNew}
           />
         </Field>
         <Field>
-          <FieldLabel>分类</FieldLabel>
+          <FieldLabel htmlFor="blog-category">分类</FieldLabel>
           <Select
             value={categoryId || undefined}
             onValueChange={setCategoryId}
           >
-            <SelectTrigger>
+            <SelectTrigger id="blog-category">
               <SelectValue placeholder="选择分类" />
             </SelectTrigger>
             <SelectContent>
@@ -510,9 +505,10 @@ export function BlogEditor() {
           </Select>
         </Field>
         <Field className="sm:col-span-2">
-          <FieldLabel>封面（可选）</FieldLabel>
+          <FieldLabel htmlFor="blog-cover">封面</FieldLabel>
           <div className="flex flex-wrap items-center gap-2">
             <Input
+              id="blog-cover"
               value={coverUrl}
               onChange={(e) => {
                 const next = applyBlogCoverInput(
@@ -522,7 +518,7 @@ export function BlogEditor() {
                 setCoverUrl(next.coverUrl)
                 setUseFirstImageAsCover(next.useFirstImageAsCover)
               }}
-              placeholder="图片链接"
+              placeholder="图片链接（留空自动取首图）"
               className="min-w-[12rem] flex-1"
             />
             {imageUploadEnabled ? (
@@ -582,19 +578,14 @@ export function BlogEditor() {
               没有头图时，用正文第一张图
             </FieldLabel>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {imageUploadEnabled
-              ? BLOG_IMAGE_UPLOAD_ENABLED_HINT
-              : BLOG_IMAGE_UPLOAD_HINT}
-          </p>
         </Field>
         <Field>
-          <FieldLabel>谁可以看</FieldLabel>
+          <FieldLabel htmlFor="blog-visibility">谁可以看</FieldLabel>
           <Select
             value={visibility}
             onValueChange={(v) => setVisibility(v as BlogVisibility)}
           >
-            <SelectTrigger>
+            <SelectTrigger id="blog-visibility">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -608,13 +599,13 @@ export function BlogEditor() {
         </Field>
         {visibility === 'password' ? (
           <Field>
-            <FieldLabel>
-              {isNew ? '访问密码' : '访问密码（不填则保持原密码）'}
-            </FieldLabel>
+            <FieldLabel htmlFor="blog-password">访问密码</FieldLabel>
             <Input
+              id="blog-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder={isNew ? undefined : '留空保持原密码'}
               autoComplete="new-password"
             />
           </Field>
@@ -628,16 +619,13 @@ export function BlogEditor() {
                 onCheckedChange={(v) => setSyncToMainProfile(v === true)}
               />
               <FieldLabel htmlFor="blog-sync-main" className="!mt-0 font-normal">
-                同步到主站
+                同步到主站广场与动态
               </FieldLabel>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              勾选后文章会出现在主站博客广场与组织动态；取消则只在个人博客站公开可见。
-            </p>
           </Field>
         ) : null}
         <Field className="sm:col-span-2">
-          <FieldLabel>标签</FieldLabel>
+          <FieldLabel htmlFor="blog-tags">标签</FieldLabel>
           <div className="relative flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               {tags.map((t) => (
@@ -654,6 +642,7 @@ export function BlogEditor() {
                 </Badge>
               ))}
               <Input
+                id="blog-tags"
                 value={tagDraft}
                 onChange={(e) => setTagDraft(e.target.value)}
                 onKeyDown={(e) => {

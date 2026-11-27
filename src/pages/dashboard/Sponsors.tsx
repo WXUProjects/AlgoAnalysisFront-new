@@ -33,7 +33,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -277,7 +276,6 @@ export function DashboardSponsors() {
               icon={TrendingDownIcon}
               label="本月结余"
               value={fmtMoney(overview.monthIncomeCents - overview.monthExpenseCents)}
-              hint={overview.loss ? '本月处于亏本状态' : '本月已覆盖开支'}
               danger={overview.loss}
             />
           </>
@@ -377,7 +375,7 @@ export function DashboardSponsors() {
         {/* 开支记录 */}
         <TabsContent value="expenses" className="mt-4">
           <Card>
-            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2 text-base">
                 <ReceiptTextIcon className="size-4 text-muted-foreground" />
                 开支记录
@@ -498,20 +496,19 @@ export function DashboardSponsors() {
         <TabsContent value="content" className="mt-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">打赏页说明</CardTitle>
-              <p className="text-xs text-muted-foreground">
-                这段内容展示在打赏页顶部，支持 Markdown。
-              </p>
+              <CardTitle className="text-base">打赏页顶部说明</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
-              <Textarea
-                value={introDraft}
-                onChange={(e) => setIntroDraft(e.target.value)}
-                rows={5}
-                placeholder="支持 Markdown"
-              />
-              <div className="rounded-lg border p-3">
-                <MarkdownBody content={introDraft} className="text-sm" />
+              <div className="grid gap-3 md:grid-cols-2">
+                <Textarea
+                  value={introDraft}
+                  onChange={(e) => setIntroDraft(e.target.value)}
+                  rows={8}
+                  placeholder="支持 Markdown"
+                />
+                <div className="rounded-lg border p-3">
+                  <MarkdownBody content={introDraft} className="text-sm" />
+                </div>
               </div>
               <div className="flex justify-end">
                 <Button
@@ -529,12 +526,9 @@ export function DashboardSponsors() {
 
       {/* 记录开支 */}
       <Dialog open={expenseOpen} onOpenChange={setExpenseOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>记录开支</DialogTitle>
-            <DialogDescription>
-              记录一笔支出，会同步扣减可用金额，并展示在打赏页的开支明细里。
-            </DialogDescription>
           </DialogHeader>
           <FieldGroup className="gap-3">
             <Field>
@@ -587,12 +581,9 @@ export function DashboardSponsors() {
 
       {/* 扣减可用金额 */}
       <Dialog open={adjustOpen} onOpenChange={setAdjustOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>扣减可用金额</DialogTitle>
-            <DialogDescription>
-              直接调低可用金额，需要填写扣减说明，说明会展示在打赏页。
-            </DialogDescription>
           </DialogHeader>
           <FieldGroup className="gap-3">
             <Field>

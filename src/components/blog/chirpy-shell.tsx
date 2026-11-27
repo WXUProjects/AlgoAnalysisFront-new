@@ -199,59 +199,63 @@ export function ChirpyShell({
           ) : null}
         </header>
 
-        <nav className="w-full flex-1">
+        <nav className="w-full flex-1" aria-label="博客导航">
           <ul className="chirpy-nav">
             {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                onClick={() => {
-                  setSidebarOpen(false)
-                  closeSearch()
-                }}
-                className={({ isActive }) =>
-                  cn('chirpy-nav-item block', isActive && 'is-active')
-                }
-              >
-                <span className="chirpy-nav-link">
-                  <item.icon />
-                  <span>{item.label}</span>
-                </span>
-              </NavLink>
+              <li key={item.to} className="w-full">
+                <NavLink
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => {
+                    setSidebarOpen(false)
+                    closeSearch()
+                  }}
+                  className={({ isActive }) =>
+                    cn('chirpy-nav-item block', isActive && 'is-active')
+                  }
+                >
+                  <span className="chirpy-nav-link">
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </span>
+                </NavLink>
+              </li>
             ))}
             {staticSites.map((site) => (
-              <a
-                key={site.id}
-                href={site.publicPath}
-                {...BLOG_NEW_TAB_PROPS}
-                className="chirpy-nav-item block"
-                onClick={() => {
-                  setSidebarOpen(false)
-                  closeSearch()
-                }}
-              >
-                <span className="chirpy-nav-link">
-                  <span>{site.navLabel || site.title}</span>
-                </span>
-              </a>
+              <li key={site.id} className="w-full">
+                <a
+                  href={site.publicPath}
+                  {...BLOG_NEW_TAB_PROPS}
+                  className="chirpy-nav-item block"
+                  onClick={() => {
+                    setSidebarOpen(false)
+                    closeSearch()
+                  }}
+                >
+                  <span className="chirpy-nav-link">
+                    <span>{site.navLabel || site.title}</span>
+                  </span>
+                </a>
+              </li>
             ))}
             {isOwner && (
-              <a
-                href={manageHref}
-                {...BLOG_NEW_TAB_PROPS}
-                className="chirpy-nav-item block"
-                onClick={() => {
-                  setSidebarOpen(false)
-                  closeSearch()
-                }}
-              >
-                <span className="chirpy-nav-link">
-                  <SettingsIcon />
-                  <span>博客管理</span>
-                  <ExternalLinkIcon className="ml-auto size-3 opacity-50" />
-                </span>
-              </a>
+              <li className="w-full">
+                <a
+                  href={manageHref}
+                  {...BLOG_NEW_TAB_PROPS}
+                  className="chirpy-nav-item block"
+                  onClick={() => {
+                    setSidebarOpen(false)
+                    closeSearch()
+                  }}
+                >
+                  <span className="chirpy-nav-link">
+                    <SettingsIcon />
+                    <span>博客管理</span>
+                    <ExternalLinkIcon className="ml-auto size-3 opacity-50" />
+                  </span>
+                </a>
+              </li>
             )}
           </ul>
         </nav>
@@ -419,7 +423,7 @@ export function ChirpyShell({
               ) : q.trim() && searchHits.length === 0 ? (
                 <p className="chirpy-empty">搜索结果为空</p>
               ) : (
-                <ul className="space-y-4">
+                <ul className="flex flex-col gap-4">
                   {searchHits.map((a) => (
                     <li key={a.id}>
                       <Link

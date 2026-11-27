@@ -63,7 +63,6 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -81,7 +80,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -499,7 +497,6 @@ export function QuestionBankDetail() {
   }
 
   const contentEmpty = !problem.contentMd?.trim()
-  const tagsEmpty = !problem.tags.length
   const canRefetch = isLogin && problem.canRefetch === true
   // The API still enforces the permission; keep the action discoverable so users
   // can see the reason when their account is not eligible.
@@ -666,32 +663,31 @@ export function QuestionBankDetail() {
               </>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {problem.tags.map((t) => (
-              <Badge
-                key={t}
-                variant="outline"
-                className="border-border/70 bg-muted/50 font-normal text-muted-foreground"
-              >
-                {t}
-              </Badge>
-            ))}
-            {tagsEmpty && (
-              <span className="text-xs text-muted-foreground">还没有标签</span>
-            )}
-            {isLogin && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="h-7 px-2"
-                onClick={openTagsEdit}
-              >
-                <TagsIcon data-icon="inline-start" />
-                {canReview ? '改标签' : '建议标签'}
-              </Button>
-            )}
-          </div>
+          {(problem.tags.length > 0 || isLogin) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {problem.tags.map((t) => (
+                <Badge
+                  key={t}
+                  variant="outline"
+                  className="border-border/70 bg-muted/50 font-normal text-muted-foreground"
+                >
+                  {t}
+                </Badge>
+              ))}
+              {isLogin && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="h-7 px-2"
+                  onClick={openTagsEdit}
+                >
+                  <TagsIcon data-icon="inline-start" />
+                  {canReview ? '改标签' : '建议标签'}
+                </Button>
+              )}
+            </div>
+          )}
           {problem.contributors && problem.contributors.length > 0 && (
             <p className="text-xs text-muted-foreground">
               内容贡献：
@@ -715,9 +711,9 @@ export function QuestionBankDetail() {
             </p>
           )}
           {hasPending && (
-            <p className="text-xs text-muted-foreground">
-              你有一条修改申请在等站点管理员审核
-            </p>
+            <Badge variant="secondary" className="w-fit">
+              修改待审核
+            </Badge>
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -780,17 +776,13 @@ export function QuestionBankDetail() {
             <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 px-5 sm:px-6">
               <div className="flex shrink-0 flex-col gap-1">
                 <CardTitle className="text-base">题面</CardTitle>
-                {contentEmpty && (
-                  <CardDescription>
-                    题面还没就绪，登录后可以补充并提交审核
-                  </CardDescription>
-                )}
-                {!contentEmpty && (
-                  <CardDescription className="whitespace-nowrap">
-                    {problem.contentSource ? `来源：${problem.contentSource === 'vjudge' ? 'VirtualOJ' : problem.contentSource} ` : ''}
-                    {problem.contentFetchedAt ? `抓取于 ${formatTime(problem.contentFetchedAt)}` : ''}
-                  </CardDescription>
-                )}
+                {!contentEmpty &&
+                  (problem.contentSource || problem.contentFetchedAt) && (
+                    <CardDescription className="whitespace-nowrap">
+                      {problem.contentSource ? `来源：${problem.contentSource === 'vjudge' ? 'VirtualOJ' : problem.contentSource} ` : ''}
+                      {problem.contentFetchedAt ? `抓取于 ${formatTime(problem.contentFetchedAt)}` : ''}
+                    </CardDescription>
+                  )}
               </div>
               {isLogin && (
                 <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
@@ -817,8 +809,6 @@ export function QuestionBankDetail() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-64">
-                      <DropdownMenuLabel>选择要加入的题单</DropdownMenuLabel>
-                      <DropdownMenuSeparator />
                       {mySetsLoading ? (
                         <div className="flex items-center justify-center gap-2 px-2 py-4 text-sm text-muted-foreground">
                           <Spinner />
@@ -826,7 +816,7 @@ export function QuestionBankDetail() {
                         </div>
                       ) : mySets.length === 0 ? (
                         <div className="px-2 py-3 text-sm text-muted-foreground">
-                          还没有题单，去题单页建一个吧
+                          还没有题单
                         </div>
                       ) : (
                         <DropdownMenuGroup>
@@ -886,7 +876,7 @@ export function QuestionBankDetail() {
               <MarkdownBody
                 content={problem.contentMd || ''}
                 mode="auto"
-                emptyText="题面还在准备中，稍后刷新看看；登录后也可以自己补充题面"
+                emptyText="暂无题面"
               />
             </CardContent>
           </Card>
@@ -905,9 +895,6 @@ export function QuestionBankDetail() {
                     <TrophyIcon className="size-4" />
                     关联比赛
                   </CardTitle>
-                  <CardDescription>
-                    本题在站内出现过的比赛，点进去看榜单和同场题目
-                  </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-2 px-4">
                   {relatedContests.slice(0, 6).map((c) => {
@@ -922,7 +909,6 @@ export function QuestionBankDetail() {
                           <span className="text-xs text-muted-foreground">
                             {[
                               c.platform,
-                              c.label ? `题 ${c.label}` : '',
                               c.contestTime
                                 ? formatTime(c.contestTime)
                                 : '',
@@ -981,9 +967,7 @@ export function QuestionBankDetail() {
         <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
           <SheetHeader>
             <SheetTitle>关联比赛</SheetTitle>
-            <SheetDescription>
-              本题在站内出现过的全部比赛（{relatedContests.length} 场）
-            </SheetDescription>
+            <SheetDescription>共 {relatedContests.length} 场</SheetDescription>
           </SheetHeader>
           <div className="flex flex-1 flex-col gap-2 overflow-y-auto px-4 pb-4">
             {relatedContests.map((c) => {
@@ -998,7 +982,6 @@ export function QuestionBankDetail() {
                     <span className="text-xs text-muted-foreground">
                       {[
                         c.platform,
-                        c.label ? `题 ${c.label}` : '',
                         c.contestTime ? formatTime(c.contestTime) : '',
                       ]
                         .filter(Boolean)
@@ -1039,14 +1022,19 @@ export function QuestionBankDetail() {
 
       {problem.solutions.length > 0 && (
         <Card className="gap-3 py-4">
-              <CardHeader className="flex flex-wrap items-start justify-between gap-3 px-4">
+          <CardHeader className="flex flex-wrap items-start justify-between gap-3 px-4">
             <div className="flex min-w-0 flex-col gap-1">
               <CardTitle className="text-base">AI 参考解法</CardTitle>
-              <CardDescription>
-                由 AI 生成，仅供参考
-                {problem.analyzedAt ? ` · ${formatTime(problem.analyzedAt)}` : ''}
-                {problem.analyzedModel ? ` · ${problem.analyzedModel}` : ''}
-              </CardDescription>
+              {(problem.analyzedAt || problem.analyzedModel) && (
+                <CardDescription>
+                  {[
+                    problem.analyzedAt ? formatTime(problem.analyzedAt) : '',
+                    problem.analyzedModel || '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </CardDescription>
+              )}
             </div>
             {canReanalyze && (
               <Button type="button" className="shrink-0" size="sm" variant="outline" disabled={action !== null || !problem.contentMd?.trim()} onClick={() => void handleReanalyze()}>
@@ -1070,13 +1058,10 @@ export function QuestionBankDetail() {
 
       {problem.solutions.length === 0 && canReanalyze && (
         <Card className="gap-3 py-4">
-          <CardHeader className="flex flex-wrap items-center justify-between gap-3 px-4">
-            <div className="min-w-0">
-              <CardTitle className="text-base">AI 参考解法</CardTitle>
-              <CardDescription>还没有分析结果</CardDescription>
-            </div>
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 px-4">
+            <CardTitle className="text-base">AI 参考解法</CardTitle>
             <Button type="button" className="shrink-0" size="sm" variant="outline" disabled={action !== null || !problem.contentMd?.trim()} onClick={() => void handleReanalyze()}>
-              重新分析
+              AI 分析
             </Button>
           </CardHeader>
         </Card>
@@ -1089,7 +1074,6 @@ export function QuestionBankDetail() {
               <ListTodoIcon className="size-4" />
               收录本题的公开题单
             </CardTitle>
-            <CardDescription>收录本题的公开题单</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2 px-4">
             {relatedSets.map((ps) => (
@@ -1115,38 +1099,8 @@ export function QuestionBankDetail() {
       <ProblemComments problemId={problem.id} />
 
       <Card className="gap-0 overflow-hidden py-0">
-        <CardHeader className="flex flex-col gap-2 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="border-b px-4 py-3">
           <CardTitle className="text-base">提交与关注</CardTitle>
-          <div className="flex flex-wrap gap-2">
-            {isLogin && (
-              <>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={followingOnly ? 'default' : 'outline'}
-                  disabled={subsLoading}
-                  onClick={() => {
-                    setSubsPage(1)
-                    setFollowingOnly((v) => !v)
-                  }}
-                >
-                  {followingOnly ? '只看关注 · 开' : '只看关注'}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={acOnly ? 'default' : 'outline'}
-                  disabled={subsLoading}
-                  onClick={() => {
-                    setSubsPage(1)
-                    setAcOnly((v) => !v)
-                  }}
-                >
-                  {acOnly ? '仅通过 · 开' : '仅通过'}
-                </Button>
-              </>
-            )}
-          </div>
         </CardHeader>
         <CardContent className="p-0">
           <Tabs
@@ -1163,6 +1117,36 @@ export function QuestionBankDetail() {
               </TabsList>
             </div>
             <TabsContent value="history" className="mt-0">
+              {isLogin && (
+                <div className="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={followingOnly ? 'default' : 'outline'}
+                    aria-pressed={followingOnly}
+                    disabled={subsLoading}
+                    onClick={() => {
+                      setSubsPage(1)
+                      setFollowingOnly((v) => !v)
+                    }}
+                  >
+                    只看关注
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={acOnly ? 'default' : 'outline'}
+                    aria-pressed={acOnly}
+                    disabled={subsLoading}
+                    onClick={() => {
+                      setSubsPage(1)
+                      setAcOnly((v) => !v)
+                    }}
+                  >
+                    仅通过
+                  </Button>
+                </div>
+              )}
               <div
                 className={cn(
                   'relative transition-opacity',
@@ -1330,7 +1314,7 @@ export function QuestionBankDetail() {
                             colSpan={2}
                             className="text-center text-muted-foreground"
                           >
-                            还没关注的人，或者关注列表暂时加载不出来
+                            暂无关注进度
                           </TableCell>
                         </TableRow>
                       )}
@@ -1349,16 +1333,13 @@ export function QuestionBankDetail() {
           if (!o) setFollowSubsUser(null)
         }}
       >
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
               {followSubsUser
                 ? `${followSubsUser.name || followSubsUser.username || `用户${followSubsUser.userId}`} 的提交记录`
                 : '提交记录'}
             </DialogTitle>
-            <DialogDescription>
-              该用户在本题的全部提交记录
-            </DialogDescription>
           </DialogHeader>
           <div className="relative">
             {followSubsLoading ? (
@@ -1443,14 +1424,9 @@ export function QuestionBankDetail() {
       </Dialog>
 
       <Dialog open={tagsOpen} onOpenChange={setTagsOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{canReview ? '修改标签' : '建议修改标签'}</DialogTitle>
-            <DialogDescription>
-              {canReview
-                ? '点选已有标签，或输入后回车新建。保存后立即生效。'
-                : '点选已有标签，或输入后回车新建。提交后要管理员审核才更新。'}
-            </DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>

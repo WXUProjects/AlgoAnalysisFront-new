@@ -23,6 +23,12 @@ import { BlogActivateDialog } from '@/components/blog/blog-activate-dialog'
 import { BlogColorSchemeProvider } from '@/components/blog/blog-color-scheme'
 import { MobileNavBack } from '@/components/mobile-nav-back'
 import { Button } from '@/components/ui/button'
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { Spinner } from '@/components/ui/spinner'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -157,13 +163,15 @@ export function BlogAdminLayout() {
                 <p className="truncate text-sm font-semibold">
                   博客管理 · {displayName}
                 </p>
-                <p className="truncate text-xs text-muted-foreground">
-                  @{username}
-                </p>
+                {author?.name && author.name !== username ? (
+                  <p className="truncate text-xs text-muted-foreground">
+                    @{username}
+                  </p>
+                ) : null}
               </div>
-              <Button variant="outline" size="sm" className="gap-1.5" asChild>
+              <Button variant="outline" size="sm" asChild>
                 <Link to={base}>
-                  <ArrowLeftIcon className="size-3.5" />
+                  <ArrowLeftIcon data-icon="inline-start" />
                   打开博客
                 </Link>
               </Button>
@@ -171,7 +179,10 @@ export function BlogAdminLayout() {
                 <Link to={homeTo}>回主站</Link>
               </Button>
             </div>
-            <nav className="mx-auto flex w-full max-w-[min(90rem,88%)] gap-1 overflow-x-auto px-2 pb-2 sm:px-4">
+            <nav
+              aria-label="博客管理导航"
+              className="mx-auto flex w-full max-w-[min(90rem,88%)] gap-1 overflow-x-auto px-2 pb-2 sm:px-4"
+            >
               {tabs.map((t) => (
                 <NavLink
                   key={t.to}
@@ -199,20 +210,27 @@ export function BlogAdminLayout() {
                 <Spinner className="size-6" />
               </div>
             ) : error ? (
-              <div className="rounded-lg border border-dashed p-10 text-center text-muted-foreground">
-                <p className="mb-4">{error}</p>
-                <Button variant="outline" onClick={() => navigate(homeTo)}>
-                  回主站首页
-                </Button>
-              </div>
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyTitle>{error}</EmptyTitle>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button variant="outline" onClick={() => navigate(homeTo)}>
+                    回主站首页
+                  </Button>
+                </EmptyContent>
+              </Empty>
             ) : needAgreement ? (
-              <div className="rounded-lg border border-dashed p-10 text-center">
-                <p className="mb-2 font-medium">开通个人博客前要先签协议</p>
-                <p className="mb-4 text-sm text-muted-foreground">
-                  读完并同意开通协议，才能管理文章和外观。不同意就开不了哦。
-                </p>
-                <Button onClick={() => setActivateOpen(true)}>阅读并签署协议</Button>
-              </div>
+              <Empty className="border">
+                <EmptyHeader>
+                  <EmptyTitle>开通个人博客前需签署协议</EmptyTitle>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button onClick={() => setActivateOpen(true)}>
+                    阅读并签署协议
+                  </Button>
+                </EmptyContent>
+              </Empty>
             ) : (
               <Outlet context={outletCtx} />
             )}

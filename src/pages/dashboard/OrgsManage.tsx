@@ -24,19 +24,22 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
+import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -44,6 +47,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Spinner } from '@/components/ui/spinner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { PageShell } from '@/components/page-shell'
 import { Pagination } from '@/components/pagination'
 import { OrgRoleSelect } from '@/components/rbac/org-role-select'
 import { Perm } from '@/lib/permissions'
@@ -153,9 +157,11 @@ export function DashboardOrgsManage() {
 
   if (!canListOrgs) {
     return (
-      <div className="p-6 text-sm text-muted-foreground">
-        需要站点管理员或获得相应授权后才能集中管理组织。
-      </div>
+      <PageShell>
+        <p className="text-sm text-muted-foreground">
+          需要站点管理员或获得相应授权后才能集中管理组织。
+        </p>
+      </PageShell>
     )
   }
 
@@ -202,27 +208,31 @@ export function DashboardOrgsManage() {
   }
 
   return (
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
+      <PageShell className="mx-auto w-full max-w-5xl gap-6">
         {canCreateOrg ? (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">创建组织</CardTitle>
-            <CardDescription>创建新的校队组织。</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-2">
-              <Label>组织名称</Label>
-              <Input value={newName} onChange={(e) => setNewName(e.target.value)} />
-            </div>
-            <div className="w-full space-y-2 sm:w-36">
-              <Label>用户数上限</Label>
+            <Field className="flex-1 gap-1.5">
+              <FieldLabel htmlFor="new-org-name">组织名称</FieldLabel>
               <Input
+                id="new-org-name"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+              />
+            </Field>
+            <Field className="w-full gap-1.5 sm:w-36">
+              <FieldLabel htmlFor="new-org-seat-limit">用户数上限</FieldLabel>
+              <Input
+                id="new-org-seat-limit"
                 type="number"
                 min={1}
                 value={newSeatLimit}
                 onChange={(e) => setNewSeatLimit(Number(e.target.value) || 50)}
               />
-            </div>
+            </Field>
             <Button
               onClick={() =>
                 void createOrg({
@@ -262,16 +272,19 @@ export function DashboardOrgsManage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-base">全部组织</CardTitle>
-              <CardDescription>点选一行进行管理。</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="flex flex-col gap-2">
               {loading && (
                 <div className="flex justify-center p-6">
                   <Spinner />
                 </div>
               )}
               {!loading && orgs.length === 0 && (
-                <p className="text-sm text-muted-foreground">暂时还没有组织</p>
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyTitle>暂无组织</EmptyTitle>
+                  </EmptyHeader>
+                </Empty>
               )}
               {!loading &&
                 orgs.map((o) => (
@@ -279,16 +292,16 @@ export function DashboardOrgsManage() {
                     key={o.id}
                     type="button"
                     onClick={() => setSelected(o)}
-                    className={`flex w-full flex-col rounded-lg border p-3 text-left text-sm transition hover:bg-muted/50 ${
+                    className={`flex w-full flex-col gap-1 rounded-lg border p-3 text-left text-sm transition hover:bg-muted/50 ${
                       selected?.id === o.id ? 'border-primary bg-muted/40' : ''
                     }`}
                   >
-                    <span className="font-medium">
-                      {o.name}
+                    <span className="flex items-center gap-2 font-medium">
+                      <span className="truncate">{o.name}</span>
                       {o.isSystem ? (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          默认公共域 · 不可删除
-                        </span>
+                        <Badge variant="secondary" className="shrink-0">
+                          公共域
+                        </Badge>
                       ) : null}
                     </span>
                     <span className="text-xs text-muted-foreground">
@@ -297,7 +310,6 @@ export function DashboardOrgsManage() {
                       {o.memberCount ?? '—'}
                       {' / '}
                       {o.seatLimit && o.seatLimit > 0 ? o.seatLimit : 50}
-                      {o.isSystem ? '（仅计只属公共域）' : ''}
                     </span>
                   </button>
                 ))}
@@ -305,180 +317,201 @@ export function DashboardOrgsManage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
-              <div className="space-y-1.5">
-                <CardTitle className="text-base">
-                  {selected ? `编辑：${selected.name}` : '选择左侧组织'}
-                </CardTitle>
-                {selected?.isSystem ? (
-                  <CardDescription>公共域不能删除。</CardDescription>
-                ) : selected ? (
-                  <CardDescription>修改后请保存。</CardDescription>
-                ) : null}
-              </div>
+            <CardHeader>
+              <CardTitle className="text-base">
+                {selected ? selected.name : '组织详情'}
+              </CardTitle>
               {selected && !selected.isSystem && canDeleteOrg && (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button type="button" variant="destructive" size="sm" disabled={saving}>
-                      删除组织
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>确认删除组织「{selected.name}」？</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        删除后成员将回到公共域，此操作无法撤销。
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>取消</AlertDialogCancel>
-                      <AlertDialogAction
-                        variant="destructive"
-                        disabled={saving}
-                        onClick={(e) => {
-                          e.preventDefault()
-                          void handleDeleteOrg()
-                        }}
-                      >
-                        确认删除
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <CardAction>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="destructive" size="sm" disabled={saving}>
+                        删除组织
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>确认删除组织「{selected.name}」？</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          删除后成员将回到公共域，此操作无法撤销。
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>取消</AlertDialogCancel>
+                        <AlertDialogAction
+                          variant="destructive"
+                          disabled={saving}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            void handleDeleteOrg()
+                          }}
+                        >
+                          确认删除
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </CardAction>
               )}
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="flex flex-col gap-4">
               {!selected && (
-                <p className="text-sm text-muted-foreground">请从左侧选择一个组织。</p>
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyTitle>选择左侧组织</EmptyTitle>
+                  </EmptyHeader>
+                </Empty>
               )}
               {selected && (
                 <>
-                  <div className="space-y-2">
-                    <Label>品牌标题</Label>
-                    <Input
-                      value={brandTitle}
-                      disabled={!canOrgPolicy}
-                      onChange={(e) => setBrandTitle(e.target.value)}
-                    />
-                  </div>
-                  {canOrgPolicy && (
-                    <div className="space-y-2">
-                      <Label>状态</Label>
+                  <FieldGroup className="gap-4">
+                    <Field>
+                      <FieldLabel htmlFor="edit-org-brand">品牌标题</FieldLabel>
+                      <Input
+                        id="edit-org-brand"
+                        value={brandTitle}
+                        disabled={!canOrgPolicy}
+                        onChange={(e) => setBrandTitle(e.target.value)}
+                      />
+                    </Field>
+                    {canOrgPolicy && (
+                      <Field>
+                        <FieldLabel htmlFor="edit-org-status">状态</FieldLabel>
+                        <Select
+                          value={status}
+                          onValueChange={setStatus}
+                          disabled={selected.isSystem}
+                        >
+                          <SelectTrigger id="edit-org-status" className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              <SelectItem value="active">正常</SelectItem>
+                              <SelectItem value="suspended">停用</SelectItem>
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      </Field>
+                    )}
+                    <Field>
+                      <FieldLabel htmlFor="edit-org-join-mode">加入方式</FieldLabel>
                       <Select
-                        value={status}
-                        onValueChange={setStatus}
-                        disabled={selected.isSystem}
+                        value={joinMode}
+                        onValueChange={setJoinMode}
+                        disabled={!canOrgPolicy}
                       >
-                        <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="edit-org-join-mode" className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="active">正常</SelectItem>
-                          <SelectItem value="suspended">停用</SelectItem>
+                          <SelectGroup>
+                            <SelectItem value="auto">邀请码自动通过</SelectItem>
+                            <SelectItem value="review">需审批</SelectItem>
+                          </SelectGroup>
                         </SelectContent>
                       </Select>
-                    </div>
-                  )}
-                  <div className="space-y-2">
-                    <Label>加入方式</Label>
-                    <Select
-                      value={joinMode}
-                      onValueChange={setJoinMode}
-                      disabled={!canOrgPolicy}
-                    >
-                      <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="auto">邀请码自动通过</SelectItem>
-                        <SelectItem value="review">需审批</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  {canOrgPolicy && (
-                    <div className="space-y-2">
-                      <Label>用户数上限</Label>
-                      <Input
-                        type="number"
-                        min={1}
-                        value={seatLimit}
-                        onChange={(e) => setSeatLimit(Number(e.target.value) || 50)}
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        当前 {selected.memberCount ?? '—'} /{' '}
-                        {seatLimit && seatLimit > 0 ? seatLimit : 50}
-                      </p>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between">
-                    <Label>周报邮件</Label>
-                    <Switch
-                      checked={enableAiWeeklyEmail}
-                      disabled={!canOrgPolicy}
-                      onCheckedChange={setEnableAiWeeklyEmail}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <Label>定时同步</Label>
-                    <Switch
-                      checked={enableSpider}
-                      disabled={!canOrgPolicy}
-                      onCheckedChange={setEnableSpider}
-                    />
-                  </div>
-                  {canOrgPolicy && (
-                    <>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <Label>强制同步（不因长期未登录而暂停）</Label>
-                          <span className="text-xs text-muted-foreground">
-                            集训/比赛期：本组织成员不因不活跃暂停自动同步
-                          </span>
-                        </div>
-                        <Switch checked={forceSync} onCheckedChange={setForceSync} />
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <Label>题面爬取</Label>
-                          <span className="text-xs text-muted-foreground">
-                            近窗提交时自动爬取题面内容（管理端覆盖优先）
-                          </span>
-                        </div>
-                        <Switch checked={enableFetchProblem} onCheckedChange={setEnableFetchProblem} />
-                      </div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex min-w-0 flex-col gap-0.5">
-                          <Label>题面 AI 分析</Label>
-                          <span className="text-xs text-muted-foreground">
-                            近窗提交时自动调用大模型分析题面（管理端覆盖优先）
-                          </span>
-                        </div>
-                        <Switch checked={enableAiAnalyze} onCheckedChange={setEnableAiAnalyze} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>数据同步间隔（分钟）</Label>
+                    </Field>
+                    {canOrgPolicy && (
+                      <Field>
+                        <FieldLabel htmlFor="edit-org-seat-limit">用户数上限</FieldLabel>
                         <Input
+                          id="edit-org-seat-limit"
                           type="number"
-                          value={spiderInterval}
-                          onChange={(e) => setSpiderInterval(Number(e.target.value))}
+                          min={1}
+                          value={seatLimit}
+                          onChange={(e) => setSeatLimit(Number(e.target.value) || 50)}
                         />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>日报发送时间</Label>
-                        <Input
-                          value={emailSchedule}
-                          onChange={(e) => setEmailSchedule(e.target.value)}
-                          placeholder="例如 30 7 * * *，表示每天 7:30"
-                        />
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        <Button disabled={saving} onClick={() => void saveSelected()}>
-                          {saving ? '保存中…' : '保存参数'}
-                        </Button>
-                      </div>
-                    </>
+                        <p className="text-xs text-muted-foreground">
+                          当前 {selected.memberCount ?? '—'} /{' '}
+                          {seatLimit && seatLimit > 0 ? seatLimit : 50}
+                        </p>
+                      </Field>
+                    )}
+                    <Field orientation="horizontal" className="justify-between">
+                      <FieldLabel htmlFor="edit-org-weekly-email">周报邮件</FieldLabel>
+                      <Switch
+                        id="edit-org-weekly-email"
+                        checked={enableAiWeeklyEmail}
+                        disabled={!canOrgPolicy}
+                        onCheckedChange={setEnableAiWeeklyEmail}
+                      />
+                    </Field>
+                    <Field orientation="horizontal" className="justify-between">
+                      <FieldLabel htmlFor="edit-org-spider">定时同步</FieldLabel>
+                      <Switch
+                        id="edit-org-spider"
+                        checked={enableSpider}
+                        disabled={!canOrgPolicy}
+                        onCheckedChange={setEnableSpider}
+                      />
+                    </Field>
+                    {canOrgPolicy && (
+                      <>
+                        <Field orientation="horizontal" className="justify-between">
+                          <FieldLabel htmlFor="edit-org-force-sync">强制同步</FieldLabel>
+                          <Switch
+                            id="edit-org-force-sync"
+                            checked={forceSync}
+                            onCheckedChange={setForceSync}
+                          />
+                        </Field>
+                        <Field orientation="horizontal" className="justify-between">
+                          <FieldLabel htmlFor="edit-org-fetch-problem">题面爬取</FieldLabel>
+                          <Switch
+                            id="edit-org-fetch-problem"
+                            checked={enableFetchProblem}
+                            onCheckedChange={setEnableFetchProblem}
+                          />
+                        </Field>
+                        <Field orientation="horizontal" className="justify-between">
+                          <FieldLabel htmlFor="edit-org-ai-analyze">题面 AI 分析</FieldLabel>
+                          <Switch
+                            id="edit-org-ai-analyze"
+                            checked={enableAiAnalyze}
+                            onCheckedChange={setEnableAiAnalyze}
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="edit-org-spider-interval">
+                            数据同步间隔（分钟）
+                          </FieldLabel>
+                          <Input
+                            id="edit-org-spider-interval"
+                            type="number"
+                            value={spiderInterval}
+                            onChange={(e) => setSpiderInterval(Number(e.target.value))}
+                          />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor="edit-org-email-schedule">
+                            日报发送时间
+                          </FieldLabel>
+                          <Input
+                            id="edit-org-email-schedule"
+                            value={emailSchedule}
+                            onChange={(e) => setEmailSchedule(e.target.value)}
+                            placeholder="例如 30 7 * * *（每天 7:30）"
+                          />
+                        </Field>
+                      </>
+                    )}
+                  </FieldGroup>
+                  {canOrgPolicy && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button disabled={saving} onClick={() => void saveSelected()}>
+                        {saving ? '保存中…' : '保存参数'}
+                      </Button>
+                    </div>
                   )}
 
-                  <div className="border-t pt-4">
-                    <Label className="mb-2 block">搜索用户直接加入本组织</Label>
+                  <Field className="border-t pt-4">
+                    <FieldLabel htmlFor="org-direct-add-user">
+                      直接加入成员
+                    </FieldLabel>
                     <div className="flex gap-2">
                       <Input
+                        id="org-direct-add-user"
                         placeholder="用户名或昵称"
                         value={addKeyword}
                         onChange={(e) => setAddKeyword(e.target.value)}
@@ -502,24 +535,28 @@ export function DashboardOrgsManage() {
                         加入
                       </Button>
                     </div>
-                  </div>
+                  </Field>
 
-                  <div className="space-y-2 border-t pt-4">
-                    <Label>
+                  <div className="flex flex-col gap-2 border-t pt-4">
+                    <h4 className="text-sm font-medium">
                       成员与角色
                       {memberTotal > 0 ? (
-                        <span className="ml-2 font-normal text-muted-foreground">
-                          共 {memberTotal} 人 · 按角色排序
+                        <span className="ml-2 font-normal text-muted-foreground tabular-nums">
+                          {memberTotal}
                         </span>
                       ) : null}
-                    </Label>
+                    </h4>
                     {membersLoading && (
                       <div className="flex justify-center py-4">
                         <Spinner />
                       </div>
                     )}
                     {!membersLoading && members.length === 0 && (
-                      <p className="text-sm text-muted-foreground">还没有成员</p>
+                      <Empty>
+                        <EmptyHeader>
+                          <EmptyTitle>暂无成员</EmptyTitle>
+                        </EmptyHeader>
+                      </Empty>
                     )}
                     {!membersLoading &&
                       members.map((m) => (
@@ -529,9 +566,6 @@ export function DashboardOrgsManage() {
                         >
                           <span className="min-w-0 truncate">
                             {m.name || m.username}
-                            <span className="ml-2 text-xs text-muted-foreground">
-                              {orgRoleName(m.role)}
-                            </span>
                           </span>
                           <OrgRoleSelect
                             value={m.role || 'member'}
@@ -582,8 +616,8 @@ export function DashboardOrgsManage() {
             roleConfirm
               ? roleConfirm.to === 'captain' ||
                 roleConfirm.to === 'group_leader'
-                ? `任命「${orgRoleName(roleConfirm.to)}」须指定分组或分队。请到该组织的「成员与角色」页完成任命（需先切换到目标组织）。`
-                : `确定将「${roleConfirm.name}」从「${orgRoleName(roleConfirm.from)}」改为「${orgRoleName(roleConfirm.to)}」？对方的管理权限会立即变化。`
+                ? `任命「${orgRoleName(roleConfirm.to)}」须指定分组或分队，请切换到该组织后在「成员与角色」页完成。`
+                : `将「${roleConfirm.name}」设为「${orgRoleName(roleConfirm.to)}」？`
               : ''
           }
           confirmLabel={
@@ -613,6 +647,6 @@ export function DashboardOrgsManage() {
             )
           }}
         />
-      </div>
+      </PageShell>
   )
 }

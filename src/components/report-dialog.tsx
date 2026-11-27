@@ -5,22 +5,22 @@ import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/utils'
 
 const MAX_DETAIL = 500
 
 const PRESET_REASONS = [
-  { value: 'spam', label: '垃圾广告 / 引流', hint: '推广、导流或与内容无关的信息' },
-  { value: 'abuse', label: '人身攻击或不友善', hint: '辱骂、嘲讽、骚扰其他同学' },
-  { value: 'illegal', label: '违法违规内容', hint: '色情、暴力或其他有害信息' },
-  { value: 'plagiarism', label: '抄袭 / 侵权', hint: '照搬他人题解、博客或代码' },
-  { value: 'other', label: '其他问题', hint: '以上都不是，请补充说明' },
+  { value: 'spam', label: '垃圾广告 / 引流' },
+  { value: 'abuse', label: '人身攻击或不友善' },
+  { value: 'illegal', label: '违法违规内容' },
+  { value: 'plagiarism', label: '抄袭 / 侵权' },
+  { value: 'other', label: '其他问题' },
 ] as const
 
 type PresetValue = (typeof PRESET_REASONS)[number]['value']
@@ -35,8 +35,7 @@ type Props = {
 }
 
 /**
- * 举报弹窗（博客 / 题解 / 评论通用）：原因选卡 + 可选补充说明。
- * 举报会进入「后台 · 内容审核 · 用户举报」处理台，并通知管理员。
+ * 举报弹窗（博客 / 题解 / 评论通用）：原因选项 + 可选补充说明。
  */
 export function ReportDialog({
   open,
@@ -78,55 +77,49 @@ export function ReportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent aria-describedby={undefined} className="sm:max-w-md">
         <DialogHeader>
-          <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10">
-            <FlagIcon className="size-5 text-destructive" />
-          </div>
-          <DialogTitle>举报这条{targetLabel}</DialogTitle>
-          <DialogDescription>
-            管理员会尽快核实处理，不会公开你的身份
-          </DialogDescription>
+          <DialogTitle className="flex items-center gap-2">
+            <FlagIcon className="size-4 text-destructive" aria-hidden="true" />
+            举报这条{targetLabel}
+          </DialogTitle>
         </DialogHeader>
         <div className="flex flex-col gap-3">
-          <div
-            className="flex flex-col gap-1.5"
-            role="radiogroup"
+          <ToggleGroup
+            type="single"
+            orientation="vertical"
+            value={preset}
+            onValueChange={(v) => {
+              if (v) setPreset(v as PresetValue)
+            }}
             aria-label="举报原因"
+            className="flex w-full flex-col gap-1.5"
           >
             {PRESET_REASONS.map((r) => {
               const selected = preset === r.value
               return (
-                <button
+                <ToggleGroupItem
                   key={r.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => setPreset(r.value)}
+                  value={r.value}
                   className={cn(
-                    'flex items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors',
-                    'hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'h-auto w-full justify-between rounded-lg border px-3 py-2 text-left text-sm font-medium',
                     selected
-                      ? 'border-primary/60 bg-primary/5'
+                      ? 'border-primary/60 bg-primary/5 text-foreground'
                       : 'border-border',
                   )}
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium">{r.label}</div>
-                    <div className="truncate text-xs text-muted-foreground">
-                      {r.hint}
-                    </div>
-                  </div>
+                  <span>{r.label}</span>
                   <CheckIcon
+                    aria-hidden="true"
                     className={cn(
                       'size-4 shrink-0 text-primary transition-opacity',
                       selected ? 'opacity-100' : 'opacity-0',
                     )}
                   />
-                </button>
+                </ToggleGroupItem>
               )
             })}
-          </div>
+          </ToggleGroup>
           <div className="flex flex-col gap-1">
             <Textarea
               value={detail}
@@ -138,9 +131,11 @@ export function ReportDialog({
               maxLength={MAX_DETAIL}
               rows={3}
             />
-            <span className="self-end text-xs tabular-nums text-muted-foreground">
-              {detail.length}/{MAX_DETAIL}
-            </span>
+            {detail.length > 0 ? (
+              <span className="self-end text-xs tabular-nums text-muted-foreground">
+                {detail.length}/{MAX_DETAIL}
+              </span>
+            ) : null}
           </div>
         </div>
         <DialogFooter>

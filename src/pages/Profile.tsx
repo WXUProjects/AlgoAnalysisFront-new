@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   FlameIcon,
   RefreshCwIcon,
+  StarIcon,
   TrendingDownIcon,
   TrendingUpIcon,
   UserPlusIcon,
@@ -67,7 +68,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -76,7 +76,6 @@ import { StatusBadge } from '@/components/status-badge'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -131,6 +130,7 @@ export function Profile() {
   const [recentBlogs, setRecentBlogs] = useState<BlogArticle[]>([])
   const [refreshing, setRefreshing] = useState(false)
   const [refreshConfirmOpen, setRefreshConfirmOpen] = useState(false)
+  const [logoutOpen, setLogoutOpen] = useState(false)
   /** 今日手动刷新做题记录状态（配额/剩余/冷却；打开确认框时拉取） */
   const [refreshStatus, setRefreshStatus] =
     useState<RefreshSpiderStatusRes | null>(null)
@@ -457,9 +457,9 @@ export function Profile() {
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <p className="text-xs font-medium text-muted-foreground">OJ 账号</p>
-          {isSelf ? (
+          {isSelf && bound.length > 0 ? (
             <Link
-              to="/change-profile"
+              to="/change-profile?focus=oj"
               className="text-xs text-primary underline-offset-4 hover:underline"
             >
               管理绑定
@@ -467,7 +467,9 @@ export function Profile() {
           ) : null}
         </div>
         {bound.length === 0 ? (
-          <p className="text-xs text-muted-foreground">还没绑 OJ，去管理里加一个吧</p>
+          <Button type="button" size="sm" variant="outline" className="w-fit" asChild>
+            <Link to="/change-profile?focus=oj">绑定 OJ</Link>
+          </Button>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {bound.map(({ platform: p, bind }) => {
@@ -580,7 +582,7 @@ export function Profile() {
                     onClick={() => setSubDialogOpen(true)}
                     className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-md shadow-amber-500/25 hover:shadow-lg hover:shadow-amber-500/35 transition-all font-semibold"
                   >
-                    <svg className="mr-1.5 size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <StarIcon data-icon="inline-start" className="fill-current" aria-hidden="true" />
                     成为赞助会员
                   </Button>
                 )
@@ -590,10 +592,11 @@ export function Profile() {
                 variant="outline"
                 disabled={refreshing}
                 onClick={() => setRefreshConfirmOpen(true)}
-                className="gap-1.5"
               >
                 <RefreshCwIcon
-                  className={cn('size-3.5', refreshing && 'animate-spin')}
+                  data-icon="inline-start"
+                  className={cn(refreshing && 'animate-spin')}
+                  aria-hidden="true"
                 />
                 刷新做题记录
               </Button>
@@ -605,12 +608,11 @@ export function Profile() {
                   <AlertDialogHeader>
                     <AlertDialogTitle>刷新做题记录？</AlertDialogTitle>
                     <AlertDialogDescription>
-                      将重新拉取你各 OJ 的最新提交记录（增量）。
                       {refreshStatus
                         ? refreshStatus.limit <= 0
                           ? '今日手动刷新已禁用。'
-                          : `每次消耗今日 1 次机会，今日剩余 ${refreshStatus.remaining}/${refreshStatus.limit} 次；且 5 分钟内只能刷新一次。`
-                        : '每次刷新消耗今日次数，且 5 分钟内只能刷新一次。'}
+                          : `今日剩余 ${refreshStatus.remaining}/${refreshStatus.limit} 次，5 分钟内仅可刷新一次。`
+                        : '5 分钟内仅可刷新一次，将消耗今日 1 次配额。'}
                       {refreshCooldown ? '（冷却中，请稍后再试）' : null}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
@@ -632,27 +634,13 @@ export function Profile() {
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button type="button" variant="ghost">
-                    退出登录
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>确认退出？</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      退出后要重新登录，才能用个人相关功能。
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>取消</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleLogout}>
-                      退出
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setLogoutOpen(true)}
+              >
+                退出登录
+              </Button>
             </div>
           ) : null
         ) : (
@@ -807,32 +795,15 @@ export function Profile() {
                         >
                           <Link to="/change-profile">编辑资料</Link>
                         </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 px-2 text-xs"
-                            >
-                              退出
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>确认退出？</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                退出后要重新登录，才能用个人相关功能。
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>取消</AlertDialogCancel>
-                              <AlertDialogAction onClick={handleLogout}>
-                                退出
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          className="h-7 px-2 text-xs"
+                          onClick={() => setLogoutOpen(true)}
+                        >
+                          退出
+                        </Button>
                       </>
                     ) : (
                       isLogin && (
@@ -846,12 +817,12 @@ export function Profile() {
                         >
                           {isFollowing ? (
                             <>
-                              <UserMinusIcon className="size-3.5" />
+                              <UserMinusIcon data-icon="inline-start" aria-hidden="true" />
                               已关注
                             </>
                           ) : (
                             <>
-                              <UserPlusIcon className="size-3.5" />
+                              <UserPlusIcon data-icon="inline-start" aria-hidden="true" />
                               关注
                             </>
                           )}
@@ -911,7 +882,7 @@ export function Profile() {
           </Card>
 
           <Card className="gap-3 py-4">
-            <CardHeader className="flex flex-row items-center justify-between px-4 space-y-0">
+            <CardHeader className="flex flex-row items-center justify-between px-4">
               <CardTitle className="text-base">近期动态</CardTitle>
               <Button type="button" size="sm" variant="ghost" asChild>
                 <Link to={`/all-activities?id=${targetId}`}>看全部动态</Link>
@@ -982,7 +953,7 @@ export function Profile() {
                             </p>
                             {!!a.problemTags?.length && (
                               <div className="mt-1 flex flex-wrap gap-1">
-                                {a.problemTags.slice(0, 5).map((t) => (
+                                {a.problemTags.slice(0, 3).map((t) => (
                                   <Badge
                                     key={t}
                                     variant="outline"
@@ -1011,71 +982,67 @@ export function Profile() {
           <Card className="gap-3 py-4">
             <CardHeader className="px-4">
               <CardTitle className="text-base">近期评论与博客</CardTitle>
-              <CardDescription>题目讨论与博客</CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4 px-4">
-              <div>
-                <p className="mb-2 text-xs font-medium text-muted-foreground">
-                  评论
-                </p>
-                {recentComments.length ? (
-                  <ul className="divide-y rounded-lg border">
-                    {recentComments.map((c) => (
-                      <li key={c.id} className="px-3 py-2 text-sm">
-                        <Link
-                          to={`/question-bank/detail/${c.problemId}?tab=comments`}
-                          className="font-medium text-sky-600 hover:underline dark:text-sky-400"
-                        >
-                          {cleanProblemTitle(c.problemTitle, `题目 #${c.problemId}`)}
-                        </Link>
-                        <p className="mt-0.5 line-clamp-2 text-muted-foreground">
-                          {c.content}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground">
-                          {formatTime(c.createdAt)}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground">还没有评论</p>
-                )}
-              </div>
-              <div>
-                <p className="mb-2 text-xs font-medium text-muted-foreground">
-                  博客
-                </p>
-                {blogActivated && recentBlogs.length ? (
-                  <ul className="divide-y rounded-lg border">
-                    {recentBlogs.map((b) => (
-                      <li key={b.id} className="px-3 py-2 text-sm">
-                        <Link
-                          to={`/blog/${profile?.username}/${b.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-medium text-sky-600 hover:underline dark:text-sky-400"
-                        >
-                          {b.title}
-                        </Link>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
-                          {formatTime(b.publishedAt || b.createdAt)}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-sm text-muted-foreground">还没有博客文章</p>
-                )}
-              </div>
+            <CardContent className="px-4">
+              <Tabs defaultValue="comments">
+                <TabsList>
+                  <TabsTrigger value="comments">评论</TabsTrigger>
+                  <TabsTrigger value="blogs">博客</TabsTrigger>
+                </TabsList>
+                <TabsContent value="comments" className="pt-3">
+                  {recentComments.length ? (
+                    <ul className="divide-y rounded-lg border">
+                      {recentComments.map((c) => (
+                        <li key={c.id} className="px-3 py-2 text-sm">
+                          <Link
+                            to={`/question-bank/detail/${c.problemId}?tab=comments`}
+                            className="font-medium text-sky-600 hover:underline dark:text-sky-400"
+                          >
+                            {cleanProblemTitle(c.problemTitle, `题目 #${c.problemId}`)}
+                          </Link>
+                          <p className="mt-0.5 line-clamp-2 text-muted-foreground">
+                            {c.content}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                            {formatTime(c.createdAt)}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">暂无评论</p>
+                  )}
+                </TabsContent>
+                <TabsContent value="blogs" className="pt-3">
+                  {blogActivated && recentBlogs.length ? (
+                    <ul className="divide-y rounded-lg border">
+                      {recentBlogs.map((b) => (
+                        <li key={b.id} className="px-3 py-2 text-sm">
+                          <Link
+                            to={`/blog/${profile?.username}/${b.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-sky-600 hover:underline dark:text-sky-400"
+                          >
+                            {b.title}
+                          </Link>
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {formatTime(b.publishedAt || b.createdAt)}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">暂无博客文章</p>
+                  )}
+                </TabsContent>
+              </Tabs>
             </CardContent>
           </Card>
 
           <Card className="gap-3 py-4">
             <CardHeader className="px-4">
               <CardTitle className="text-base">刷题画像</CardTitle>
-              <CardDescription>
-                根据你 AC 过的题和标签生成
-              </CardDescription>
             </CardHeader>
             <CardContent className="px-4">
               <AlgoProfileChart data={algo} />
@@ -1083,7 +1050,7 @@ export function Profile() {
           </Card>
 
           <Card className="gap-3 py-4">
-            <CardHeader className="flex flex-row items-center justify-between px-4 space-y-0">
+            <CardHeader className="flex flex-row items-center justify-between px-4">
               <CardTitle className="text-base">最近参加的比赛</CardTitle>
               <Button type="button" size="sm" variant="ghost" asChild>
                 <Link to={`/contest?id=${targetId}`}>看全部比赛</Link>
@@ -1093,26 +1060,14 @@ export function Profile() {
               {contests.map((c) => (
                 <div
                   key={c.id}
-                  role="link"
-                  tabIndex={0}
-                  onClick={() => {
-                    rememberContestSeed(c)
-                    navigate(`/contest/${c.id}`, {
-                      state: { contest: contestSeedFromItem(c) },
-                    })
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      rememberContestSeed(c)
-                      navigate(`/contest/${c.id}`, {
-                        state: { contest: contestSeedFromItem(c) },
-                      })
-                    }
-                  }}
-                  className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-sm transition-[background-color,box-shadow] duration-150 ease-out hover:bg-muted/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2.5 text-sm transition-[background-color,box-shadow] duration-150 ease-out hover:bg-muted/40 hover:shadow-sm"
                 >
-                  <div className="flex min-w-0 flex-col gap-0.5">
+                  <Link
+                    to={`/contest/${c.id}`}
+                    state={{ contest: contestSeedFromItem(c) }}
+                    onClick={() => rememberContestSeed(c)}
+                    className="flex min-w-0 flex-1 flex-col gap-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
                     <div className="flex items-center gap-2">
                       <Badge variant="secondary">{c.platform}</Badge>
                       <span className="truncate font-medium">
@@ -1130,27 +1085,22 @@ export function Profile() {
                             : ` · AC ${c.acCount}`
                           : ''}
                     </span>
-                  </div>
+                  </Link>
                   {c.contestUrl && (
-                    <div
-                      className="flex shrink-0 gap-1.5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <Button size="sm" variant="outline" asChild>
-                        <a
-                          href={c.contestUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          比赛主页
-                        </a>
-                      </Button>
-                    </div>
+                    <Button size="sm" variant="outline" className="shrink-0" asChild>
+                      <a
+                        href={c.contestUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        比赛主页
+                      </a>
+                    </Button>
                   )}
                 </div>
               ))}
               {!contests.length && (
-                <p className="text-sm text-muted-foreground">还没有比赛</p>
+                <p className="text-sm text-muted-foreground">暂无比赛记录</p>
               )}
             </CardContent>
           </Card>
@@ -1159,15 +1109,30 @@ export function Profile() {
       </div>
     </PageShell>
     {isSelf ? (
-      <SubscriptionDialog
-        open={subDialogOpen}
-        onOpenChange={setSubDialogOpen}
-        onSubscribed={() => {
-          void getMySubscription().then((res) => {
-            if (res.success) setMySub(res.data)
-          })
-        }}
-      />
+      <>
+        <AlertDialog open={logoutOpen} onOpenChange={setLogoutOpen}>
+          <AlertDialogContent aria-describedby={undefined}>
+            <AlertDialogHeader>
+              <AlertDialogTitle>确认退出登录？</AlertDialogTitle>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>取消</AlertDialogCancel>
+              <AlertDialogAction onClick={handleLogout}>
+                退出
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <SubscriptionDialog
+          open={subDialogOpen}
+          onOpenChange={setSubDialogOpen}
+          onSubscribed={() => {
+            void getMySubscription().then((res) => {
+              if (res.success) setMySub(res.data)
+            })
+          }}
+        />
+      </>
     ) : null}
     </>
   )

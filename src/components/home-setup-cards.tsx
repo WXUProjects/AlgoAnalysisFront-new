@@ -7,6 +7,7 @@ import {
   ListChecksIcon,
   SparklesIcon,
   UsersIcon,
+  XIcon,
 } from 'lucide-react'
 import { getProfileById } from '@/api/profile'
 import { useAuth } from '@/auth/AuthContext'
@@ -14,7 +15,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -41,8 +41,7 @@ function writeDismissed(key: string) {
 }
 
 /**
- * 首页冷启动引导：绑 OJ / 加入组织 / 教练清单。
- * 可 dismiss，按 userId（+ orgId）隔离。
+ * 首页快捷待办：绑 OJ / 加入组织 / 教练快捷入口。
  */
 export function HomeSetupCards() {
   const { isLogin, user, orgs, currentOrg, isCoach, isCaptain, isOrgAdmin } = useAuth()
@@ -94,7 +93,6 @@ export function HomeSetupCards() {
     nonSystemOrg &&
     !readDismissed(coachKey)
 
-  // re-render after dismiss
   void tick
 
   if (!isLogin) return null
@@ -103,119 +101,100 @@ export function HomeSetupCards() {
   return (
     <div className="flex flex-col gap-3">
       {showBind ? (
-        <Card className="border-dashed shadow-none">
-          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pb-2">
-            <div className="space-y-1">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <LinkIcon className="size-4 text-muted-foreground" />
-                绑定 OJ 账号
-              </CardTitle>
-              <CardDescription>
-                把常用 OJ 账号都接进来吧～
-              </CardDescription>
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed bg-card px-4 py-3">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <LinkIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span>绑定 OJ 账号</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Button asChild size="sm">
+              <Link to="/change-profile?focus=oj">去绑定</Link>
+            </Button>
             <Button
               type="button"
-              size="sm"
+              size="icon-sm"
               variant="ghost"
-              className="shrink-0"
+              aria-label="关闭绑定 OJ 提示"
               onClick={() => {
                 writeDismissed(bindKey)
                 setTick((t) => t + 1)
               }}
             >
-              稍后
+              <XIcon />
             </Button>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2 pt-0">
-            <Button asChild size="sm">
-              <Link to="/change-profile?focus=oj">去绑定</Link>
-            </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ) : null}
 
       {showJoin ? (
-        <Card className="border-dashed shadow-none">
-          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pb-2">
-            <div className="space-y-1">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Building2Icon className="size-4 text-muted-foreground" />
-                加入校队 / 组织
-              </CardTitle>
-              <CardDescription>
-                找教练要个邀请码，进队就能看队内统计和公告。
-              </CardDescription>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              className="shrink-0"
-              onClick={() => {
-                writeDismissed(joinKey)
-                setTick((t) => t + 1)
-              }}
-            >
-              知道了
-            </Button>
-          </CardHeader>
-          <CardContent className="flex flex-wrap gap-2 pt-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed bg-card px-4 py-3">
+          <div className="flex items-center gap-2 text-sm font-medium">
+            <Building2Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span>加入校队 / 组织</span>
+          </div>
+          <div className="flex items-center gap-1.5">
             <Button asChild size="sm">
               <Link to="/org">输入邀请码</Link>
             </Button>
             <Button asChild size="sm" variant="outline">
               <Link to="/discover?tab=orgs">浏览组织</Link>
             </Button>
-          </CardContent>
-        </Card>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              aria-label="关闭加入组织提示"
+              onClick={() => {
+                writeDismissed(joinKey)
+                setTick((t) => t + 1)
+              }}
+            >
+              <XIcon />
+            </Button>
+          </div>
+        </div>
       ) : null}
 
       {showCoach ? (
-        <Card className="shadow-none">
-          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pb-2">
-            <div className="space-y-1">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <ListChecksIcon className="size-4 text-muted-foreground" />
-                {currentOrg?.name || '组织'} · 开箱清单
-              </CardTitle>
-              <CardDescription>
-                把队伍跑起来：邀请队员、看看本周队况、导出训练报告。
-              </CardDescription>
-            </div>
+        <Card className="gap-3 py-4 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 px-4">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <ListChecksIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+              {currentOrg?.name || '组织'} · 快捷管理
+            </CardTitle>
             <Button
               type="button"
-              size="sm"
+              size="icon-sm"
               variant="ghost"
-              className="shrink-0"
+              aria-label="关闭快捷管理"
               onClick={() => {
                 writeDismissed(coachKey)
                 setTick((t) => t + 1)
               }}
             >
-              不再显示
+              <XIcon />
             </Button>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2 pt-0">
+          <CardContent className="grid gap-2 px-4 sm:grid-cols-2 lg:grid-cols-4">
             <ChecklistLink
               to="/admin/org"
-              icon={<UsersIcon className="size-3.5" />}
-              title="复制邀请链接 / 处理加入申请"
+              icon={<UsersIcon data-icon="inline-start" />}
+              title="邀请与审批"
             />
             <ChecklistLink
               to="/admin/statistics"
-              icon={<SparklesIcon className="size-3.5" />}
-              title="打开本周队况与训练报告"
+              icon={<SparklesIcon data-icon="inline-start" />}
+              title="队况与训练报告"
             />
             <ChecklistLink
               to="/admin/user"
-              icon={<CheckCircle2Icon className="size-3.5" />}
-              title="查看成员与分组"
+              icon={<CheckCircle2Icon data-icon="inline-start" />}
+              title="成员与分组"
             />
             <ChecklistLink
               to="/admin/bulletin"
-              icon={<ListChecksIcon className="size-3.5" />}
-              title="发一条组织公告"
+              icon={<ListChecksIcon data-icon="inline-start" />}
+              title="发布组织公告"
             />
           </CardContent>
         </Card>
@@ -238,10 +217,10 @@ function ChecklistLink({
       asChild
       variant="outline"
       size="sm"
-      className="h-auto justify-start gap-2 py-2 text-left font-normal"
+      className="justify-start font-normal"
     >
       <Link to={to}>
-        <span className="text-muted-foreground">{icon}</span>
+        {icon}
         <span>{title}</span>
       </Link>
     </Button>

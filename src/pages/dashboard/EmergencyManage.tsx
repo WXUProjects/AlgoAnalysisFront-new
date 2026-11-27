@@ -34,6 +34,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -210,28 +211,21 @@ export function DashboardEmergencyManage() {
 
   return (
     <PageShell className="gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-semibold">重要通知</h3>
-          <p className="text-sm text-muted-foreground">
-            全站弹窗通知；可拖动调整展示顺序。
-          </p>
-        </div>
-        <Button type="button" size="sm" onClick={openCreate}>
-          新建通知
-        </Button>
-      </div>
-
       <Card className="gap-0 overflow-hidden py-0">
         <CardHeader className="border-b px-4 py-3">
           <CardTitle className="text-base">
-            通知列表
+            重要通知
             {reordering && (
               <span className="ml-2 text-xs font-normal text-muted-foreground">
                 正在保存顺序…
               </span>
             )}
           </CardTitle>
+          <CardAction>
+            <Button type="button" size="sm" onClick={openCreate}>
+              新建通知
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent className="p-0">
           {loading ? (
@@ -323,7 +317,10 @@ export function DashboardEmergencyManage() {
       </Card>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex! h-[min(92vh,820px)] max-h-[92vh] w-full max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl">
+        <DialogContent
+          aria-describedby={undefined}
+          className="flex! h-[min(92vh,820px)] max-h-[92vh] w-full max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
+        >
           <DialogHeader className="shrink-0 border-b px-5 py-4">
             <DialogTitle>
               {editing ? '编辑重要通知' : '新建重要通知'}
@@ -332,12 +329,20 @@ export function DashboardEmergencyManage() {
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5 py-4">
             <FieldGroup className="flex min-h-0 flex-1 flex-col gap-3">
               <Field className="shrink-0 gap-1.5">
-                <FieldLabel>标题</FieldLabel>
-                <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+                <FieldLabel htmlFor="emergency-title">标题</FieldLabel>
+                <Input
+                  id="emergency-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
               </Field>
               <Field className="shrink-0 flex-row items-center justify-between gap-3">
-                <FieldLabel>启用（保存后立即展示）</FieldLabel>
-                <Switch checked={enabled} onCheckedChange={setEnabled} />
+                <FieldLabel htmlFor="emergency-enabled">启用</FieldLabel>
+                <Switch
+                  id="emergency-enabled"
+                  checked={enabled}
+                  onCheckedChange={setEnabled}
+                />
               </Field>
               <Field className="flex min-h-0 flex-1 flex-col gap-1.5">
                 <FieldLabel className="shrink-0">正文</FieldLabel>

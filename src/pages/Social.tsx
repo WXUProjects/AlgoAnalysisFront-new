@@ -26,9 +26,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -293,12 +290,7 @@ export function Social() {
   return (
     <PageShell>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <p className="text-sm text-muted-foreground">
-            关注同学，动态和题库里就能只看他们的内容
-          </p>
-        </div>
+        <h1 className="text-lg font-semibold">{title}</h1>
         {username && (
           <Button type="button" size="sm" variant="outline" asChild>
             <Link to={`/profile/${username}`}>返回资料</Link>
@@ -307,47 +299,47 @@ export function Social() {
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)}>
-        <TabsList>
-          {(username || isSelf) && (
-            <>
-              <TabsTrigger value="following">关注</TabsTrigger>
-              <TabsTrigger value="followers">粉丝</TabsTrigger>
-            </>
-          )}
-          <TabsTrigger value="search">搜索</TabsTrigger>
-        </TabsList>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TabsList>
+            {(username || isSelf) && (
+              <>
+                <TabsTrigger value="following">关注</TabsTrigger>
+                <TabsTrigger value="followers">粉丝</TabsTrigger>
+              </>
+            )}
+            <TabsTrigger value="search">搜索</TabsTrigger>
+          </TabsList>
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {tab === 'search' && qParam ? `「${qParam}」 · ` : ''}
+            {total} 人
+          </span>
+        </div>
 
-        <TabsContent value="search" className="flex flex-col gap-3">
-          <div className="flex flex-wrap gap-2">
+        <TabsContent value="search" className="pt-2">
+          <form
+            aria-label="搜索用户"
+            onSubmit={(e) => {
+              e.preventDefault()
+              doSearch()
+            }}
+            className="flex flex-wrap gap-2"
+          >
             <Input
               className="max-w-sm"
               value={qInput}
               onChange={(e) => setQInput(e.target.value)}
               placeholder="用户名、昵称或队内称呼"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  doSearch()
-                }
-              }}
+              aria-label="搜索用户"
             />
-            <Button type="button" onClick={doSearch}>
+            <Button type="submit">
               <SearchIcon data-icon="inline-start" />
               搜索
             </Button>
-          </div>
+          </form>
         </TabsContent>
-        <TabsContent value="following" />
-        <TabsContent value="followers" />
       </Tabs>
 
-      <Card className="gap-0 py-0 overflow-hidden">
-        <CardHeader className="border-b px-4 py-3">
-          <CardTitle className="text-sm font-medium">
-            {tab === 'search' ? (qParam ? `「${qParam}」的结果` : '全部用户') : '列表'}
-          </CardTitle>
-          <CardDescription>{total} 人</CardDescription>
-        </CardHeader>
+      <Card className="gap-0 overflow-hidden py-0">
         <CardContent className="flex flex-col divide-y p-0">
           {loading &&
             Array.from({ length: 5 }).map((_, i) => (

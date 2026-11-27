@@ -43,7 +43,6 @@ import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -60,17 +59,22 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import {
+  Empty,
+  EmptyHeader,
+  EmptyTitle,
+} from '@/components/ui/empty'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -79,6 +83,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   Table,
   TableBody,
@@ -160,6 +165,7 @@ export function ProblemsetDetail() {
   const [url, setUrl] = useState('')
   const [bankQ, setBankQ] = useState('')
   const [bankHits, setBankHits] = useState<ProblemInfo[]>([])
+  const [bankSearched, setBankSearched] = useState(false)
   const [adding, setAdding] = useState(false)
   const [urlPhase, setUrlPhase] = useState<'idle' | 'recognizing' | 'confirm' | 'failed'>(
     'idle',
@@ -463,6 +469,7 @@ export function ProblemsetDetail() {
       pageSize: 10,
       keyword: bankQ.trim() || undefined,
     })
+    setBankSearched(true)
     if (res.success && res.data) {
       setBankHits(res.data.data || [])
     } else {
@@ -646,14 +653,12 @@ export function ProblemsetDetail() {
               <LockIcon className="size-4" />
               需要密码才能查看
             </CardTitle>
-            <CardDescription>
-              这是一份受密码保护的题单。输入正确密码后可查看题目列表。
-            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="flex flex-col gap-3">
             <Input
               type="password"
               placeholder="访问密码"
+              aria-label="访问密码"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => {
@@ -704,27 +709,20 @@ export function ProblemsetDetail() {
     items.some((it) => selectedIds.has(it.problemId)) && !allSelected
   const subtitle =
     set.description?.trim() ||
-    (set.isSystem
-      ? set.kind === 'todo'
-        ? '做对后会自动从这里移除。'
-        : '你收藏的题目会集中在这里。'
-      : '')
+    (set.isSystem && set.kind === 'todo' ? '做对后会自动从这里移除。' : '')
 
   return (
     <PageShell>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <h2 className="text-lg font-semibold">{set.title}</h2>
           {subtitle && (
             <p className="text-sm text-muted-foreground">{subtitle}</p>
           )}
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <Badge variant="outline">
-              {visLabel[set.visibility] || set.visibility}
-            </Badge>
-            {set.isSystem && (
-              <Badge variant="secondary">
-                {set.kind === 'todo' ? '待做' : '收藏'}
+            {!set.isSystem && (
+              <Badge variant="outline">
+                {visLabel[set.visibility] || set.visibility}
               </Badge>
             )}
             {set.ownerName && <span>作者 {set.ownerName}</span>}
@@ -755,6 +753,7 @@ export function ProblemsetDetail() {
               type="button"
               size="sm"
               variant="outline"
+              aria-pressed={Boolean(set.favorited)}
               className={cn(set.favorited && 'text-amber-600')}
               onClick={() => void handleFavorite()}
             >
@@ -769,6 +768,8 @@ export function ProblemsetDetail() {
             type="button"
             size="sm"
             variant="outline"
+            aria-label={set.liked ? '取消点赞' : '点赞'}
+            aria-pressed={Boolean(set.liked)}
             className={cn(set.liked && 'text-rose-600')}
             onClick={() => void handleLike()}
           >
@@ -785,6 +786,7 @@ export function ProblemsetDetail() {
                 size="sm"
                 onClick={() => {
                   setAddMode('bank')
+                  setBankSearched(false)
                   setAddOpen(true)
                 }}
               >
@@ -812,24 +814,15 @@ export function ProblemsetDetail() {
 
       <Card>
         <CardHeader className="pb-2">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0 flex flex-col gap-1">
-              <CardTitle className="text-base">
-                题目列表
-                {reordering && (
-                  <span className="ml-2 text-xs font-normal text-muted-foreground">
-                    正在保存顺序…
-                  </span>
-                )}
-              </CardTitle>
-              <CardDescription>
-                {items.length === 0
-                  ? '还没有题目，点「加题」从题库或链接添加。'
-                  : set.isOwner
-                    ? '勾选能批量移除；拖动把手调顺序；点题名看详情。'
-                    : '点题目能打开详情。'}
-              </CardDescription>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="text-base">
+              题目列表
+              {reordering && (
+                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                  正在保存顺序…
+                </span>
+              )}
+            </CardTitle>
             {set.isOwner && selectedCount > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm text-muted-foreground">
@@ -859,9 +852,25 @@ export function ProblemsetDetail() {
         </CardHeader>
         <CardContent>
           {items.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              还没有题目
-            </p>
+            <Empty className="border-0 py-8">
+              <EmptyHeader>
+                <EmptyTitle>还没有题目</EmptyTitle>
+              </EmptyHeader>
+              {set.isOwner && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setAddMode('bank')
+                    setBankSearched(false)
+                    setAddOpen(true)
+                  }}
+                >
+                  <PlusIcon data-icon="inline-start" />
+                  加题
+                </Button>
+              )}
+            </Empty>
           ) : (
             <Table>
               <TableHeader>
@@ -1022,39 +1031,37 @@ export function ProblemsetDetail() {
           if (!open) resetUrlAdd()
         }}
       >
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>向题单加题</DialogTitle>
-            <DialogDescription>
-              可从题库搜索，或粘贴链接后点「识别」，在本页确认标题再加入。无法识别时可手写加题。
-            </DialogDescription>
           </DialogHeader>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant={addMode === 'bank' ? 'default' : 'outline'}
-              disabled={adding}
-              onClick={() => {
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            size="sm"
+            aria-label="添加方式"
+            value={addMode}
+            disabled={adding}
+            onValueChange={(v) => {
+              if (v === 'bank') {
                 setAddMode('bank')
                 resetUrlAdd()
-              }}
-            >
+              } else if (v === 'url') {
+                setAddMode('url')
+              }
+            }}
+            className="justify-start"
+          >
+            <ToggleGroupItem value="bank" className="px-3 text-xs">
               从题库
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={addMode === 'url' ? 'default' : 'outline'}
-              disabled={adding}
-              onClick={() => setAddMode('url')}
-            >
-              <LinkIcon data-icon="inline-start" />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="url" className="gap-1.5 px-3 text-xs">
+              <LinkIcon />
               粘贴链接
-            </Button>
-          </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
           {addMode === 'bank' ? (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <form
                 className="flex gap-2"
                 onSubmit={(e) => {
@@ -1064,6 +1071,7 @@ export function ProblemsetDetail() {
               >
                 <Input
                   placeholder="搜索题目标题 / 题号"
+                  aria-label="搜索题目标题或题号"
                   value={bankQ}
                   onChange={(e) => setBankQ(e.target.value)}
                 />
@@ -1071,33 +1079,34 @@ export function ProblemsetDetail() {
                   搜索
                 </Button>
               </form>
-              <div className="max-h-60 space-y-1 overflow-y-auto">
-                {bankHits.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    disabled={adding}
-                    className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-muted"
-                    onClick={() => void handleAddById(p.id)}
-                  >
-                    <span className="truncate">
-                      <span className="text-muted-foreground">
-                        [{p.platform}]{' '}
+              {bankHits.length > 0 ? (
+                <div className="flex max-h-60 flex-col gap-1 overflow-y-auto">
+                  {bankHits.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      disabled={adding}
+                      className="flex w-full items-center justify-between rounded-md border px-3 py-2 text-left text-sm hover:bg-muted"
+                      onClick={() => void handleAddById(p.id)}
+                    >
+                      <span className="truncate">
+                        <span className="text-muted-foreground">
+                          [{p.platform}]{' '}
+                        </span>
+                        {p.title || p.externalId}
                       </span>
-                      {p.title || p.externalId}
-                    </span>
-                    <PlusIcon className="size-4 shrink-0" />
-                  </button>
-                ))}
-                {bankHits.length === 0 && (
-                  <p className="py-4 text-center text-xs text-muted-foreground">
-                    输入关键词搜索题库
-                  </p>
-                )}
-              </div>
+                      <PlusIcon className="size-4 shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              ) : bankSearched ? (
+                <p className="py-4 text-center text-xs text-muted-foreground">
+                  没有找到匹配的题目
+                </p>
+              ) : null}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               <FieldGroup>
                 <Field>
                   <FieldLabel htmlFor="ps-url">题目链接</FieldLabel>
@@ -1132,16 +1141,13 @@ export function ProblemsetDetail() {
                   <p className="mt-1 font-medium">
                     {formatRecognizedProblemLine(recognized)}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    是这道题的话，就加入题单吧。
-                  </p>
                 </div>
               )}
               {urlPhase === 'failed' && (
                 <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-3 text-sm">
                   <p className="font-medium text-destructive">识别失败</p>
                   <p className="mt-1 text-muted-foreground">
-                    {urlFailMsg || '认不出这个链接'}。可以手写加题，或换个链接再试。
+                    {urlFailMsg || '认不出这个链接'}
                   </p>
                 </div>
               )}
@@ -1201,17 +1207,16 @@ export function ProblemsetDetail() {
 
       {/* 编辑 */}
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>编辑题单</DialogTitle>
-            <DialogDescription>
-              {set.isSystem ? '可修改描述。' : '可改标题、描述与可见性。'}
-            </DialogDescription>          </DialogHeader>
+          </DialogHeader>
           <FieldGroup>
             {!set.isSystem && (
               <Field>
-                <FieldLabel>标题</FieldLabel>
+                <FieldLabel htmlFor="edit-ps-title">标题</FieldLabel>
                 <Input
+                  id="edit-ps-title"
                   value={editTitle}
                   onChange={(e) => setEditTitle(e.target.value)}
                   maxLength={100}
@@ -1219,8 +1224,9 @@ export function ProblemsetDetail() {
               </Field>
             )}
             <Field>
-              <FieldLabel>描述</FieldLabel>
+              <FieldLabel htmlFor="edit-ps-desc">描述</FieldLabel>
               <Textarea
+                id="edit-ps-desc"
                 value={editDesc}
                 onChange={(e) => setEditDesc(e.target.value)}
                 rows={3}
@@ -1229,25 +1235,30 @@ export function ProblemsetDetail() {
             {!set.isSystem && (
               <>
                 <Field>
-                  <FieldLabel>可见性</FieldLabel>
+                  <FieldLabel htmlFor="edit-ps-vis">可见性</FieldLabel>
                   <Select
                     value={editVis}
                     onValueChange={(v) => setEditVis(v as ProblemsetVisibility)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="edit-ps-vis">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="private">私有</SelectItem>
-                      <SelectItem value="password">需要密码</SelectItem>
-                      <SelectItem value="public">公开到广场</SelectItem>
+                      <SelectGroup>
+                        <SelectItem value="private">私有</SelectItem>
+                        <SelectItem value="password">需要密码</SelectItem>
+                        <SelectItem value="public">公开到广场</SelectItem>
+                      </SelectGroup>
                     </SelectContent>
                   </Select>
                 </Field>
                 {editVis === 'password' && (
                   <Field>
-                    <FieldLabel>新密码（留空则保持原密码）</FieldLabel>
+                    <FieldLabel htmlFor="edit-ps-pw">
+                      新密码（留空则保持原密码）
+                    </FieldLabel>
                     <Input
+                      id="edit-ps-pw"
                       type="password"
                       value={editPw}
                       onChange={(e) => setEditPw(e.target.value)}
@@ -1288,7 +1299,7 @@ export function ProblemsetDetail() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {removePlan && removePlan.length > 1
-                ? `要移除选中的 ${removePlan.length} 道题吗？移除后还能重新加回来。`
+                ? `确定移除选中的 ${removePlan.length} 道题？`
                 : `要把「${removePlan?.[0]?.title || removePlan?.[0]?.problemId}」从题单移走吗？`}
             </AlertDialogDescription>
           </AlertDialogHeader>

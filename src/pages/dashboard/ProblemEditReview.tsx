@@ -16,8 +16,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
+  CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -127,38 +128,36 @@ export function DashboardProblemEditReview() {
 
   return (
     <PageShell>
-      <Card className="gap-3 py-4">
-        <CardHeader className="px-4">
-          <CardTitle className="text-base">题库审查</CardTitle>
-          <CardDescription>
-            审核用户提交的标签与题面修改。
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center gap-3 px-4">
-          <Select
-            value={status}
-            onValueChange={(v) => {
-              setStatus(v)
-              setPage(1)
-            }}
-          >
-            <SelectTrigger className="w-40">
-              <SelectValue placeholder="状态" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="pending">待审核</SelectItem>
-              <SelectItem value="approved">已通过</SelectItem>
-              <SelectItem value="rejected">已驳回</SelectItem>
-              <SelectItem value="all">全部</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button type="button" size="sm" variant="outline" onClick={() => void load()}>
-            刷新
-          </Button>
-        </CardContent>
-      </Card>
-
       <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="border-b px-4 py-3">
+          <CardTitle className="text-base">题库审查</CardTitle>
+          <CardAction>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={status}
+                onValueChange={(v) => {
+                  setStatus(v)
+                  setPage(1)
+                }}
+              >
+                <SelectTrigger size="sm" className="w-32">
+                  <SelectValue placeholder="状态" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="pending">待审核</SelectItem>
+                    <SelectItem value="approved">已通过</SelectItem>
+                    <SelectItem value="rejected">已驳回</SelectItem>
+                    <SelectItem value="all">全部</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+              <Button type="button" size="sm" variant="outline" onClick={() => void load()}>
+                刷新
+              </Button>
+            </div>
+          </CardAction>
+        </CardHeader>
         <CardContent className="p-0">
           {loading ? (
             <div className="flex flex-col gap-2 p-4">
@@ -375,13 +374,13 @@ export function DashboardProblemEditReview() {
                 {detail.status === 'pending' && (
                   <FieldGroup>
                     <Field>
-                      <FieldLabel htmlFor="review-note">审核备注（可选）</FieldLabel>
+                      <FieldLabel htmlFor="review-note">审核备注</FieldLabel>
                       <Textarea
                         id="review-note"
                         value={reviewNote}
                         onChange={(e) => setReviewNote(e.target.value)}
                         rows={2}
-                        placeholder="通过或驳回时的备注（可选）"
+                        placeholder="通过或驳回时的备注"
                       />
                     </Field>
                   </FieldGroup>
@@ -416,7 +415,7 @@ export function DashboardProblemEditReview() {
                     </ConfirmDialog>
                     <ConfirmDialog
                       title="通过并应用修改？"
-                      description="通过后会用本次内容覆盖题目信息，确认已仔细核对。"
+                      description="通过后会用本次内容覆盖题目信息。"
                       confirmLabel="通过并应用"
                       loading={acting}
                       onConfirm={() => void handleReview(true)}

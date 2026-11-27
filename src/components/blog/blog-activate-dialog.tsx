@@ -12,7 +12,6 @@ import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -94,12 +93,9 @@ export function BlogActivateDialog({
   if (ready && !isLogin) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent aria-describedby={undefined} className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>开通个人博客</DialogTitle>
-            <DialogDescription>
-              先登录主站账号，完成统一登录后再签协议。
-            </DialogDescription>
+            <DialogTitle>登录后开通个人博客</DialogTitle>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>
@@ -120,13 +116,19 @@ export function BlogActivateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-lg">
+      <DialogContent
+        aria-describedby={undefined}
+        className="flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-lg"
+      >
         <DialogHeader className="border-b px-6 py-4">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            开通前要先阅读并同意本协议，不同意就开不了个人博客。
-            {version ? `（版本 ${version}）` : null}
-          </DialogDescription>
+          <DialogTitle className="flex items-baseline gap-2">
+            <span>{title}</span>
+            {version ? (
+              <span className="text-xs font-normal text-muted-foreground">
+                v{version}
+              </span>
+            ) : null}
+          </DialogTitle>
         </DialogHeader>
         <div className="min-h-0 flex-1 px-6 py-3">
           {loading ? (
@@ -172,7 +174,7 @@ export function BlogActivateDialog({
           >
             {submitting ? (
               <>
-                <Spinner className="size-4" />
+                <Spinner data-icon="inline-start" />
                 开通中…
               </>
             ) : (

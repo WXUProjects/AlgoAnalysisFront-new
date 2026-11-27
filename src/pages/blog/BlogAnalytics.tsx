@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useOutletContext } from 'react-router-dom'
 import { getBlogAnalytics } from '@/api/blog'
 import { useAuth } from '@/auth/AuthContext'
-import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
 import type { BlogOutletContext } from '@/layouts/BlogLayout'
 import type { BlogAnalytics as Analytics } from '@shared/api'
@@ -49,56 +49,51 @@ export function BlogAnalyticsPage() {
   ]
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold">数据概览</h1>
-        <p className="text-sm text-muted-foreground">
-          阅读、点赞与评论的基础统计
-        </p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <h1 className="text-xl font-semibold">数据概览</h1>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => (
-          <div
-            key={c.label}
-            className="rounded-xl border bg-card p-4 shadow-sm"
-          >
-            <p className="text-sm text-muted-foreground">{c.label}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {c.value}
-            </p>
-          </div>
+          <Card key={c.label} className="gap-1 py-4">
+            <CardContent>
+              <p className="text-sm text-muted-foreground">{c.label}</p>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">
+                {c.value}
+              </p>
+            </CardContent>
+          </Card>
         ))}
       </div>
-      <div className="rounded-xl border bg-card shadow-sm">
-        <div className="border-b px-4 py-3 font-medium">阅读最多的文章</div>
-        <ul className="divide-y">
-          {(data?.topArticles || []).length === 0 ? (
-            <li className="px-4 py-8 text-center text-sm text-muted-foreground">
-              还没有数据
-            </li>
-          ) : (
-            data!.topArticles.map((a) => (
-              <li
-                key={a.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
-              >
-                <Link
-                  to={`/blog/${username}/${a.slug}`}
-                  className="font-medium hover:text-primary"
-                >
-                  {a.title}
-                </Link>
-                <span className="text-muted-foreground">
-                  {a.viewCount} 阅读 · {a.likeCount} 赞 · {a.commentCount} 评
-                </span>
+      <Card className="gap-0 py-0">
+        <CardHeader className="border-b py-3">
+          <CardTitle className="text-base">阅读最多的文章</CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          <ul className="divide-y">
+            {(data?.topArticles || []).length === 0 ? (
+              <li className="px-6 py-8 text-center text-sm text-muted-foreground">
+                还没有数据
               </li>
-            ))
-          )}
-        </ul>
-      </div>
-      <Button variant="outline" asChild>
-        <Link to={`/blog/${username}/manage`}>返回管理</Link>
-      </Button>
+            ) : (
+              data!.topArticles.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-6 py-3 text-sm"
+                >
+                  <Link
+                    to={`/blog/${username}/${a.slug}`}
+                    className="font-medium hover:text-primary"
+                  >
+                    {a.title}
+                  </Link>
+                  <span className="tabular-nums text-muted-foreground">
+                    {a.viewCount} 阅读 · {a.likeCount} 赞 · {a.commentCount} 评
+                  </span>
+                </li>
+              ))
+            )}
+          </ul>
+        </CardContent>
+      </Card>
     </div>
   )
 }

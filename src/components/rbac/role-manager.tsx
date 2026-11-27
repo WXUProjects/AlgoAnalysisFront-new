@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ChevronDownIcon,
   LockIcon,
@@ -33,20 +34,18 @@ import {
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
 import {
   Empty,
-  EmptyDescription,
+  EmptyContent,
   EmptyHeader,
   EmptyTitle,
 } from '@/components/ui/empty'
 import {
   Field,
-  FieldDescription,
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
@@ -471,7 +470,7 @@ export function RoleManager({
       {/* 角色列表 */}
       <div className="flex w-full flex-col gap-2 lg:w-64 lg:shrink-0">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-medium">角色</span>
+          <h3 className="text-sm font-medium">角色</h3>
           <Button type="button" size="sm" variant="outline" onClick={openCreate}>
             <PlusIcon data-icon="inline-start" />
             新建角色
@@ -482,9 +481,7 @@ export function RoleManager({
             <Spinner />
           </div>
         ) : roles.length === 0 ? (
-          <p className="py-2 text-sm text-muted-foreground">
-            暂时还没有角色，点上方「新建角色」创建一个。
-          </p>
+          <p className="py-2 text-sm text-muted-foreground">暂无角色</p>
         ) : (
           roles.map((r) => (
             <button
@@ -525,10 +522,13 @@ export function RoleManager({
             <Empty className="border">
               <EmptyHeader>
                 <EmptyTitle>还没有可管理的角色</EmptyTitle>
-                <EmptyDescription>
-                  新建一个角色，勾选权限后即可把成员加进来。
-                </EmptyDescription>
               </EmptyHeader>
+              <EmptyContent>
+                <Button type="button" size="sm" onClick={openCreate}>
+                  <PlusIcon data-icon="inline-start" />
+                  新建角色
+                </Button>
+              </EmptyContent>
             </Empty>
           )
         ) : (
@@ -536,7 +536,7 @@ export function RoleManager({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-medium">{selectedRole.name}</span>
+                  <h3 className="font-medium">{selectedRole.name}</h3>
                   {isSystemRole ? (
                     <Badge variant="secondary" className="text-[10px]">
                       <LockIcon />
@@ -545,21 +545,18 @@ export function RoleManager({
                   ) : null}
                   {selectedRole.customized ? (
                     <Badge variant="outline" className="text-[10px]">
-                      已按本组织调整
+                      已自定义
                     </Badge>
                   ) : null}
                   <span className="text-xs text-muted-foreground">
                     {selectedRole.memberCount} 名成员
                   </span>
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  {selectedRole.description ||
-                    (isSystemRole
-                      ? canEditPerms
-                        ? '系统预设角色，不能删除；权限可按本组织需要调整。'
-                        : '系统预设角色，不能修改或删除。'
-                      : '还没有填写角色说明。')}
-                </p>
+                {selectedRole.description ? (
+                  <p className="text-sm text-muted-foreground">
+                    {selectedRole.description}
+                  </p>
+                ) : null}
               </div>
               <div className="flex shrink-0 gap-2">
                 {canEditPerms ? (
@@ -607,19 +604,6 @@ export function RoleManager({
                 <TabsTrigger value="members">成员</TabsTrigger>
               </TabsList>
               <TabsContent value="perms" className="flex flex-col gap-2 pt-2">
-                {isSystemRole ? (
-                  <p className="text-xs text-muted-foreground">
-                    {canEditPerms
-                      ? `可调整「${selectedRole.name}」在本组织的权限。${
-                          selectedRole.customized ? '当前已按本组织自定义。' : ''
-                        }`
-                      : '基本角色，不能修改或删除。'}
-                  </p>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    该角色当前拥有的权限。
-                  </p>
-                )}
                 <PermMatrix
                   groups={scopedGroups}
                   selected={selectedPermSet}
@@ -628,12 +612,22 @@ export function RoleManager({
               </TabsContent>
               <TabsContent value="members" className="flex flex-col gap-3 pt-2">
                 {isSystemRole ? (
-                  <p className="text-xs text-muted-foreground">
-                    内置角色的成员请在「成员管理」或「全站用户」中任命，这里仅供查看。
-                  </p>
+                  <div>
+                    <Button asChild size="sm" variant="outline">
+                      <Link
+                        to={
+                          scope === 'org'
+                            ? '/admin/user?tab=member-roles'
+                            : '/admin/users'
+                        }
+                      >
+                        {scope === 'org' ? '前往成员管理任命' : '前往用户管理任命'}
+                      </Link>
+                    </Button>
+                  </div>
                 ) : (
                   <div className="flex flex-col gap-2 rounded-lg border p-3">
-                    <p className="text-sm font-medium">添加成员</p>
+                    <h4 className="text-sm font-medium">添加成员</h4>
                     <Input
                       placeholder="搜索站内昵称或用户名"
                       value={addSearch}
@@ -666,11 +660,6 @@ export function RoleManager({
                         </Button>
                       </div>
                     ))}
-                    {scope === 'org' ? (
-                      <p className="text-xs text-muted-foreground">
-                        只能添加本组织成员；还没加入的用户先通过邀请链接加入。
-                      </p>
-                    ) : null}
                   </div>
                 )}
 
@@ -749,18 +738,16 @@ export function RoleManager({
           if (!o) setEditorOpen(false)
         }}
       >
-        <DialogContent className="flex max-h-[min(90vh,44rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <DialogContent
+          aria-describedby={undefined}
+          className="flex max-h-[min(90vh,44rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl"
+        >
           <DialogHeader className="shrink-0 border-b px-6 py-4 pr-12">
             <DialogTitle>
               {editorRole
                 ? `${editorRole.isSystem ? '调整权限' : '编辑角色'} · ${editorRole.name}`
                 : '新建角色'}
             </DialogTitle>
-            <DialogDescription>
-              {editorRole?.isSystem
-                ? '勾选的权限只对本组织生效。'
-                : '为角色勾选权限。'}
-            </DialogDescription>
           </DialogHeader>
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
             {editorRole?.isSystem ? null : (
@@ -776,11 +763,10 @@ export function RoleManager({
                   onChange={(e) => setDraftName(e.target.value)}
                   placeholder="例如：题库维护员"
                 />
-                <FieldDescription>最多 {ROLE_NAME_MAX} 个字</FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor={`rbac-${scope}-role-desc`}>
-                  角色说明（可选）
+                  角色说明
                 </FieldLabel>
                 <Textarea
                   id={`rbac-${scope}-role-desc`}
@@ -793,7 +779,7 @@ export function RoleManager({
             </FieldGroup>
             )}
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium">权限</p>
+              <h4 className="text-sm font-medium">权限</h4>
               <PermMatrix
                 groups={scopedGroups}
                 selected={draftPerms}
